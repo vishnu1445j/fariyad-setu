@@ -1,0 +1,211 @@
+using System.Text.Json.Serialization;
+using FariyadSetu.Api.Configuration;
+using FariyadSetu.Api.Data;
+using FariyadSetu.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------------- configuration
+// Secrets live in infra/.env, never in appsettings.json (CLAUDE.md section 9).
+builder.Configuration.AddRepoDotEnv(builder.Environment.ContentRootPath);
+
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException(
+        "No database connection. Copy infra/.env.example to infra/.env, run infra\\gen-secrets.ps1 " +
+        "and infra\\db-setup.ps1, then start the API again.");
+
+var demoMode = builder.Configuration["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+var jwtSecret = builder.Configuration["JWT_SECRET"] ?? "";
+var encryptionKey = builder.Configuration["ENCRYPTION_KEY"] ?? "";
+
+// ---------------------------------------------------------------- logging
+builder.Host.UseSerilog((context, services, config) => config
+    .ReadFrom.Configuration(context.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(outputTemplate:
+        "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}"));
+
+// ---------------------------------------------------------------- services
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseNpgsql(connectionString);
+    if (builder.Environment.IsDevelopment())
+    {
+        options.EnableDetailedErrors();
+    }
+});
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IFieldProtector>(_ => new FieldProtector(encryptionKey));
+builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddSingleton<IJwtTokenService>(_ => new JwtTokenService(jwtSecret));
+
+builder.Services.AddScoped<ITicketNumberGenerator, TicketNumberGenerator>();
+builder.Services.AddScoped<IWorkingDayCalculator, WorkingDayCalculator>();
+builder.Services.AddScoped<IRoutingEngine, RoutingEngine>();
+builder.Services.AddScoped<IJurisdictionScope, JurisdictionScope>();
+builder.Services.AddScoped<ITicketService, TicketService>();
+builder.Services.AddScoped<DataSeeder>();
+
+// Step 4 swaps this for an HTTP client against the AI service. Nothing else changes.
+builder.Services.AddScoped<IComplaintAnalyzer, ManualComplaintAnalyzer>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = JwtTokenService.ValidationParameters(jwtSecret);
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddControllers()
+    // Enums travel as their names ("CitizenApp", "P1", "Assigned"), not as integers, so the
+    // JSON is readable in Swagger and the web app never has to know the numeric values.
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddProblemDetails();
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Fariyad Setu API",
+        Version = "v1",
+        Description =
+            "Citizen complaint intake, AI classification, routing and SLA tracking for the " +
+            "District Development Office, Botad.\n\n" +
+            "**To try it:** POST /api/auth/login with a sample officer code as the username - " +
+            "`OP_BOT` (inward clerk), `TAL_GP_BOT_01` (Talati), `TDO_BOT` or `DDO_BTD` - and the " +
+            "demo password. Press Authorize, paste the token, then GET /api/masters/villages and " +
+            "/api/masters/sub-categories for codes to file a complaint with.\n\n" +
+            "All officer and village data is sample data - see docs/open-questions.md."
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste only the token - Swagger adds the 'Bearer ' prefix."
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+
+    var xml = Path.Combine(AppContext.BaseDirectory, "FariyadSetu.Api.xml");
+    if (File.Exists(xml)) c.IncludeXmlComments(xml);
+});
+
+// The web app runs on 3000 in development; production CORS is locked down in Step 9.
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(
+        builder.Configuration["WEB_URL"] ?? "http://localhost:3000",
+        "http://localhost:3000")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+var app = builder.Build();
+
+// ---------------------------------------------------------------- pipeline
+app.UseSerilogRequestLogging();
+
+// Domain exceptions become the right HTTP status, in one place.
+app.UseExceptionHandler(handler => handler.Run(async context =>
+{
+    var feature = context.Features.Get<IExceptionHandlerFeature>();
+    var error = feature?.Error;
+
+    var (status, title) = error switch
+    {
+        InvalidStatusTransitionException => (StatusCodes.Status409Conflict, "That status change is not allowed"),
+        NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+        ValidationFailedException => (StatusCodes.Status400BadRequest, "Invalid request"),
+        RoutingException => (StatusCodes.Status400BadRequest, "The complaint could not be routed"),
+        _ => (StatusCodes.Status500InternalServerError, "Something went wrong")
+    };
+
+    if (status == StatusCodes.Status500InternalServerError)
+    {
+        app.Logger.LogError(error, "Unhandled exception");
+    }
+
+    context.Response.StatusCode = status;
+    await context.Response.WriteAsJsonAsync(new ProblemDetails
+    {
+        Status = status,
+        Title = title,
+        Detail = status == StatusCodes.Status500InternalServerError
+            ? "See the API log for details."
+            : error?.Message
+    });
+}));
+
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+if (app.Environment.IsDevelopment() || demoMode)
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Fariyad Setu API v1");
+        c.DocumentTitle = "Fariyad Setu API";
+    });
+}
+
+app.MapGet("/health", async (AppDbContext db, IConfiguration config) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return Results.Ok(new
+    {
+        status = dbOk ? "ok" : "degraded",
+        db = dbOk ? "up" : "down",
+        demoMode = config["DEMO_MODE"],
+        // These go live in later steps; the health page shows what is real and what is a fallback.
+        ai = "not wired yet (Step 4)",
+        notifications = "not wired yet (Step 8)",
+        time = DateTimeOffset.UtcNow
+    });
+}).AllowAnonymous();
+
+// ---------------------------------------------------------------- startup work
+// Migrations always run; masters are seeded when the database is empty, or on --seed.
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+
+    var force = args.Contains("--seed", StringComparer.OrdinalIgnoreCase);
+    if (force || !await db.Branches.AnyAsync())
+    {
+        await scope.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
+    }
+
+    if (args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase))
+    {
+        return;
+    }
+}
+
+app.Run();
+
+/// <summary>Exposed so the integration tests can spin the API up in memory.</summary>
+public partial class Program { }

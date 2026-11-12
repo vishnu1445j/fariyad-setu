@@ -37,8 +37,9 @@ Write-Ok "PostgreSQL is up."
 # name, folder, port, the step that creates it, a check that it exists, how to start it
 $services = @(
     @{ Name = "api"; Dir = "$root\api"; Port = 5080; Step = "Step 2";
-       Marker = { Get-ChildItem "$root\api" -Filter *.csproj -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 };
-       Command = "dotnet run" },
+       Marker = { Test-Path "$root\api\FariyadSetu.Api\FariyadSetu.Api.csproj" };
+       # --project is required: the api folder holds a solution with two projects.
+       Command = "dotnet run --project FariyadSetu.Api --no-launch-profile --urls http://localhost:5080" },
     @{ Name = "ai"; Dir = "$root\ai"; Port = 8000; Step = "Step 4";
        Marker = { if (Test-Path "$root\ai\app\main.py") { $true } else { $null } };
        Command = ".\.venv\Scripts\Activate.ps1; uvicorn app.main:app --reload --port 8000" },

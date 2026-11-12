@@ -10,11 +10,19 @@ a Windows service and each application service runs in its own terminal.
 | `gen-secrets.ps1` | Creates `infra/.env` from `.env.example` and fills the blank `DB_PASSWORD`, `JWT_SECRET` and `ENCRYPTION_KEY`. Never overwrites a value that is already set. |
 | `db-setup.ps1` | Creates the `fariyad` role and database in the local PostgreSQL, then proves the login works. Safe to re-run. |
 | `run-all.ps1` | Checks PostgreSQL, then starts api / ai / web in separate windows. Skips services that have not been built yet. `-Only api,ai` starts a subset. |
-| `stop-all.ps1` | Stops what `run-all.ps1` started. `-Force` also kills anything still holding ports 5080 / 8000 / 3000. |
+| `stop-all.ps1` | Stops what `run-all.ps1` started, then waits until the ports are actually free and fails loudly if they are not. `-Force` also kills anything still holding 5080 / 8000 / 3000. |
 | `_lib.ps1` | Shared helpers — `.env` parsing, locating `psql.exe`, the reachability check. Dot-sourced by the others, not run directly. |
 
 Later steps add `gen-vapid.ps1` (Web Push keys, Step 8), `tunnel.ps1` and `lan-https.ps1`
 (HTTPS for a phone, Step 7).
+
+**If a restart seems to change nothing**, an old build is probably still holding the port.
+`stop-all.ps1` now waits for the port to free and exits non-zero if it cannot, but a service
+started by hand outside these scripts can still linger - check with:
+
+```powershell
+Get-Process -Name "FariyadSetu*"
+```
 
 ## First run
 

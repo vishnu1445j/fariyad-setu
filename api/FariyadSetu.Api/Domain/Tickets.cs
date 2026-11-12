@@ -1,0 +1,275 @@
+namespace FariyadSetu.Api.Domain;
+
+/// <summary>
+/// A person who filed a complaint. The mobile number is encrypted at rest and only ever
+/// leaves the API masked to its last 4 digits.
+/// </summary>
+public class Citizen
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string? NameGu { get; set; }
+
+    public byte[] MobileEnc { get; set; } = Array.Empty<byte>();
+    public string MobileLast4 { get; set; } = "";
+
+    /// <summary>Keyed HMAC, unique - this is how we find a returning citizen without decrypting.</summary>
+    public byte[] MobileHash { get; set; } = Array.Empty<byte>();
+
+    public string PreferredLanguage { get; set; } = "gu";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class Ticket
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>BTD-YY-NNNNN, e.g. BTD-26-00412.</summary>
+    public string TicketNo { get; set; } = "";
+
+    public Guid CitizenId { get; set; }
+    public Citizen Citizen { get; set; } = null!;
+
+    public TicketChannel Channel { get; set; }
+
+    /// <summary>Exactly what the citizen said or wrote, untouched.</summary>
+    public string TextOriginal { get; set; } = "";
+
+    /// <summary>The Gujarati version - same as TextOriginal unless it arrived Romanised.</summary>
+    public string? TextGu { get; set; }
+
+    public string? SummaryGu { get; set; }
+    public string? SummaryEn { get; set; }
+
+    public Guid? VillageId { get; set; }
+    public Jurisdiction? Village { get; set; }
+
+    public Guid? SubCategoryId { get; set; }
+    public SubCategory? SubCategory { get; set; }
+
+    public Priority Priority { get; set; } = Priority.P3;
+    public TicketStatus Status { get; set; } = TicketStatus.New;
+
+    public Guid? AssignedOfficerId { get; set; }
+    public Officer? AssignedOfficer { get; set; }
+
+    /// <summary>Kept alongside the officer so the queue can be filtered by branch without a join.</summary>
+    public Guid? AssignedBranchId { get; set; }
+    public Branch? AssignedBranch { get; set; }
+
+    /// <summary>The jurisdiction the work belongs to - the GP, taluka or district the rule chose.</summary>
+    public Guid? AssignedJurisdictionId { get; set; }
+    public Jurisdiction? AssignedJurisdiction { get; set; }
+
+    public RoutingLevel? RoutingLevel { get; set; }
+
+    /// <summary>Copied from the routing rule when the ticket was routed, so later rule edits do not move old deadlines.</summary>
+    public int? SlaDays { get; set; }
+
+    public DateTimeOffset? DueAt { get; set; }
+
+    /// <summary>When the escalation job should next look at this ticket (Step 3).</summary>
+    public DateTimeOffset? NextCheckAt { get; set; }
+
+    public int EscalationLevel { get; set; }
+    public int ReopenCount { get; set; }
+
+    /// <summary>An officer may re-route once; the second re-route goes to the TDO instead.</summary>
+    public int RerouteCount { get; set; }
+
+    public Guid? DuplicateOfId { get; set; }
+    public Ticket? DuplicateOf { get; set; }
+
+    public string? SwagatRef { get; set; }
+
+    public string? ResolutionRemark { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? ResolvedAt { get; set; }
+    public DateTimeOffset? ClosedAt { get; set; }
+
+    public List<TicketEvent> Events { get; set; } = new();
+    public List<Attachment> Attachments { get; set; } = new();
+}
+
+/// <summary>
+/// Append-only audit trail. Rows are never updated or deleted - the citizen timeline, the
+/// officer history and the escalation record are all just projections of this table.
+/// </summary>
+public class TicketEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TicketId { get; set; }
+    public Ticket Ticket { get; set; } = null!;
+
+    public TicketEventType Type { get; set; }
+    public TicketStatus? FromStatus { get; set; }
+    public TicketStatus? ToStatus { get; set; }
+
+    public ActorKind ActorKind { get; set; } = ActorKind.System;
+    public Guid? ActorOfficerId { get; set; }
+    public Officer? ActorOfficer { get; set; }
+
+    /// <summary>Human-readable, Gujarati where a citizen will see it.</summary>
+    public string? Note { get; set; }
+
+    /// <summary>Anything structured worth keeping, as JSON. Never personal data.</summary>
+    public string? DataJson { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class Attachment
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TicketId { get; set; }
+    public Ticket Ticket { get; set; } = null!;
+
+    public AttachmentKind Kind { get; set; }
+    public string FileName { get; set; } = "";
+    public string ContentType { get; set; } = "";
+    public string StoragePath { get; set; } = "";
+    public long SizeBytes { get; set; }
+
+    public Guid? UploadedByOfficerId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>What the AI service said about a ticket, kept for accuracy measurement (CLAUDE.md section 11).</summary>
+public class AiPrediction
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TicketId { get; set; }
+    public Ticket Ticket { get; set; } = null!;
+
+    /// <summary>Which prompt and model produced this, so numbers can be compared across versions.</summary>
+    public string ModelVersion { get; set; } = "";
+
+    /// <summary>gemini, azure_openai, rules - whichever actually answered.</summary>
+    public string Engine { get; set; } = "";
+
+    public string? CategoryCode { get; set; }
+    public string? SubCategoryCode { get; set; }
+    public Priority? Priority { get; set; }
+
+    /// <summary>0..1. Below 0.75 the ticket goes to the operator triage queue instead of being routed.</summary>
+    public double Confidence { get; set; }
+
+    public string? VillageCandidatesJson { get; set; }
+    public string? EntitiesJson { get; set; }
+    public string? SummaryGu { get; set; }
+    public string? SummaryEn { get; set; }
+    public string? RawJson { get; set; }
+
+    /// <summary>Set when a safety word forced the priority regardless of what the model said.</summary>
+    public string? SafetyOverrideCode { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>
+/// Sentence embedding for duplicate detection. Stored as real[] - this project has no
+/// pgvector, so the cosine comparison happens in the AI service over a short SQL-filtered
+/// candidate list (same village + sub-category + last 30 days).
+/// </summary>
+public class TicketEmbedding
+{
+    public Guid TicketId { get; set; }
+    public Ticket Ticket { get; set; } = null!;
+
+    public float[] Embedding { get; set; } = Array.Empty<float>();
+    public string Model { get; set; } = "";
+    public int Dimensions { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class Feedback
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TicketId { get; set; }
+    public Ticket Ticket { get; set; } = null!;
+
+    public Guid CitizenId { get; set; }
+    public Citizen Citizen { get; set; } = null!;
+
+    /// <summary>The citizen tapped 👍 or 👎. A 👎 within the reopen window reopens the ticket.</summary>
+    public bool IsSatisfied { get; set; }
+
+    /// <summary>1-5 where a star rating is collected; null for a plain thumbs up or down.</summary>
+    public int? Rating { get; set; }
+
+    public string? Comment { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>One bubble in the citizen chat screen (Step 7).</summary>
+public class ChatMessage
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid? TicketId { get; set; }
+    public Ticket? Ticket { get; set; }
+
+    public Guid CitizenId { get; set; }
+    public Citizen Citizen { get; set; } = null!;
+
+    public ChatDirection Direction { get; set; }
+    public ChatMessageKind Kind { get; set; } = ChatMessageKind.Text;
+
+    public string? BodyGu { get; set; }
+    public string? BodyEn { get; set; }
+
+    public Guid? AttachmentId { get; set; }
+
+    /// <summary>Which entry in data/templates.json produced this, when it was generated.</summary>
+    public string? TemplateKey { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>Every message we tried to send, and whether it got there (Step 8).</summary>
+public class Notification
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid? TicketId { get; set; }
+    public Ticket? Ticket { get; set; }
+
+    public Guid? CitizenId { get; set; }
+    public Guid? OfficerId { get; set; }
+
+    public NotificationChannel Channel { get; set; }
+    public string TemplateKey { get; set; } = "";
+    public string? BodyGu { get; set; }
+    public string? BodyEn { get; set; }
+
+    /// <summary>Masked - last 4 digits only. The full number is never written to this table.</summary>
+    public string? ToMasked { get; set; }
+
+    public NotificationStatus Status { get; set; } = NotificationStatus.Pending;
+    public int Attempt { get; set; }
+    public string? Error { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? SentAt { get; set; }
+}
+
+/// <summary>A browser Web Push subscription belonging to a citizen (Step 8).</summary>
+public class PushSubscription
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid CitizenId { get; set; }
+    public Citizen Citizen { get; set; } = null!;
+
+    public string Endpoint { get; set; } = "";
+    public string P256dh { get; set; } = "";
+    public string Auth { get; set; } = "";
+
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? LastUsedAt { get; set; }
+}

@@ -33,9 +33,8 @@ if (Test-Path $pidFile) {
 }
 
 foreach ($port in @(5080, 8000, 3000)) {
-    $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
-    foreach ($c in $conns) {
-        $proc = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
+    foreach ($listenerPid in (Get-ListenerPid -Port $port)) {
+        $proc = Get-Process -Id $listenerPid -ErrorAction SilentlyContinue
         if (-not $proc) { continue }
         if (-not $Force) {
             Write-Warn "Port ${port} still held by $($proc.ProcessName) (PID $($proc.Id)). Re-run with -Force to kill it."
@@ -47,4 +46,23 @@ foreach ($port in @(5080, 8000, 3000)) {
     }
 }
 
-Write-Ok "Stopped $stopped process(es). PostgreSQL was left running."
+# Stop-Process returns immediately, but the port stays bound for a moment. Without this wait
+# a restart can "succeed" against the OLD process while the new build quietly fails to bind.
+$stillHeld = @()
+foreach ($port in @(5080, 8000, 3000)) {
+    $freed = $false
+    foreach ($attempt in 1..10) {
+        if (-not (Get-ListenerPid -Port $port)) { $freed = $true; break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $freed) { $stillHeld += $port }
+}
+
+if ($stillHeld.Count -gt 0) {
+    Write-Err ("Still in use after stopping: port(s) " + ($stillHeld -join ", ") +
+               ". Re-run with -Force, or close the terminal window running that service.")
+    Write-Ok "Stopped $stopped process(es). PostgreSQL was left running."
+    exit 1
+}
+
+Write-Ok "Stopped $stopped process(es); ports 5080, 8000 and 3000 are free. PostgreSQL was left running."

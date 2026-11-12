@@ -48,3 +48,6 @@ Thumbs.db
 .idea/
 .vscode/
 !.vscode/extensions.json
+
+# ---- infra runtime state ----
+infra/.run-pids.json

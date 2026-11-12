@@ -82,6 +82,29 @@ function Get-PostgresServiceName {
     return "postgresql-x64-18"
 }
 
+# Process IDs listening on a TCP port.
+# Get-NetTCPConnection is the obvious way, but it returns nothing in some restricted shells,
+# so netstat is used as a second opinion rather than trusting an empty result.
+function Get-ListenerPid {
+    param([int]$Port)
+
+    $pids = @()
+    try {
+        $pids = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Stop |
+                  Select-Object -ExpandProperty OwningProcess)
+    } catch {
+        $pids = @()
+    }
+
+    if ($pids.Count -eq 0) {
+        $pattern = "^\s+TCP\s+\S+:$Port\s+\S+\s+LISTENING\s+(\d+)\s*$"
+        $pids = @(netstat -ano | Select-String -Pattern $pattern |
+                  ForEach-Object { [int]$_.Matches[0].Groups[1].Value })
+    }
+
+    return @($pids | Where-Object { $_ -gt 0 } | Select-Object -Unique)
+}
+
 # True if something is listening on the Postgres port.
 function Test-PostgresReachable {
     param([string]$DbHost = "localhost", [int]$Port = 5432)
