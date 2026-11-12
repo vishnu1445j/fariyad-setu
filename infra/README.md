@@ -1,0 +1,60 @@
+# infra/
+
+Local setup and process control. There is no Docker in this project — PostgreSQL 16 runs as
+a Windows service and each application service runs in its own terminal.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `gen-secrets.ps1` | Creates `infra/.env` from `.env.example` and fills the blank `DB_PASSWORD`, `JWT_SECRET` and `ENCRYPTION_KEY`. Never overwrites a value that is already set. |
+| `db-setup.ps1` | Creates the `fariyad` role and database in the local PostgreSQL, then proves the login works. Safe to re-run. |
+| `run-all.ps1` | Checks PostgreSQL, then starts api / ai / web in separate windows. Skips services that have not been built yet. `-Only api,ai` starts a subset. |
+| `stop-all.ps1` | Stops what `run-all.ps1` started. `-Force` also kills anything still holding ports 5080 / 8000 / 3000. |
+| `_lib.ps1` | Shared helpers — `.env` parsing, locating `psql.exe`, the reachability check. Dot-sourced by the others, not run directly. |
+
+Later steps add `gen-vapid.ps1` (Web Push keys, Step 8), `tunnel.ps1` and `lan-https.ps1`
+(HTTPS for a phone, Step 7).
+
+## First run
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\infra\gen-secrets.ps1
+# then paste the postgres superuser password into POSTGRES_ADMIN_PASSWORD in infra\.env
+powershell -ExecutionPolicy Bypass -File .\infra\db-setup.ps1
+powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1
+```
+
+## infra/.env
+
+Never committed — `.gitignore` excludes it and allows only `.env.example`. Both the API and
+the AI service read it. When you add a variable, add it to `.env.example` too, with a comment
+and an empty value, and mention it in `CLAUDE.md` section 9.
+
+The golden rule: with every API key blank and `DEMO_MODE=true`, the whole demo must still
+run. Speech-to-text falls back to the sample transcripts, classification falls back to the
+keyword rules, SMS goes to the log provider, and push is skipped if the VAPID keys are empty.
+
+## Ports
+
+| Service | Port |
+|---|---|
+| web (Next.js) | 3000 |
+| api (ASP.NET Core) | 5080 |
+| ai (FastAPI, internal only) | 8000 |
+| postgres | 5432 |
+
+## PostgreSQL as a service
+
+```powershell
+Get-Service postgresql-x64-16
+Start-Service postgresql-x64-16
+Stop-Service postgresql-x64-16
+```
+
+`psql.exe` is not added to PATH by the installer. `setup-windows.ps1` adds it for your user,
+and `_lib.ps1` finds it under `C:\Program Files\PostgreSQL\*\bin` as a fallback.
+
+## nginx/
+
+Empty for now. Reverse-proxy configuration for the optional Azure VM deployment in Step 10.

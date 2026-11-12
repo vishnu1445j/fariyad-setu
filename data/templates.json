@@ -1,0 +1,206 @@
+{
+  "version": "2026-11-12-sample",
+  "note": "Gujarati-first message templates (CLAUDE.md section 7). Gujarati SMS is Unicode, so one segment is only 70 characters - keep sms_gu short and put the detail behind {link}. The English text is stored alongside for the dashboard and for logs.",
+  "placeholders": {
+    "ticket_no": "BTD-26-00412",
+    "category_gu": "Gujarati category name",
+    "sub_category_gu": "Gujarati sub-category name",
+    "village_gu": "Gujarati village name",
+    "branch_gu": "Gujarati branch name",
+    "officer_gu": "Gujarati officer name",
+    "due_date": "dd/mm/yyyy",
+    "days_overdue": "integer",
+    "remark": "officer closing remark",
+    "question": "what the officer is asking the citizen",
+    "external_org_gu": "name of the external organisation",
+    "otp": "6 digits",
+    "link": "public status page URL for this ticket",
+    "pending": "count",
+    "breached": "count",
+    "due_today": "count"
+  },
+  "events": {
+    "otp": {
+      "audience": "citizen",
+      "channels": ["sms"],
+      "sms_gu": "ફરિયાદ સેતુ OTP: {otp}. આ કોડ કોઈને આપશો નહીં.",
+      "sms_en": "Fariyad Setu OTP: {otp}. Do not share this code with anyone."
+    },
+    "ticket_registered": {
+      "audience": "citizen",
+      "channels": ["chat", "push", "sms"],
+      "chat_gu": "તમારી ફરિયાદ નં. {ticket_no} નોંધાઈ ગઈ છે. વિષય: {category_gu} - {sub_category_gu}. ગામ: {village_gu}. સ્થિતિ: {link}",
+      "chat_en": "Your complaint no. {ticket_no} has been registered. Subject: {category_gu} - {sub_category_gu}. Village: {village_gu}. Status: {link}",
+      "push_title_gu": "ફરિયાદ નોંધાઈ",
+      "push_body_gu": "નં. {ticket_no} - {sub_category_gu}",
+      "push_title_en": "Complaint registered",
+      "push_body_en": "No. {ticket_no} - {sub_category_gu}",
+      "sms_gu": "ફરિયાદ નં. {ticket_no} નોંધાઈ. વિષય: {category_gu}. {link}",
+      "sms_en": "Complaint {ticket_no} registered. Subject: {category_gu}. {link}"
+    },
+    "duplicate_linked": {
+      "audience": "citizen",
+      "channels": ["chat", "push"],
+      "chat_gu": "આ જ વિષયની ફરિયાદ નં. {ticket_no} પહેલેથી નોંધાયેલ છે. તમને તેમાં સહ-અરજદાર તરીકે જોડ્યા છે. સ્થિતિ: {link}",
+      "chat_en": "A complaint on the same subject, no. {ticket_no}, already exists. You have been added to it as a co-applicant. Status: {link}",
+      "push_title_gu": "ફરિયાદ જોડવામાં આવી",
+      "push_body_gu": "નં. {ticket_no} સાથે જોડાઈ",
+      "push_title_en": "Complaint linked",
+      "push_body_en": "Linked to {ticket_no}"
+    },
+    "assigned": {
+      "audience": "citizen",
+      "channels": ["chat", "push"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} {branch_gu}ને સોંપવામાં આવી છે. નિકાલની છેલ્લી તારીખ: {due_date}.",
+      "chat_en": "Complaint {ticket_no} has been assigned to {branch_gu}. Due date: {due_date}.",
+      "push_title_gu": "ફરિયાદ સોંપાઈ",
+      "push_body_gu": "{branch_gu} - છેલ્લી તારીખ {due_date}",
+      "push_title_en": "Complaint assigned",
+      "push_body_en": "{branch_gu} - due {due_date}",
+      "sms_gu": "ફરિયાદ {ticket_no} સોંપાઈ. છેલ્લી તારીખ {due_date}.",
+      "sms_en": "Complaint {ticket_no} assigned. Due {due_date}."
+    },
+    "in_progress": {
+      "audience": "citizen",
+      "channels": ["chat", "push"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} પર કામ શરૂ કરવામાં આવ્યું છે.",
+      "chat_en": "Work has started on complaint {ticket_no}.",
+      "push_title_gu": "કામ શરૂ થયું",
+      "push_body_gu": "ફરિયાદ {ticket_no}",
+      "push_title_en": "Work started",
+      "push_body_en": "Complaint {ticket_no}"
+    },
+    "info_requested": {
+      "audience": "citizen",
+      "channels": ["chat", "push", "sms"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} માટે વધુ માહિતી જોઈએ છે: {question} - જવાબ આપવા અહીં લખો કે બોલો.",
+      "chat_en": "More information is needed for complaint {ticket_no}: {question} - reply here by voice or text.",
+      "push_title_gu": "માહિતી જોઈએ છે",
+      "push_body_gu": "ફરિયાદ {ticket_no} માટે જવાબ આપો",
+      "push_title_en": "Information needed",
+      "push_body_en": "Please reply for complaint {ticket_no}",
+      "sms_gu": "ફરિયાદ {ticket_no}: માહિતી જોઈએ છે. એપમાં જવાબ આપો.",
+      "sms_en": "Complaint {ticket_no}: information needed. Reply in the app."
+    },
+    "forwarded_external": {
+      "audience": "citizen",
+      "channels": ["chat", "push"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} {external_org_gu}ને મોકલવામાં આવી છે. અમે તેનો નિકાલ ટ્રેક કરીએ છીએ.",
+      "chat_en": "Complaint {ticket_no} has been forwarded to {external_org_gu}. We are still tracking it.",
+      "push_title_gu": "ફરિયાદ મોકલાઈ",
+      "push_body_gu": "{external_org_gu}ને મોકલાઈ",
+      "push_title_en": "Complaint forwarded",
+      "push_body_en": "Forwarded to {external_org_gu}"
+    },
+    "deadline_passed": {
+      "audience": "citizen",
+      "channels": ["chat", "push", "sms"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no}ની સમયમર્યાદા વીતી ગઈ છે. ઉચ્ચ અધિકારીને જાણ કરવામાં આવી છે.",
+      "chat_en": "The deadline for complaint {ticket_no} has passed. It has been escalated to a senior officer.",
+      "push_title_gu": "સમયમર્યાદા વીતી",
+      "push_body_gu": "ફરિયાદ {ticket_no} ઉચ્ચ કક્ષાએ",
+      "push_title_en": "Deadline passed",
+      "push_body_en": "Complaint {ticket_no} escalated",
+      "sms_gu": "ફરિયાદ {ticket_no}ની મુદત વીતી. ઉચ્ચ અધિકારીને જાણ કરાઈ.",
+      "sms_en": "Complaint {ticket_no} is overdue and has been escalated."
+    },
+    "resolved": {
+      "audience": "citizen",
+      "channels": ["chat", "push", "sms"],
+      "chat_gu": "કામ પૂર્ણ: {remark}. ફોટો: {link}. સંતોષ હોય તો 👍 અને ન હોય તો 👎 આપો.",
+      "chat_en": "Work completed: {remark}. Photo: {link}. Tap 👍 if satisfied, 👎 if not.",
+      "push_title_gu": "કામ પૂર્ણ થયું",
+      "push_body_gu": "ફરિયાદ {ticket_no} - અભિપ્રાય આપો",
+      "push_title_en": "Work completed",
+      "push_body_en": "Complaint {ticket_no} - please rate it",
+      "sms_gu": "ફરિયાદ {ticket_no} પૂર્ણ. એપમાં અભિપ્રાય આપો. {link}",
+      "sms_en": "Complaint {ticket_no} resolved. Please rate it in the app. {link}"
+    },
+    "closed": {
+      "audience": "citizen",
+      "channels": ["chat", "push"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} બંધ કરવામાં આવી છે. આભાર.",
+      "chat_en": "Complaint {ticket_no} has been closed. Thank you.",
+      "push_title_gu": "ફરિયાદ બંધ",
+      "push_body_gu": "નં. {ticket_no}",
+      "push_title_en": "Complaint closed",
+      "push_body_en": "No. {ticket_no}"
+    },
+    "reopened": {
+      "audience": "citizen",
+      "channels": ["chat", "push", "sms"],
+      "chat_gu": "ફરિયાદ નં. {ticket_no} ફરી ખોલવામાં આવી છે અને ફરીથી અધિકારીને સોંપાઈ છે.",
+      "chat_en": "Complaint {ticket_no} has been reopened and assigned to an officer again.",
+      "push_title_gu": "ફરિયાદ ફરી ખૂલી",
+      "push_body_gu": "નં. {ticket_no}",
+      "push_title_en": "Complaint reopened",
+      "push_body_en": "No. {ticket_no}",
+      "sms_gu": "ફરિયાદ {ticket_no} ફરી ખોલવામાં આવી છે.",
+      "sms_en": "Complaint {ticket_no} has been reopened."
+    },
+    "feedback_thanks": {
+      "audience": "citizen",
+      "channels": ["chat"],
+      "chat_gu": "તમારો અભિપ્રાય નોંધાયો. આભાર.",
+      "chat_en": "Your feedback has been recorded. Thank you."
+    },
+    "officer_assigned": {
+      "audience": "officer",
+      "channels": ["push", "sms"],
+      "push_title_gu": "નવી ફરિયાદ",
+      "push_body_gu": "{ticket_no} - {village_gu} - {sub_category_gu} - છેલ્લી તારીખ {due_date}",
+      "push_title_en": "New complaint",
+      "push_body_en": "{ticket_no} - {village_gu} - {sub_category_gu} - due {due_date}",
+      "sms_gu": "નવી ફરિયાદ {ticket_no}, {village_gu}. મુદત {due_date}.",
+      "sms_en": "New complaint {ticket_no}, {village_gu}. Due {due_date}."
+    },
+    "officer_reminder_50": {
+      "audience": "officer",
+      "channels": ["push"],
+      "push_title_gu": "સ્મરણપત્ર",
+      "push_body_gu": "ફરિયાદ {ticket_no}: અડધો સમય વીતી ગયો. મુદત {due_date}.",
+      "push_title_en": "Reminder",
+      "push_body_en": "Complaint {ticket_no}: half the time has passed. Due {due_date}."
+    },
+    "officer_warning_80": {
+      "audience": "officer",
+      "channels": ["push", "sms"],
+      "push_title_gu": "ચેતવણી",
+      "push_body_gu": "ફરિયાદ {ticket_no}ની મુદત નજીક છે ({due_date}).",
+      "push_title_en": "Warning",
+      "push_body_en": "Complaint {ticket_no} is close to its deadline ({due_date}).",
+      "sms_gu": "ચેતવણી: ફરિયાદ {ticket_no} મુદત {due_date}.",
+      "sms_en": "Warning: complaint {ticket_no} is due on {due_date}."
+    },
+    "escalation_l1_tdo": {
+      "audience": "tdo",
+      "channels": ["push", "sms"],
+      "push_title_gu": "એસ્કેલેશન L1",
+      "push_body_gu": "{ticket_no} - {village_gu} - {branch_gu} - અધિકારી {officer_gu} - મુદત વીતી",
+      "push_title_en": "Escalation L1",
+      "push_body_en": "{ticket_no} - {village_gu} - {branch_gu} - officer {officer_gu} - overdue",
+      "sms_gu": "L1: ફરિયાદ {ticket_no} મુદત વીતી. {village_gu}.",
+      "sms_en": "L1: complaint {ticket_no} is overdue. {village_gu}."
+    },
+    "escalation_l2_ddo": {
+      "audience": "ddo",
+      "channels": ["push", "sms"],
+      "push_title_gu": "એસ્કેલેશન L2",
+      "push_body_gu": "{ticket_no} {days_overdue} દિવસથી બાકી - {branch_gu}, {village_gu}",
+      "push_title_en": "Escalation L2",
+      "push_body_en": "{ticket_no} overdue by {days_overdue} days - {branch_gu}, {village_gu}",
+      "sms_gu": "L2: {ticket_no} {days_overdue} દિવસથી બાકી.",
+      "sms_en": "L2: {ticket_no} overdue by {days_overdue} days."
+    },
+    "daily_digest": {
+      "audience": "officer",
+      "channels": ["push", "sms"],
+      "push_title_gu": "આજની પેન્ડન્સી",
+      "push_body_gu": "બાકી {pending}, મુદત વીતી {breached}, આજે પૂરી થતી {due_today}",
+      "push_title_en": "Today's pendency",
+      "push_body_en": "Pending {pending}, overdue {breached}, due today {due_today}",
+      "sms_gu": "પેન્ડન્સી: બાકી {pending}, વીતી {breached}, આજે {due_today}.",
+      "sms_en": "Pendency: pending {pending}, overdue {breached}, due today {due_today}."
+    }
+  }
+}

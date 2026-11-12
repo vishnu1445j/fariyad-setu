@@ -1,0 +1,50 @@
+# ---- secrets ----
+infra/.env
+*.env
+!infra/.env.example
+*.pem
+*.key
+*.pfx
+
+# ---- .NET ----
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# ---- Node / Next.js ----
+node_modules/
+.next/
+out/
+.turbo/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---- data we must never commit ----
+data/samples/audio/*.ogg
+data/samples/audio/*.wav
+data/samples/audio/*.webm
+data/samples/audio/*.m4a
+uploads/
+attachments/
+
+# ---- misc ----
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+!.vscode/extensions.json

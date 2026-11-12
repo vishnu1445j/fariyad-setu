@@ -1,0 +1,81 @@
+<#
+.SYNOPSIS
+  Starts every Fariyad Setu service in its own terminal window.
+.DESCRIPTION
+  Checks PostgreSQL first, then starts whichever services already exist:
+    api  - ASP.NET Core  http://localhost:5080   (Step 2)
+    ai   - FastAPI       http://localhost:8000   (Step 4)
+    web  - Next.js       http://localhost:3000   (Step 5)
+  Services not built yet are skipped with a note, so this script is usable from Step 1 onwards.
+  PIDs are written to infra\.run-pids.json for stop-all.ps1.
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1
+  powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -Only api,ai
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet("api", "ai", "web")]
+    [string[]]$Only = @("api", "ai", "web")
+)
+
+$ErrorActionPreference = "Stop"
+. "$PSScriptRoot\_lib.ps1"
+
+$root    = Get-RepoRoot
+$envVars = Read-DotEnv
+$dbHost  = Get-EnvValue $envVars "DB_HOST" "localhost"
+$dbPort  = [int](Get-EnvValue $envVars "DB_PORT" "5432")
+
+Write-Step "Checking PostgreSQL on ${dbHost}:${dbPort} ..."
+if (-not (Test-PostgresReachable -DbHost $dbHost -Port $dbPort)) {
+    Write-Err "PostgreSQL is not reachable. Try:  Start-Service postgresql-x64-16"
+    Write-Host "       Not installed yet? Run setup-windows.ps1 from an admin PowerShell, then infra\db-setup.ps1." -ForegroundColor Gray
+    exit 1
+}
+Write-Ok "PostgreSQL is up."
+
+# name, folder, port, the step that creates it, a check that it exists, how to start it
+$services = @(
+    @{ Name = "api"; Dir = "$root\api"; Port = 5080; Step = "Step 2";
+       Marker = { Get-ChildItem "$root\api" -Filter *.csproj -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 };
+       Command = "dotnet run" },
+    @{ Name = "ai"; Dir = "$root\ai"; Port = 8000; Step = "Step 4";
+       Marker = { if (Test-Path "$root\ai\app\main.py") { $true } else { $null } };
+       Command = ".\.venv\Scripts\Activate.ps1; uvicorn app.main:app --reload --port 8000" },
+    @{ Name = "web"; Dir = "$root\web"; Port = 3000; Step = "Step 5";
+       Marker = { if (Test-Path "$root\web\package.json") { $true } else { $null } };
+       Command = "npm run dev" }
+)
+
+$started = @()
+foreach ($s in $services) {
+    if ($Only -notcontains $s.Name) { continue }
+
+    $exists = $false
+    try { $exists = [bool](& $s.Marker) } catch { $exists = $false }
+    if (-not $exists) {
+        Write-Warn "$($s.Name): not built yet - comes in $($s.Step). Skipped."
+        continue
+    }
+
+    $busy = Get-NetTCPConnection -LocalPort $s.Port -State Listen -ErrorAction SilentlyContinue
+    if ($busy) {
+        Write-Warn "$($s.Name): port $($s.Port) is already in use (PID $($busy[0].OwningProcess)). Skipped."
+        continue
+    }
+
+    Write-Step "Starting $($s.Name) on port $($s.Port) ..."
+    $title = "fariyad-" + $s.Name
+    $inner = "Set-Location '" + $s.Dir + "'; " + $s.Command
+    $p = Start-Process -FilePath "powershell.exe" -PassThru -ArgumentList @("-NoExit", "-ExecutionPolicy", "Bypass", "-Command", $inner)
+    $started += [pscustomobject]@{ name = $s.Name; pid = $p.Id; port = $s.Port; title = $title }
+    Write-Ok "$($s.Name) started (PID $($p.Id)) -> http://localhost:$($s.Port)"
+}
+
+if ($started.Count -gt 0) {
+    $started | ConvertTo-Json -Depth 3 | Set-Content -Path "$PSScriptRoot\.run-pids.json" -Encoding UTF8
+    Write-Host ""
+    Write-Host "Stop everything with:  powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1" -ForegroundColor Gray
+} else {
+    Write-Warn "Nothing was started."
+}

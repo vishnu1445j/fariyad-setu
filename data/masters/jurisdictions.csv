@@ -1,0 +1,42 @@
+code,level,name_gu,name_en,parent_code,lgd_code,lat,lng,is_sample,notes
+D-BTD,District,બોટાદ,Botad,,,22.169,71.666,false,"District from problem statement PS000190; lat/lng approximate, LGD code to confirm"
+T-BOTAD,Taluka,બોટાદ,Botad,D-BTD,,22.169,71.666,false,"Taluka from problem statement PS000190; lat/lng approximate, LGD code to confirm"
+GP-BOT-01,GramPanchayat,નમૂના ગ્રામ પંચાયત બોટાદ-૧,Sample Gram Panchayat Botad-1,T-BOTAD,,22.12347,71.64578,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BOT-01-V1,Village,નમૂના ગામ બોટાદ-૧,Sample Village Botad-1,GP-BOT-01,,22.10373,71.66108,true,PLACEHOLDER - replace with the LGD village directory
+GP-BOT-01-V2,Village,નમૂના ગામ બોટાદ-૨,Sample Village Botad-2,GP-BOT-01,,22.14116,71.64113,true,PLACEHOLDER - replace with the LGD village directory
+GP-BOT-02,GramPanchayat,નમૂના ગ્રામ પંચાયત બોટાદ-૨,Sample Gram Panchayat Botad-2,T-BOTAD,,22.20848,71.63376,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BOT-02-V1,Village,નમૂના ગામ બોટાદ-૩,Sample Village Botad-3,GP-BOT-02,,22.20898,71.61521,true,PLACEHOLDER - replace with the LGD village directory
+GP-BOT-02-V2,Village,નમૂના ગામ બોટાદ-૪,Sample Village Botad-4,GP-BOT-02,,22.19962,71.61929,true,PLACEHOLDER - replace with the LGD village directory
+GP-BOT-03,GramPanchayat,નમૂના ગ્રામ પંચાયત બોટાદ-૩,Sample Gram Panchayat Botad-3,T-BOTAD,,22.14548,71.69831,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BOT-03-V1,Village,નમૂના ગામ બોટાદ-૫,Sample Village Botad-5,GP-BOT-03,,22.1583,71.68718,true,PLACEHOLDER - replace with the LGD village directory
+GP-BOT-03-V2,Village,નમૂના ગામ બોટાદ-૬,Sample Village Botad-6,GP-BOT-03,,22.13962,71.69987,true,PLACEHOLDER - replace with the LGD village directory
+T-BARWALA,Taluka,બરવાળા,Barwala,D-BTD,,22.165,71.896,false,"Taluka from problem statement PS000190; lat/lng approximate, LGD code to confirm"
+GP-BAR-01,GramPanchayat,નમૂના ગ્રામ પંચાયત બરવાળા-૧,Sample Gram Panchayat Barwala-1,T-BARWALA,,22.1894,71.91059,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BAR-01-V1,Village,નમૂના ગામ બરવાળા-૧,Sample Village Barwala-1,GP-BAR-01,,22.19637,71.89303,true,PLACEHOLDER - replace with the LGD village directory
+GP-BAR-01-V2,Village,નમૂના ગામ બરવાળા-૨,Sample Village Barwala-2,GP-BAR-01,,22.19715,71.91634,true,PLACEHOLDER - replace with the LGD village directory
+GP-BAR-02,GramPanchayat,નમૂના ગ્રામ પંચાયત બરવાળા-૨,Sample Gram Panchayat Barwala-2,T-BARWALA,,22.15237,71.94339,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BAR-02-V1,Village,નમૂના ગામ બરવાળા-૩,Sample Village Barwala-3,GP-BAR-02,,22.16675,71.93701,true,PLACEHOLDER - replace with the LGD village directory
+GP-BAR-02-V2,Village,નમૂના ગામ બરવાળા-૪,Sample Village Barwala-4,GP-BAR-02,,22.14566,71.96072,true,PLACEHOLDER - replace with the LGD village directory
+GP-BAR-03,GramPanchayat,નમૂના ગ્રામ પંચાયત બરવાળા-૩,Sample Gram Panchayat Barwala-3,T-BARWALA,,22.18763,71.89156,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-BAR-03-V1,Village,નમૂના ગામ બરવાળા-૫,Sample Village Barwala-5,GP-BAR-03,,22.16983,71.90924,true,PLACEHOLDER - replace with the LGD village directory
+GP-BAR-03-V2,Village,નમૂના ગામ બરવાળા-૬,Sample Village Barwala-6,GP-BAR-03,,22.19601,71.90203,true,PLACEHOLDER - replace with the LGD village directory
+T-GADHADA,Taluka,ગઢડા,Gadhada,D-BTD,,21.966,71.575,false,"Taluka from problem statement PS000190; lat/lng approximate, LGD code to confirm"
+GP-GAD-01,GramPanchayat,નમૂના ગ્રામ પંચાયત ગઢડા-૧,Sample Gram Panchayat Gadhada-1,T-GADHADA,,21.99681,71.56809,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-GAD-01-V1,Village,નમૂના ગામ ગઢડા-૧,Sample Village Gadhada-1,GP-GAD-01,,22.00972,71.57127,true,PLACEHOLDER - replace with the LGD village directory
+GP-GAD-01-V2,Village,નમૂના ગામ ગઢડા-૨,Sample Village Gadhada-2,GP-GAD-01,,22.0162,71.57704,true,PLACEHOLDER - replace with the LGD village directory
+GP-GAD-02,GramPanchayat,નમૂના ગ્રામ પંચાયત ગઢડા-૨,Sample Gram Panchayat Gadhada-2,T-GADHADA,,21.9654,71.60491,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-GAD-02-V1,Village,નમૂના ગામ ગઢડા-૩,Sample Village Gadhada-3,GP-GAD-02,,21.9806,71.62251,true,PLACEHOLDER - replace with the LGD village directory
+GP-GAD-02-V2,Village,નમૂના ગામ ગઢડા-૪,Sample Village Gadhada-4,GP-GAD-02,,21.97289,71.5901,true,PLACEHOLDER - replace with the LGD village directory
+GP-GAD-03,GramPanchayat,નમૂના ગ્રામ પંચાયત ગઢડા-૩,Sample Gram Panchayat Gadhada-3,T-GADHADA,,21.93615,71.53833,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-GAD-03-V1,Village,નમૂના ગામ ગઢડા-૫,Sample Village Gadhada-5,GP-GAD-03,,21.91962,71.54639,true,PLACEHOLDER - replace with the LGD village directory
+GP-GAD-03-V2,Village,નમૂના ગામ ગઢડા-૬,Sample Village Gadhada-6,GP-GAD-03,,21.93177,71.54812,true,PLACEHOLDER - replace with the LGD village directory
+T-RANPUR,Taluka,રાણપુર,Ranpur,D-BTD,,22.362,71.757,false,"Taluka from problem statement PS000190; lat/lng approximate, LGD code to confirm"
+GP-RAN-01,GramPanchayat,નમૂના ગ્રામ પંચાયત રાણપુર-૧,Sample Gram Panchayat Ranpur-1,T-RANPUR,,22.40287,71.75848,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-RAN-01-V1,Village,નમૂના ગામ રાણપુર-૧,Sample Village Ranpur-1,GP-RAN-01,,22.38617,71.75463,true,PLACEHOLDER - replace with the LGD village directory
+GP-RAN-01-V2,Village,નમૂના ગામ રાણપુર-૨,Sample Village Ranpur-2,GP-RAN-01,,22.3858,71.77321,true,PLACEHOLDER - replace with the LGD village directory
+GP-RAN-02,GramPanchayat,નમૂના ગ્રામ પંચાયત રાણપુર-૨,Sample Gram Panchayat Ranpur-2,T-RANPUR,,22.35075,71.74084,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-RAN-02-V1,Village,નમૂના ગામ રાણપુર-૩,Sample Village Ranpur-3,GP-RAN-02,,22.35106,71.72518,true,PLACEHOLDER - replace with the LGD village directory
+GP-RAN-02-V2,Village,નમૂના ગામ રાણપુર-૪,Sample Village Ranpur-4,GP-RAN-02,,22.34966,71.72712,true,PLACEHOLDER - replace with the LGD village directory
+GP-RAN-03,GramPanchayat,નમૂના ગ્રામ પંચાયત રાણપુર-૩,Sample Gram Panchayat Ranpur-3,T-RANPUR,,22.36273,71.79115,true,PLACEHOLDER - replace with the LGD Gram Panchayat list
+GP-RAN-03-V1,Village,નમૂના ગામ રાણપુર-૫,Sample Village Ranpur-5,GP-RAN-03,,22.37197,71.79051,true,PLACEHOLDER - replace with the LGD village directory
+GP-RAN-03-V2,Village,નમૂના ગામ રાણપુર-૬,Sample Village Ranpur-6,GP-RAN-03,,22.37217,71.77902,true,PLACEHOLDER - replace with the LGD village directory

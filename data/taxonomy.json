@@ -1,0 +1,335 @@
+{
+  "version": "2026-11-12-sample",
+  "note": "Two-level taxonomy (CLAUDE.md section 4). Priorities here are defaults; the safety-word rules in keywords.json can force P1.",
+  "priorities": {
+    "P1": {
+      "name_gu": "અતિ તાકીદ",
+      "name_en": "Critical"
+    },
+    "P2": {
+      "name_gu": "તાકીદ",
+      "name_en": "High"
+    },
+    "P3": {
+      "name_gu": "સામાન્ય",
+      "name_en": "Normal"
+    }
+  },
+  "categories": [
+    {
+      "code": "water",
+      "name_gu": "પાણી પુરવઠો",
+      "name_en": "Water supply",
+      "icon": "water-drop",
+      "default_priority": "P2",
+      "sub_categories": [
+        {
+          "code": "water_no_supply",
+          "name_gu": "પીવાનું પાણી આવતું નથી",
+          "name_en": "Drinking water not supplied",
+          "default_priority": "P1"
+        },
+        {
+          "code": "water_pipeline_leak",
+          "name_gu": "પાઇપલાઇન લીકેજ",
+          "name_en": "Pipeline leakage",
+          "default_priority": "P2"
+        },
+        {
+          "code": "water_contaminated",
+          "name_gu": "દૂષિત / ગંદું પાણી",
+          "name_en": "Contaminated drinking water",
+          "default_priority": "P1"
+        },
+        {
+          "code": "water_handpump_repair",
+          "name_gu": "હેન્ડપંપ ખરાબ",
+          "name_en": "Hand-pump repair",
+          "default_priority": "P2"
+        },
+        {
+          "code": "water_new_connection",
+          "name_gu": "નવું નળ જોડાણ",
+          "name_en": "New water connection",
+          "default_priority": "P3"
+        },
+        {
+          "code": "water_tanker",
+          "name_gu": "ટેન્કરની માગણી",
+          "name_en": "Water tanker demand",
+          "default_priority": "P2"
+        }
+      ]
+    },
+    {
+      "code": "roads",
+      "name_gu": "રસ્તા",
+      "name_en": "Roads",
+      "icon": "road",
+      "default_priority": "P3",
+      "sub_categories": [
+        {
+          "code": "road_damaged",
+          "name_gu": "ગામનો રસ્તો તૂટેલો",
+          "name_en": "Village road damaged",
+          "default_priority": "P3"
+        },
+        {
+          "code": "road_potholes",
+          "name_gu": "રસ્તામાં ખાડા",
+          "name_en": "Potholes in the road",
+          "default_priority": "P3"
+        },
+        {
+          "code": "road_new_demand",
+          "name_gu": "નવા રસ્તાની માગણી",
+          "name_en": "New road demand",
+          "default_priority": "P3"
+        },
+        {
+          "code": "road_waterlogging",
+          "name_gu": "રસ્તા પર પાણી ભરાય છે",
+          "name_en": "Waterlogging on the road",
+          "default_priority": "P2"
+        }
+      ]
+    },
+    {
+      "code": "sanitation",
+      "name_gu": "સફાઈ અને ગટર",
+      "name_en": "Sanitation and drainage",
+      "icon": "broom",
+      "default_priority": "P2",
+      "sub_categories": [
+        {
+          "code": "san_garbage",
+          "name_gu": "કચરો ઉપાડાતો નથી",
+          "name_en": "Garbage not cleared",
+          "default_priority": "P2"
+        },
+        {
+          "code": "san_drainage_block",
+          "name_gu": "ગટર જામ / ઉભરાય છે",
+          "name_en": "Drainage blocked or overflowing",
+          "default_priority": "P2"
+        },
+        {
+          "code": "san_sewage_near_school",
+          "name_gu": "શાળા પાસે ગંદું પાણી",
+          "name_en": "Sewage near a school",
+          "default_priority": "P1"
+        },
+        {
+          "code": "san_public_toilet",
+          "name_gu": "જાહેર શૌચાલયની સફાઈ",
+          "name_en": "Public toilet cleanliness",
+          "default_priority": "P3"
+        }
+      ]
+    },
+    {
+      "code": "electricity",
+      "name_gu": "વીજળી",
+      "name_en": "Electricity",
+      "icon": "bolt",
+      "default_priority": "P2",
+      "sub_categories": [
+        {
+          "code": "elec_wire_fallen",
+          "name_gu": "વીજ વાયર તૂટીને પડ્યો",
+          "name_en": "Fallen electric wire",
+          "default_priority": "P1"
+        },
+        {
+          "code": "elec_streetlight",
+          "name_gu": "સ્ટ્રીટ લાઇટ બંધ",
+          "name_en": "Street light not working",
+          "default_priority": "P3"
+        },
+        {
+          "code": "elec_no_power",
+          "name_gu": "વીજ પુરવઠો બંધ",
+          "name_en": "Power supply down",
+          "default_priority": "P2"
+        },
+        {
+          "code": "elec_transformer",
+          "name_gu": "ટ્રાન્સફોર્મર ખરાબ",
+          "name_en": "Transformer failure",
+          "default_priority": "P2"
+        },
+        {
+          "code": "elec_new_connection",
+          "name_gu": "નવું વીજ જોડાણ",
+          "name_en": "New electricity connection",
+          "default_priority": "P3"
+        }
+      ]
+    },
+    {
+      "code": "pension",
+      "name_gu": "પેન્શન અને સહાય",
+      "name_en": "Pension and assistance",
+      "icon": "hand-coins",
+      "default_priority": "P2",
+      "sub_categories": [
+        {
+          "code": "pen_oldage",
+          "name_gu": "વૃદ્ધ પેન્શન મળતું નથી",
+          "name_en": "Old-age pension not received",
+          "default_priority": "P2"
+        },
+        {
+          "code": "pen_widow",
+          "name_gu": "વિધવા સહાય મળતી નથી",
+          "name_en": "Widow pension not received",
+          "default_priority": "P2"
+        },
+        {
+          "code": "pen_divyang",
+          "name_gu": "દિવ્યાંગ સહાય",
+          "name_en": "Disability assistance",
+          "default_priority": "P2"
+        },
+        {
+          "code": "pen_new_application",
+          "name_gu": "નવી પેન્શન અરજી",
+          "name_en": "New pension application",
+          "default_priority": "P3"
+        }
+      ]
+    },
+    {
+      "code": "scheme",
+      "name_gu": "યોજનાનો લાભ",
+      "name_en": "Scheme benefit",
+      "icon": "gift",
+      "default_priority": "P3",
+      "sub_categories": [
+        {
+          "code": "sch_housing",
+          "name_gu": "આવાસ યોજનાનો લાભ બાકી",
+          "name_en": "Housing scheme benefit pending",
+          "default_priority": "P3"
+        },
+        {
+          "code": "sch_toilet",
+          "name_gu": "શૌચાલય સહાય બાકી",
+          "name_en": "Toilet assistance pending",
+          "default_priority": "P3"
+        },
+        {
+          "code": "sch_ration_card",
+          "name_gu": "રેશન કાર્ડની બાબત",
+          "name_en": "Ration card issue",
+          "default_priority": "P3"
+        },
+        {
+          "code": "sch_mgnrega",
+          "name_gu": "મનરેગા કામ / મજૂરી",
+          "name_en": "MGNREGA work or wages",
+          "default_priority": "P2"
+        },
+        {
+          "code": "sch_agri",
+          "name_gu": "ખેતી સહાય",
+          "name_en": "Agriculture assistance",
+          "default_priority": "P3"
+        }
+      ]
+    },
+    {
+      "code": "health",
+      "name_gu": "આરોગ્ય",
+      "name_en": "Health",
+      "icon": "stethoscope",
+      "default_priority": "P2",
+      "sub_categories": [
+        {
+          "code": "hea_staff_absent",
+          "name_gu": "આરોગ્ય કેન્દ્રમાં સ્ટાફ ગેરહાજર",
+          "name_en": "PHC staff absent",
+          "default_priority": "P2"
+        },
+        {
+          "code": "hea_medicine",
+          "name_gu": "દવા ઉપલબ્ધ નથી",
+          "name_en": "Medicines not available",
+          "default_priority": "P2"
+        },
+        {
+          "code": "hea_ambulance",
+          "name_gu": "એમ્બ્યુલન્સ સેવા",
+          "name_en": "Ambulance service",
+          "default_priority": "P1"
+        },
+        {
+          "code": "hea_epidemic",
+          "name_gu": "રોગચાળો / મચ્છરનો ઉપદ્રવ",
+          "name_en": "Disease outbreak or mosquito breeding",
+          "default_priority": "P1"
+        }
+      ]
+    },
+    {
+      "code": "education",
+      "name_gu": "શિક્ષણ",
+      "name_en": "Education",
+      "icon": "school",
+      "default_priority": "P3",
+      "sub_categories": [
+        {
+          "code": "edu_teacher_absent",
+          "name_gu": "શિક્ષક ગેરહાજર",
+          "name_en": "Teacher absent",
+          "default_priority": "P2"
+        },
+        {
+          "code": "edu_midday_meal",
+          "name_gu": "મધ્યાહન ભોજનની ફરિયાદ",
+          "name_en": "Mid-day meal problem",
+          "default_priority": "P2"
+        },
+        {
+          "code": "edu_school_building",
+          "name_gu": "શાળાનું મકાન જર્જરિત",
+          "name_en": "School building needs repair",
+          "default_priority": "P3"
+        },
+        {
+          "code": "edu_admission",
+          "name_gu": "પ્રવેશ / દાખલો",
+          "name_en": "Admission or school certificate",
+          "default_priority": "P3"
+        }
+      ]
+    },
+    {
+      "code": "other",
+      "name_gu": "અન્ય",
+      "name_en": "Other",
+      "icon": "dots",
+      "default_priority": "P3",
+      "sub_categories": [
+        {
+          "code": "oth_revenue_land",
+          "name_gu": "જમીન / મહેસૂલ બાબત",
+          "name_en": "Land or revenue matter",
+          "default_priority": "P3"
+        },
+        {
+          "code": "oth_stray_cattle",
+          "name_gu": "રખડતાં ઢોર",
+          "name_en": "Stray cattle",
+          "default_priority": "P3"
+        },
+        {
+          "code": "oth_general",
+          "name_gu": "અન્ય ફરિયાદ",
+          "name_en": "Other complaint",
+          "default_priority": "P3"
+        }
+      ]
+    }
+  ]
+}

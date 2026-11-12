@@ -1,0 +1,40 @@
+category_code,sub_category_code,sub_category_en,level,branch_code,sla_days,priority,is_sample,source_note
+water,water_no_supply,Drinking water not supplied,GramPanchayat,water_supply,2,P1,true,placeholder - confirm with DDO office
+water,water_pipeline_leak,Pipeline leakage,GramPanchayat,water_supply,3,P2,true,placeholder - confirm with DDO office
+water,water_contaminated,Contaminated drinking water,GramPanchayat,water_supply,2,P1,true,placeholder - confirm with DDO office
+water,water_handpump_repair,Hand-pump repair,GramPanchayat,water_supply,5,P2,true,placeholder - confirm with DDO office
+water,water_new_connection,New water connection,GramPanchayat,water_supply,15,P3,true,placeholder - confirm with DDO office
+water,water_tanker,Water tanker demand,Taluka,water_supply,3,P2,true,placeholder - confirm with DDO office
+roads,road_damaged,Village road damaged,Taluka,construction,15,P3,true,placeholder - confirm with DDO office
+roads,road_potholes,Potholes in the road,Taluka,construction,15,P3,true,placeholder - confirm with DDO office
+roads,road_new_demand,New road demand,Taluka,construction,30,P3,true,placeholder - confirm with DDO office
+roads,road_waterlogging,Waterlogging on the road,GramPanchayat,panchayat,5,P2,true,placeholder - confirm with DDO office
+sanitation,san_garbage,Garbage not cleared,GramPanchayat,sanitation,3,P2,true,placeholder - confirm with DDO office
+sanitation,san_drainage_block,Drainage blocked or overflowing,GramPanchayat,sanitation,3,P2,true,placeholder - confirm with DDO office
+sanitation,san_sewage_near_school,Sewage near a school,GramPanchayat,sanitation,2,P1,true,placeholder - confirm with DDO office
+sanitation,san_public_toilet,Public toilet cleanliness,GramPanchayat,sanitation,5,P3,true,placeholder - confirm with DDO office
+electricity,elec_wire_fallen,Fallen electric wire,External,electricity_ext,1,P1,true,placeholder - confirm with DDO office
+electricity,elec_streetlight,Street light not working,GramPanchayat,panchayat,5,P3,true,placeholder - confirm with DDO office
+electricity,elec_no_power,Power supply down,External,electricity_ext,2,P2,true,placeholder - confirm with DDO office
+electricity,elec_transformer,Transformer failure,External,electricity_ext,3,P2,true,placeholder - confirm with DDO office
+electricity,elec_new_connection,New electricity connection,External,electricity_ext,30,P3,true,placeholder - confirm with DDO office
+pension,pen_oldage,Old-age pension not received,District,social_justice,21,P2,true,placeholder - confirm with DDO office
+pension,pen_widow,Widow pension not received,District,social_justice,21,P2,true,placeholder - confirm with DDO office
+pension,pen_divyang,Disability assistance,District,social_justice,21,P2,true,placeholder - confirm with DDO office
+pension,pen_new_application,New pension application,District,social_justice,30,P3,true,placeholder - confirm with DDO office
+scheme,sch_housing,Housing scheme benefit pending,Taluka,rural_dev,30,P3,true,placeholder - confirm with DDO office
+scheme,sch_toilet,Toilet assistance pending,Taluka,rural_dev,30,P3,true,placeholder - confirm with DDO office
+scheme,sch_ration_card,Ration card issue,Taluka,revenue,15,P3,true,placeholder - confirm with DDO office
+scheme,sch_mgnrega,MGNREGA work or wages,Taluka,rural_dev,15,P2,true,placeholder - confirm with DDO office
+scheme,sch_agri,Agriculture assistance,Taluka,rural_dev,30,P3,true,placeholder - confirm with DDO office
+health,hea_staff_absent,PHC staff absent,Taluka,health,7,P2,true,placeholder - confirm with DDO office
+health,hea_medicine,Medicines not available,Taluka,health,7,P2,true,placeholder - confirm with DDO office
+health,hea_ambulance,Ambulance service,Taluka,health,2,P1,true,placeholder - confirm with DDO office
+health,hea_epidemic,Disease outbreak or mosquito breeding,Taluka,health,2,P1,true,placeholder - confirm with DDO office
+education,edu_teacher_absent,Teacher absent,Taluka,education,7,P2,true,placeholder - confirm with DDO office
+education,edu_midday_meal,Mid-day meal problem,Taluka,education,7,P2,true,placeholder - confirm with DDO office
+education,edu_school_building,School building needs repair,Taluka,education,30,P3,true,placeholder - confirm with DDO office
+education,edu_admission,Admission or school certificate,Taluka,education,15,P3,true,placeholder - confirm with DDO office
+other,oth_revenue_land,Land or revenue matter,Taluka,revenue,30,P3,true,placeholder - confirm with DDO office
+other,oth_stray_cattle,Stray cattle,GramPanchayat,animal_husbandry,7,P3,true,placeholder - confirm with DDO office
+other,oth_general,Other complaint,Taluka,panchayat,15,P3,true,placeholder - confirm with DDO office

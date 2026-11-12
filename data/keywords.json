@@ -1,0 +1,646 @@
+{
+  "version": "2026-11-12-sample",
+  "note": "Used by the AI service when LLM_PROVIDER=none (CLAUDE.md section 6). gu = Gujarati script, roman = Romanised Gujarati as people actually type it.",
+  "match": {
+    "min_score": 0.35,
+    "roman_fuzzy_threshold": 82
+  },
+  "safety_overrides": [
+    {
+      "code": "fallen_live_wire",
+      "priority": "P1",
+      "force_sub_category": "elec_wire_fallen",
+      "reason_gu": "વીજ વાયર પડેલો - જીવનું જોખમ",
+      "reason_en": "Fallen live wire - danger to life",
+      "gu": [
+        "વાયર તૂટીને પડ્યો",
+        "વીજ વાયર પડ્યો",
+        "કરંટ લાગ્યો",
+        "કરંટ લાગે"
+      ],
+      "roman": [
+        "wire tutine padyo",
+        "current lagyo",
+        "live wire",
+        "wire padyo"
+      ]
+    },
+    {
+      "code": "contaminated_drinking_water",
+      "priority": "P1",
+      "force_sub_category": "water_contaminated",
+      "reason_gu": "દૂષિત પીવાનું પાણી - આરોગ્યનું જોખમ",
+      "reason_en": "Contaminated drinking water - health risk",
+      "gu": [
+        "ગંદુ પાણી પીવે",
+        "દૂષિત પાણી",
+        "પાણીથી બીમાર",
+        "પાણી પીને બીમાર"
+      ],
+      "roman": [
+        "dushit pani",
+        "gandu pani pive",
+        "pani thi bimar"
+      ]
+    },
+    {
+      "code": "sewage_near_school",
+      "priority": "P1",
+      "force_sub_category": "san_sewage_near_school",
+      "reason_gu": "શાળા પાસે ગટરનું પાણી - બાળકોનું આરોગ્ય",
+      "reason_en": "Sewage near school - health of children",
+      "gu": [
+        "શાળા પાસે ગટર",
+        "સ્કૂલ પાસે ગંદું પાણી",
+        "આંગણવાડી પાસે ગટર"
+      ],
+      "roman": [
+        "shala pase gutter",
+        "school pase gandu pani",
+        "anganwadi pase gutter"
+      ]
+    },
+    {
+      "code": "no_water_3_days",
+      "priority": "P1",
+      "force_sub_category": "water_no_supply",
+      "reason_gu": "ત્રણ કે વધુ દિવસથી પાણી નથી",
+      "reason_en": "No drinking water for 3+ days",
+      "gu": [
+        "ત્રણ દિવસથી પાણી નથી",
+        "ચાર દિવસથી પાણી નથી",
+        "અઠવાડિયાથી પાણી નથી",
+        "દિવસથી પાણી નથી આવતું"
+      ],
+      "roman": [
+        "tran divas thi pani nathi",
+        "char divas thi pani nathi",
+        "athvadiya thi pani nathi"
+      ]
+    },
+    {
+      "code": "disease_outbreak",
+      "priority": "P1",
+      "force_sub_category": "hea_epidemic",
+      "reason_gu": "રોગચાળો ફેલાયો",
+      "reason_en": "Disease outbreak",
+      "gu": [
+        "રોગચાળો",
+        "ઝાડા ઉલટી",
+        "ડેન્ગ્યુ ફેલાયો",
+        "કોલેરા"
+      ],
+      "roman": [
+        "rogchalo",
+        "jada ulti",
+        "dengue felayo",
+        "cholera"
+      ]
+    }
+  ],
+  "sub_categories": {
+    "water_no_supply": {
+      "category": "water",
+      "gu": [
+        "પાણી નથી આવતું",
+        "પાણી આવતું નથી",
+        "પીવાનું પાણી",
+        "નળમાં પાણી નથી",
+        "પાણી બંધ",
+        "પાણી મળતું નથી"
+      ],
+      "roman": [
+        "pani nathi",
+        "pani nathi aavtu",
+        "paani nathi avtu",
+        "nal ma pani nathi",
+        "pani band"
+      ]
+    },
+    "water_pipeline_leak": {
+      "category": "water",
+      "gu": [
+        "પાઇપ લાઇન લીકેજ",
+        "પાઇપ ફાટી",
+        "પાણી લીક થાય",
+        "લાઇન તૂટી"
+      ],
+      "roman": [
+        "pipeline leakage",
+        "pipe fati",
+        "pani leak",
+        "line tuti"
+      ]
+    },
+    "water_contaminated": {
+      "category": "water",
+      "gu": [
+        "ગંદુ પાણી",
+        "દૂષિત પાણી",
+        "પાણીમાં કચરો",
+        "પાણી પીવા લાયક નથી",
+        "પાણીમાંથી વાસ"
+      ],
+      "roman": [
+        "gandu pani",
+        "dushit pani",
+        "ganda pani",
+        "pani ma kachro"
+      ]
+    },
+    "water_handpump_repair": {
+      "category": "water",
+      "gu": [
+        "હેન્ડપંપ ખરાબ",
+        "હેન્ડપંપ બંધ",
+        "હેન્ડ પંપ રિપેર"
+      ],
+      "roman": [
+        "handpump kharab",
+        "hand pump band",
+        "handpump repair"
+      ]
+    },
+    "water_new_connection": {
+      "category": "water",
+      "gu": [
+        "નવું નળ જોડાણ",
+        "નળ કનેક્શન જોઈએ",
+        "નવું કનેક્શન"
+      ],
+      "roman": [
+        "navu nal jodan",
+        "nal connection",
+        "new connection"
+      ]
+    },
+    "water_tanker": {
+      "category": "water",
+      "gu": [
+        "ટેન્કર મોકલો",
+        "ટેન્કરની માગણી",
+        "પાણીનું ટેન્કર"
+      ],
+      "roman": [
+        "tanker moklo",
+        "tanker ni magni",
+        "pani tanker"
+      ]
+    },
+    "road_damaged": {
+      "category": "roads",
+      "gu": [
+        "રસ્તો તૂટી ગયો",
+        "રસ્તો ખરાબ",
+        "રોડ તૂટેલો",
+        "રસ્તાની હાલત ખરાબ"
+      ],
+      "roman": [
+        "rasto tuti gayo",
+        "rasto kharab",
+        "road kharab",
+        "road tutelo"
+      ]
+    },
+    "road_potholes": {
+      "category": "roads",
+      "gu": [
+        "રસ્તામાં ખાડા",
+        "ખાડા પડ્યા",
+        "મોટા ખાડા"
+      ],
+      "roman": [
+        "rasta ma khada",
+        "khada padya",
+        "pothole"
+      ]
+    },
+    "road_new_demand": {
+      "category": "roads",
+      "gu": [
+        "નવો રસ્તો જોઈએ",
+        "રસ્તાની માગણી",
+        "પાકો રસ્તો"
+      ],
+      "roman": [
+        "navo rasto",
+        "rasta ni magni",
+        "pako rasto"
+      ]
+    },
+    "road_waterlogging": {
+      "category": "roads",
+      "gu": [
+        "રસ્તા પર પાણી ભરાય",
+        "પાણી ભરાઈ ગયું",
+        "વરસાદનું પાણી ભરાય"
+      ],
+      "roman": [
+        "rasta par pani bharay",
+        "pani bharai gayu",
+        "water bharay"
+      ]
+    },
+    "san_garbage": {
+      "category": "sanitation",
+      "gu": [
+        "કચરો ઉપાડાતો નથી",
+        "કચરાના ઢગલા",
+        "સફાઈ થતી નથી",
+        "ગંદકી"
+      ],
+      "roman": [
+        "kachro upadato nathi",
+        "kachra na dhagla",
+        "safai thati nathi",
+        "gandaki"
+      ]
+    },
+    "san_drainage_block": {
+      "category": "sanitation",
+      "gu": [
+        "ગટર જામ",
+        "ગટર ઉભરાય",
+        "ગટરનું પાણી બહાર",
+        "નાળું બંધ"
+      ],
+      "roman": [
+        "gutter jam",
+        "gatar ubhray",
+        "gutter overflow",
+        "nalu band"
+      ]
+    },
+    "san_sewage_near_school": {
+      "category": "sanitation",
+      "gu": [
+        "શાળા પાસે ગટર",
+        "સ્કૂલ પાસે ગંદું પાણી",
+        "શાળા પાસે ગંદકી"
+      ],
+      "roman": [
+        "shala pase gutter",
+        "school pase gandu pani",
+        "shala pase gandaki"
+      ]
+    },
+    "san_public_toilet": {
+      "category": "sanitation",
+      "gu": [
+        "જાહેર શૌચાલય ગંદું",
+        "સંડાસ સફાઈ",
+        "શૌચાલય બંધ"
+      ],
+      "roman": [
+        "jaher shauchalay gandu",
+        "sandas safai",
+        "toilet gandu"
+      ]
+    },
+    "elec_wire_fallen": {
+      "category": "electricity",
+      "gu": [
+        "વાયર તૂટીને પડ્યો",
+        "વીજ વાયર પડ્યો",
+        "લાઇટનો વાયર લટકે",
+        "કરંટ લાગે તેવો વાયર"
+      ],
+      "roman": [
+        "wire tutine padyo",
+        "vij wire padyo",
+        "wire latke",
+        "current lage"
+      ]
+    },
+    "elec_streetlight": {
+      "category": "electricity",
+      "gu": [
+        "સ્ટ્રીટ લાઇટ બંધ",
+        "શેરીની લાઇટ બંધ",
+        "લાઇટ ચાલુ થતી નથી",
+        "થાંભલાની લાઇટ"
+      ],
+      "roman": [
+        "street light band",
+        "sheri ni light band",
+        "light chalu thati nathi"
+      ]
+    },
+    "elec_no_power": {
+      "category": "electricity",
+      "gu": [
+        "લાઇટ નથી",
+        "વીજળી બંધ",
+        "પાવર કટ",
+        "વીજ પુરવઠો બંધ"
+      ],
+      "roman": [
+        "light nathi",
+        "vijli band",
+        "power cut",
+        "light band"
+      ]
+    },
+    "elec_transformer": {
+      "category": "electricity",
+      "gu": [
+        "ટ્રાન્સફોર્મર બળી ગયું",
+        "ટીસી ખરાબ",
+        "ટ્રાન્સફોર્મર ખરાબ"
+      ],
+      "roman": [
+        "transformer bali gayu",
+        "tc kharab",
+        "transformer kharab"
+      ]
+    },
+    "elec_new_connection": {
+      "category": "electricity",
+      "gu": [
+        "નવું વીજ જોડાણ",
+        "લાઇટનું કનેક્શન જોઈએ"
+      ],
+      "roman": [
+        "navu vij jodan",
+        "light connection joie"
+      ]
+    },
+    "pen_oldage": {
+      "category": "pension",
+      "gu": [
+        "વૃદ્ધ પેન્શન",
+        "ઘડપણ પેન્શન નથી આવ્યું",
+        "પેન્શન બંધ"
+      ],
+      "roman": [
+        "vrudh pension",
+        "ghadpan pension",
+        "pension nathi aavyu",
+        "pension band"
+      ]
+    },
+    "pen_widow": {
+      "category": "pension",
+      "gu": [
+        "વિધવા સહાય",
+        "વિધવા પેન્શન નથી મળતું",
+        "ગંગા સ્વરૂપા સહાય"
+      ],
+      "roman": [
+        "vidhva sahay",
+        "vidhva pension",
+        "widow pension"
+      ]
+    },
+    "pen_divyang": {
+      "category": "pension",
+      "gu": [
+        "દિવ્યાંગ સહાય",
+        "અપંગ પેન્શન",
+        "દિવ્યાંગ પ્રમાણપત્ર"
+      ],
+      "roman": [
+        "divyang sahay",
+        "apang pension",
+        "disability pension"
+      ]
+    },
+    "pen_new_application": {
+      "category": "pension",
+      "gu": [
+        "નવી પેન્શન અરજી",
+        "પેન્શન ફોર્મ",
+        "અરજી કરવી છે"
+      ],
+      "roman": [
+        "navi pension arji",
+        "pension form",
+        "arji karvi chhe"
+      ]
+    },
+    "sch_housing": {
+      "category": "scheme",
+      "gu": [
+        "આવાસ યોજના",
+        "ઘરનો હપ્તો નથી આવ્યો",
+        "આવાસનો લાભ બાકી",
+        "પ્રધાનમંત્રી આવાસ"
+      ],
+      "roman": [
+        "awas yojana",
+        "ghar no hapto",
+        "awas no labh",
+        "pm awas"
+      ]
+    },
+    "sch_toilet": {
+      "category": "scheme",
+      "gu": [
+        "શૌચાલય સહાય",
+        "સંડાસની ગ્રાન્ટ",
+        "શૌચાલયના પૈસા"
+      ],
+      "roman": [
+        "shauchalay sahay",
+        "sandas grant",
+        "toilet na paisa"
+      ]
+    },
+    "sch_ration_card": {
+      "category": "scheme",
+      "gu": [
+        "રેશન કાર્ડ",
+        "બારકોડ રેશનકાર્ડ",
+        "નામ ઉમેરવું",
+        "રાશન નથી મળતું"
+      ],
+      "roman": [
+        "ration card",
+        "ration nathi maltu",
+        "nam umervu"
+      ]
+    },
+    "sch_mgnrega": {
+      "category": "scheme",
+      "gu": [
+        "મનરેગા",
+        "રોજગાર બાંહેધરી",
+        "મજૂરી નથી મળી",
+        "કામ નથી મળતું"
+      ],
+      "roman": [
+        "manrega",
+        "mgnrega",
+        "majuri nathi mali",
+        "kam nathi maltu"
+      ]
+    },
+    "sch_agri": {
+      "category": "scheme",
+      "gu": [
+        "ખેતી સહાય",
+        "પાક વીમો",
+        "બિયારણ સહાય",
+        "પાક નુકસાન"
+      ],
+      "roman": [
+        "kheti sahay",
+        "pak vimo",
+        "biyaran sahay",
+        "pak nuksan"
+      ]
+    },
+    "hea_staff_absent": {
+      "category": "health",
+      "gu": [
+        "દવાખાનામાં ડોક્ટર નથી",
+        "સ્ટાફ ગેરહાજર",
+        "નર્સ આવતી નથી",
+        "આરોગ્ય કેન્દ્ર બંધ"
+      ],
+      "roman": [
+        "davakhana ma doctor nathi",
+        "staff gerhajar",
+        "nurse aavti nathi"
+      ]
+    },
+    "hea_medicine": {
+      "category": "health",
+      "gu": [
+        "દવા નથી મળતી",
+        "દવાનો જથ્થો નથી",
+        "દવાખાનામાં દવા નથી"
+      ],
+      "roman": [
+        "dava nathi malti",
+        "medicine nathi",
+        "dava nathi"
+      ]
+    },
+    "hea_ambulance": {
+      "category": "health",
+      "gu": [
+        "એમ્બ્યુલન્સ આવતી નથી",
+        "108 આવી નથી",
+        "એમ્બ્યુલન્સ સેવા"
+      ],
+      "roman": [
+        "ambulance aavti nathi",
+        "108 aavi nathi",
+        "ambulance seva"
+      ]
+    },
+    "hea_epidemic": {
+      "category": "health",
+      "gu": [
+        "રોગચાળો",
+        "ડેન્ગ્યુ",
+        "મેલેરિયા",
+        "મચ્છરનો ઉપદ્રવ",
+        "ઝાડા ઉલટી"
+      ],
+      "roman": [
+        "rogchalo",
+        "dengue",
+        "malaria",
+        "machhar no upadrav",
+        "jada ulti"
+      ]
+    },
+    "edu_teacher_absent": {
+      "category": "education",
+      "gu": [
+        "શિક્ષક આવતા નથી",
+        "શિક્ષક ગેરહાજર",
+        "શાળામાં શિક્ષક નથી"
+      ],
+      "roman": [
+        "shikshak aavta nathi",
+        "teacher gerhajar",
+        "shala ma shikshak nathi"
+      ]
+    },
+    "edu_midday_meal": {
+      "category": "education",
+      "gu": [
+        "મધ્યાહન ભોજન",
+        "જમવાનું બરાબર નથી",
+        "ભોજનની ગુણવત્તા"
+      ],
+      "roman": [
+        "madhyahn bhojan",
+        "mid day meal",
+        "jamvanu barabar nathi"
+      ]
+    },
+    "edu_school_building": {
+      "category": "education",
+      "gu": [
+        "શાળાનું મકાન",
+        "ઓરડો જર્જરિત",
+        "છત પડે છે",
+        "શાળા રિપેર"
+      ],
+      "roman": [
+        "shala nu makan",
+        "ordo jarjarit",
+        "chhat pade chhe"
+      ]
+    },
+    "edu_admission": {
+      "category": "education",
+      "gu": [
+        "પ્રવેશ નથી મળતો",
+        "દાખલો જોઈએ",
+        "એલસી જોઈએ"
+      ],
+      "roman": [
+        "pravesh nathi malto",
+        "dakhlo joie",
+        "lc joie"
+      ]
+    },
+    "oth_revenue_land": {
+      "category": "other",
+      "gu": [
+        "જમીનનો પ્રશ્ન",
+        "સાત બાર",
+        "7/12 ઉતારો",
+        "હદ નિશાન",
+        "મહેસૂલ"
+      ],
+      "roman": [
+        "jamin no prashn",
+        "sat bar",
+        "7/12 utaro",
+        "had nishan"
+      ]
+    },
+    "oth_stray_cattle": {
+      "category": "other",
+      "gu": [
+        "રખડતા ઢોર",
+        "ઢોર રસ્તા પર",
+        "ગાય બળદ રખડે"
+      ],
+      "roman": [
+        "rakhadta dhor",
+        "dhor rasta par",
+        "gay balad rakhde"
+      ]
+    },
+    "oth_general": {
+      "category": "other",
+      "gu": [
+        "ફરિયાદ",
+        "અરજી",
+        "રજૂઆત"
+      ],
+      "roman": [
+        "fariyad",
+        "arji",
+        "rajuaat"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{"id": "seed-001", "text": "અમારા ગામમાં ત્રણ દિવસથી પાણી નથી આવતું", "sub_category": "water_no_supply", "priority": "P1", "style": "spoken", "note": "the jury demo complaint (CLAUDE.md section 12); safety rule no_water_3_days must force P1"}
+{"id": "seed-002", "text": "નમસ્કાર સાહેબ, અમારા ફળિયામાં નળમાં પાણી આવતું નથી. કૃપા કરીને વ્યવસ્થા કરશો.", "sub_category": "water_no_supply", "priority": "P1", "style": "formal"}
+{"id": "seed-003", "text": "amara gaam ma pani nathi aavtu, 2 divas thai gaya", "sub_category": "water_no_supply", "priority": "P1", "style": "romanised"}
+{"id": "seed-004", "text": "પાઇપ લાઇન ફાટી ગઈ છે ને પાણી રસ્તામાં વહી જાય છે", "sub_category": "water_pipeline_leak", "priority": "P2", "style": "spoken"}
+{"id": "seed-005", "text": "નળમાં ગંદુ પાણી આવે છે, પીધા પછી છોકરાંવને ઝાડા ઉલટી થઈ ગઈ", "sub_category": "water_contaminated", "priority": "P1", "style": "kathiawadi", "note": "safety rule contaminated_drinking_water"}
+{"id": "seed-006", "text": "શેરીમાં ગટર ઉભરાય છે અને ગંદકી ફેલાઈ છે, સફાઈ કરાવો", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken"}
+{"id": "seed-007", "text": "અમારી શાળાની બાજુમાં ગટરનું ગંદું પાણી ભરાય છે, બાળકો બીમાર પડે છે", "sub_category": "san_sewage_near_school", "priority": "P1", "style": "formal", "note": "safety rule sewage_near_school"}
+{"id": "seed-008", "text": "વીજળીનો વાયર તૂટીને રસ્તા પર પડ્યો છે, કોઈને કરંટ લાગે તેમ છે", "sub_category": "elec_wire_fallen", "priority": "P1", "style": "spoken", "note": "safety rule fallen_live_wire; routes External -> Forwarded"}
+{"id": "seed-009", "text": "street light 15 divas thi band chhe, rate andhara ma chalvu pade chhe", "sub_category": "elec_streetlight", "priority": "P3", "style": "romanised", "note": "electricity category but routes to the Gram Panchayat, not the power company"}
+{"id": "seed-010", "text": "ગામનો મુખ્ય રસ્તો સાવ તૂટી ગયો છે, મોટા મોટા ખાડા પડ્યા છે", "sub_category": "road_damaged", "priority": "P3", "style": "spoken"}
+{"id": "seed-011", "text": "મારી બાની ઘડપણ પેન્શન છેલ્લા ચાર મહિનાથી નથી આવ્યું", "sub_category": "pen_oldage", "priority": "P2", "style": "spoken"}
+{"id": "seed-012", "text": "awas yojana no bijo hapto hajuy nathi aavyo, 6 mahina thai gaya", "sub_category": "sch_housing", "priority": "P3", "style": "romanised"}
+{"id": "seed-013", "text": "દવાખાનામાં ડોક્ટર સાહેબ અઠવાડિયાથી આવતા નથી અને દવા પણ ખલાસ છે", "sub_category": "hea_staff_absent", "priority": "P2", "style": "mixed", "note": "two problems in one complaint - the model should pick the dominant one"}
+{"id": "seed-014", "text": "શાળામાં મધ્યાહન ભોજનનું જમવાનું બરાબર નથી બનતું", "sub_category": "edu_midday_meal", "priority": "P2", "style": "formal"}
+{"id": "seed-015", "text": "ગામમાં રખડતા ઢોર બહુ વધી ગયા છે, છોકરાંવને હડફેટે લે છે", "sub_category": "oth_stray_cattle", "priority": "P3", "style": "kathiawadi"}

@@ -1,0 +1,12 @@
+code,name_gu,name_en,levels,is_external
+panchayat,પંચાયત શાખા,Panchayat,GramPanchayat|Taluka|District,0
+water_supply,પાણી પુરવઠા શાખા,Water Supply,GramPanchayat|Taluka|District,0
+sanitation,સફાઈ શાખા,Sanitation,GramPanchayat|Taluka,0
+construction,બાંધકામ શાખા (પંચાયત),Construction (R&B Panchayat),Taluka|District,0
+social_justice,સમાજ કલ્યાણ શાખા,Social Justice,District,0
+rural_dev,ગ્રામ વિકાસ શાખા,Rural Development,Taluka|District,0
+health,આરોગ્ય શાખા,Health,Taluka|District,0
+education,શિક્ષણ શાખા,Education,Taluka|District,0
+revenue,મહેસૂલ શાખા,Revenue,Taluka|District,0
+animal_husbandry,પશુપાલન શાખા,Animal Husbandry,GramPanchayat|Taluka,0
+electricity_ext,વીજ કંપની (બહારની સંસ્થા),Electricity company (external),External,1
