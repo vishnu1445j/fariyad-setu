@@ -92,7 +92,7 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 
 | Decision | Reason |
 |---|---|
-| **No Docker.** PostgreSQL 16 runs as a Windows service; `infra/db-setup.ps1` creates the database. | The demo laptop has limited disk and no WSL2; native install is lighter and starts faster. |
+| **No Docker.** PostgreSQL 18 runs as a Windows service; `infra/db-setup.ps1` creates the database. | The demo laptop has limited disk and no WSL2; native install is lighter and starts faster. |
 | **No Redis.** Events travel on an in-process `System.Threading.Channels` bus inside the API; durable retries are Hangfire jobs in PostgreSQL. | Redis has no supported native Windows build, and Hangfire already needs PostgreSQL. |
 | **No pgvector.** Embeddings are stored as `real[]`; cosine similarity is computed in the AI service over candidates pre-filtered by SQL (same village + sub-category + last 30 days). | pgvector has no Windows binary and needs an MSVC build. At district scale the SQL pre-filter leaves only a handful of rows. |
 | **Sample village names are visibly fake** ("નમૂના ગામ બોટાદ-૧"). | CLAUDE.md forbids presenting invented villages as real data. Replacing them is question 1.1. |

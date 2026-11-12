@@ -1,6 +1,6 @@
 # infra/
 
-Local setup and process control. There is no Docker in this project — PostgreSQL 16 runs as
+Local setup and process control. There is no Docker in this project — PostgreSQL runs as
 a Windows service and each application service runs in its own terminal.
 
 ## Scripts
@@ -47,13 +47,15 @@ keyword rules, SMS goes to the log provider, and push is skipped if the VAPID ke
 ## PostgreSQL as a service
 
 ```powershell
-Get-Service postgresql-x64-16
-Start-Service postgresql-x64-16
-Stop-Service postgresql-x64-16
+Get-Service postgresql-x64-18
+Start-Service postgresql-x64-18
+Stop-Service postgresql-x64-18
 ```
 
-`psql.exe` is not added to PATH by the installer. `setup-windows.ps1` adds it for your user,
-and `_lib.ps1` finds it under `C:\Program Files\PostgreSQL\*\bin` as a fallback.
+`psql.exe` is not added to PATH by the installer, and the install folder is wherever you
+pointed it — on the demo machine that is `D:\postgresql`, not Program Files.
+`setup-windows.ps1` adds it to your user PATH, and `_lib.ps1` finds it by asking the running
+service where its binaries live, so neither depends on a guessed path.
 
 ## nginx/
 

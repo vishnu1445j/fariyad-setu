@@ -38,7 +38,7 @@ Build order is `PROMPTS.md`, one step per session. `CLAUDE.md` is the spec — r
 powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1
 ```
 
-Installs whatever is missing: Git, .NET 8 SDK, Node 20+, Python 3.12, PostgreSQL 16 and the
+Installs whatever is missing: Git, .NET 8 SDK, Node 20+, Python 3.12, PostgreSQL 18 and the
 `dotnet-ef` CLI. The PostgreSQL installer opens interactively — keep port 5432, **write down
 the `postgres` password**, and untick Stack Builder at the end.
 

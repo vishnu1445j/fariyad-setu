@@ -28,7 +28,7 @@ $dbPort  = [int](Get-EnvValue $envVars "DB_PORT" "5432")
 
 Write-Step "Checking PostgreSQL on ${dbHost}:${dbPort} ..."
 if (-not (Test-PostgresReachable -DbHost $dbHost -Port $dbPort)) {
-    Write-Err "PostgreSQL is not reachable. Try:  Start-Service postgresql-x64-16"
+    Write-Err ("PostgreSQL is not reachable. Try:  Start-Service " + (Get-PostgresServiceName))
     Write-Host "       Not installed yet? Run setup-windows.ps1 from an admin PowerShell, then infra\db-setup.ps1." -ForegroundColor Gray
     exit 1
 }

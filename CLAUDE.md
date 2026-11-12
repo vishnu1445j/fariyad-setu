@@ -47,7 +47,7 @@ One platform where every complaint or application — Gujarati voice, Gujarati t
 ```
 
 **No Docker.** Everything runs natively on Windows:
-- PostgreSQL 16 installed on the laptop (service `postgresql-x64-16`, port 5432).
+- PostgreSQL 18 installed on the laptop (service `postgresql-x64-18`, port 5432, installed to `D:\postgresql` on the demo machine).
 - `infra\db-setup.ps1` creates the `fariyad` database and user from `.env`.
 - `infra\run-all.ps1` opens three terminals: API (`dotnet run`), AI (`uvicorn`), Web (`npm run dev`), after checking Postgres is up. `infra\stop-all.ps1` stops them.
 - Python uses a virtual env at `/ai/.venv`.
@@ -62,7 +62,7 @@ Only free tools. Ask before adding anything that costs money.
 - **Events (instead of Redis):** an in-process `System.Threading.Channels` event bus inside the API; durable work (escalation checks, notification retries) runs as Hangfire jobs stored in Postgres.
 - **AI:** Python 3.11+, FastAPI, httpx, pydantic v2, rapidfuzz (village fuzzy match), sentence-transformers (LaBSE or IndicSBERT, runs locally, free) for embeddings, scikit-learn (TF-IDF fallback + metrics).
 - **Web:** Next.js + TypeScript + Tailwind, Recharts (charts), react-leaflet + OpenStreetMap tiles (free map), TanStack Query, SignalR JS client.
-- **DB:** PostgreSQL 16, **no pgvector** (hard to install on Windows). Embeddings are stored as `real[]`; cosine similarity is computed in the AI service over candidates pre-filtered by SQL (same village + same sub-category + last 30 days). Fine for thousands of tickets.
+- **DB:** PostgreSQL 18, **no pgvector** (hard to install on Windows). Embeddings are stored as `real[]`; cosine similarity is computed in the AI service over candidates pre-filtered by SQL (same village + same sub-category + last 30 days). Fine for thousands of tickets.
 - **Speech:** Bhashini ASR/TTS (free, primary), Azure AI Speech `gu-IN` free tier F0 (5 audio hours/month, secondary).
 - **LLM:** Gemini API free tier (Flash models) behind one `LlmClient` interface; Azure OpenAI optional via Azure for Students credit. Free-tier prompts may be used by the provider to improve products, so **send only synthetic/sample text, never real citizen data**.
 - **Citizen channel:** our own Next.js PWA (manifest + service worker) with a chat-style screen. Voice via `MediaRecorder` (webm/opus).

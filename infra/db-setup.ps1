@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Creates the Fariyad Setu database and login role in the local PostgreSQL 16 install.
+  Creates the Fariyad Setu database and login role in the local PostgreSQL install.
 .DESCRIPTION
   Reads infra\.env, connects once as the 'postgres' superuser using POSTGRES_ADMIN_PASSWORD,
   then creates the DB_USER role and DB_NAME database if they are missing.
@@ -30,13 +30,13 @@ if (-not $dbPass) {
 
 $psql = Find-Psql
 if (-not $psql) {
-    Write-Err "psql.exe not found. Install PostgreSQL 16 (setup-windows.ps1 does it), then open a NEW terminal."
+    Write-Err "psql.exe not found. Install PostgreSQL (setup-windows.ps1 does it), then open a NEW terminal."
     exit 1
 }
 if (-not $Quiet) { Write-Step "psql: $psql" }
 
 if (-not (Test-PostgresReachable -DbHost $dbHost -Port $dbPort)) {
-    Write-Err "Nothing is listening on ${dbHost}:${dbPort}. Start the service:  Start-Service postgresql-x64-16"
+    Write-Err ("Nothing is listening on ${dbHost}:${dbPort}. Start the service:  Start-Service " + (Get-PostgresServiceName))
     exit 1
 }
 

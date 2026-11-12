@@ -36,13 +36,34 @@ function Get-EnvValue {
     return $Default
 }
 
-# psql is not put on PATH by the PostgreSQL installer, so look in the usual places too.
+# The PostgreSQL installer does not put psql on PATH, and the install folder is whatever
+# the person chose (ours is on D: because C: was short of space). So: PATH first, then ask
+# the running service where its binaries are, and only then guess at the usual folders.
+function Find-PostgresBin {
+    $svc = Get-CimInstance Win32_Service -Filter "Name LIKE 'postgresql%'" -ErrorAction SilentlyContinue |
+           Select-Object -First 1
+    if (-not $svc -or -not $svc.PathName) { return $null }
+    # PathName looks like: "D:\postgresql\bin\pg_ctl.exe" runservice -N "..." -D "..."
+    if ($svc.PathName -match '"?([^"]*\\bin)\\pg_ctl\.exe"?') { return $Matches[1] }
+    return $null
+}
+
 function Find-Psql {
     $c = Get-Command psql -ErrorAction SilentlyContinue
     if ($c) { return $c.Source }
-    $roots = @("$env:ProgramFiles\PostgreSQL", "${env:ProgramFiles(x86)}\PostgreSQL")
+
+    $bin = Find-PostgresBin
+    if ($bin) {
+        $hit = Join-Path $bin "psql.exe"
+        if (Test-Path $hit) { return $hit }
+    }
+
+    $roots = @("$env:ProgramFiles\PostgreSQL", "${env:ProgramFiles(x86)}\PostgreSQL",
+               "C:\PostgreSQL", "D:\PostgreSQL", "D:\postgresql")
     foreach ($r in $roots) {
         if (-not (Test-Path $r)) { continue }
+        $direct = Join-Path $r "bin\psql.exe"
+        if (Test-Path $direct) { return $direct }
         $hit = Get-ChildItem $r -Directory -ErrorAction SilentlyContinue |
                Sort-Object Name -Descending |
                ForEach-Object { Join-Path $_.FullName "bin\psql.exe" } |
@@ -51,6 +72,14 @@ function Find-Psql {
         if ($hit) { return $hit }
     }
     return $null
+}
+
+# Name of the installed PostgreSQL service, e.g. postgresql-x64-18. Used in error messages
+# so we never tell anyone to start a service that does not exist on their machine.
+function Get-PostgresServiceName {
+    $svc = Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($svc) { return $svc.Name }
+    return "postgresql-x64-18"
 }
 
 # True if something is listening on the Postgres port.

@@ -28,7 +28,7 @@ $tools = @(
     @{ Name = ".NET 8 SDK";      Id = "Microsoft.DotNet.SDK.8"; Check = { (dotnet --list-sdks 2>$null) -match '^8\.' } },
     @{ Name = "Node.js LTS";     Id = "OpenJS.NodeJS.LTS";      Check = { $v = (node --version) 2>$null; $v -and ([int]($v.TrimStart('v').Split('.')[0]) -ge 20) } },
     @{ Name = "Python 3.12";     Id = "Python.Python.3.12";     Check = { $vs = @(); foreach ($c in @('3.13','3.12','3.11')) { $o = (py -$c --version) 2>$null; if ($o) { $vs += $o } }; $o = (python --version) 2>$null; if ($o) { $vs += $o }; ($vs -match 'Python 3\.(11|12|13)\.').Count -gt 0 } },
-    @{ Name = "PostgreSQL 16";   Id = "PostgreSQL.PostgreSQL.16"; Interactive = $true; Check = { (Get-Service -Name "postgresql*16*" -ErrorAction SilentlyContinue) -ne $null } }
+    @{ Name = "PostgreSQL 18";   Id = "PostgreSQL.PostgreSQL.18"; Interactive = $true; Check = { (Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue) -ne $null } }
 )
 
 $results = @()
@@ -58,10 +58,19 @@ foreach ($t in $tools) {
     $results += [pscustomobject]@{ Tool = $t.Name; Status = $(if ($ok2) { "installed" } else { "installed - check after restart" }) }
 }
 
-# Put psql on PATH for this user (PostgreSQL installer does not do it)
-$pgBin = Get-ChildItem "$env:ProgramFiles\PostgreSQL" -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
-if ($pgBin) {
-    $bin = Join-Path $pgBin.FullName "bin"
+# Put psql on PATH for this user (the PostgreSQL installer does not do it).
+# The install folder is wherever the person pointed the installer, so ask the service
+# itself rather than assuming C:\Program Files.
+$bin = $null
+$svc = Get-CimInstance Win32_Service -Filter "Name LIKE 'postgresql%'" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($svc -and $svc.PathName -match '"?([^"]*\\bin)\\pg_ctl\.exe"?') {
+    $bin = $Matches[1]
+} else {
+    $pgDir = Get-ChildItem "$env:ProgramFiles\PostgreSQL" -Directory -ErrorAction SilentlyContinue |
+             Sort-Object Name -Descending | Select-Object -First 1
+    if ($pgDir) { $bin = Join-Path $pgDir.FullName "bin" }
+}
+if ($bin -and (Test-Path (Join-Path $bin "psql.exe"))) {
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     if ($userPath -notlike "*$bin*") {
         [Environment]::SetEnvironmentVariable("Path", "$userPath;$bin", "User")
