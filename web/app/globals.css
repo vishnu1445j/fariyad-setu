@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+  Gujarati first. No web font download: the demo must run offline, and every machine we
+  target already has a Gujarati font - Nirmala UI on Windows, Noto Sans Gujarati on Android,
+  Gujarati Sangam on Apple devices.
+*/
+@theme {
+  --font-sans: "Noto Sans Gujarati", "Nirmala UI", "Gujarati Sangam MN", "Shruti", system-ui, sans-serif;
+  --color-brand: #0b5394;
+  --color-brand-dark: #073763;
+}
+
+/*
+  Light only, on purpose. Officers work in bright offices and the colour code (green, amber,
+  red) was chosen for contrast on a light background; a half-done dark mode would break the
+  GIGW contrast it depends on. The explicit colours below also stop a browser in dark mode
+  from turning text pale on white cards.
+*/
+:root {
+  color-scheme: light;
+}
+
+html {
+  /* 17px base: Gujarati conjuncts are hard to read small, and officers read these all day. */
+  font-size: 17px;
+}
+
+body {
+  background: #f4f6f8;
+  color: #1a1f26;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyboard users must always see where they are (GIGW). */
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* A short highlight on a row that just changed live. */
+@keyframes flash {
+  from { background-color: #fef3c7; }
+  to { background-color: transparent; }
+}
+.flash {
+  animation: flash 2.5s ease-out;
+}

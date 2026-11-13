@@ -126,6 +126,10 @@ public enum TicketEventType
     ClockResumed,
 
     DuplicateLinked,
+
+    /// <summary>A file was added: a voice note, a scan, a photo, or the officer's proof of work.</summary>
+    AttachmentAdded,
+
     FeedbackReceived,
     NotificationSent
 }

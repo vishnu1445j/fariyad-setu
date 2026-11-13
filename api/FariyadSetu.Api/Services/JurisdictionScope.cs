@@ -18,6 +18,9 @@ public interface IJurisdictionScope
 
     /// <summary>Narrows a ticket query to what this officer may see.</summary>
     Task<IQueryable<Ticket>> VisibleTicketsAsync(IQueryable<Ticket> query, Officer officer, CancellationToken ct = default);
+
+    /// <summary>May this officer open (and act on) this one ticket? Same rule as the queue.</summary>
+    Task<bool> CanSeeAsync(Guid ticketId, Officer officer, CancellationToken ct = default);
 }
 
 public class JurisdictionScope : IJurisdictionScope
@@ -93,6 +96,12 @@ public class JurisdictionScope : IJurisdictionScope
                      t.AssignedJurisdictionId != null && ids.Contains(t.AssignedJurisdictionId.Value)));
             }
         }
+    }
+
+    public async Task<bool> CanSeeAsync(Guid ticketId, Officer officer, CancellationToken ct = default)
+    {
+        var visible = await VisibleTicketsAsync(_db.Tickets.AsNoTracking(), officer, ct);
+        return await visible.AnyAsync(t => t.Id == ticketId, ct);
     }
 
     private async Task<List<Node>> LoadTreeAsync(CancellationToken ct) =>

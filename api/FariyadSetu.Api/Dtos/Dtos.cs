@@ -91,7 +91,22 @@ public record TicketListItemDto(
     // None, Reminder50, Warning80, BreachedL1 or BreachedL2 - the rungs of the ladder already fired.
     string SlaStage,
     // 0 at the start of the SLA, 100 at the deadline, more once overdue. Frozen while paused.
-    int PercentUsed);
+    int PercentUsed)
+{
+    /// <summary>English names and the category code, for the English toggle and the category icon.</summary>
+    public LabelsDto Labels { get; init; } = LabelsDto.Empty;
+
+    /// <summary>Filled only by the triage queue: what the analyser would have chosen.</summary>
+    public IReadOnlyList<SuggestionDto>? Suggestions { get; init; }
+}
+
+/// <summary>The English side of every Gujarati name on a ticket, plus the category code.</summary>
+public record LabelsDto(
+    string? CategoryCode, string? CategoryNameEn, string? SubCategoryNameEn,
+    string? VillageNameEn, string? BranchNameEn, string? AssignedOfficerNameEn)
+{
+    public static readonly LabelsDto Empty = new(null, null, null, null, null, null);
+}
 
 public record TicketEventDto(
     string Type,
@@ -138,7 +153,18 @@ public record TicketDetailDto(
     DateTimeOffset? NextCheckAt,
     AiPredictionDto? AiPrediction,
     IReadOnlyList<TicketEventDto> Timeline,
-    IReadOnlyList<string> AllowedNextStatuses);
+    IReadOnlyList<string> AllowedNextStatuses)
+{
+    /// <summary>Voice note, scans, photos, proof of work - fetch each from /api/attachments/{id}.</summary>
+    public IReadOnlyList<AttachmentDto> Attachments { get; init; } = Array.Empty<AttachmentDto>();
+
+    public LabelsDto Labels { get; init; } = LabelsDto.Empty;
+}
+
+public record AttachmentDto(Guid Id, string Kind, string FileName, string ContentType, long SizeBytes, DateTimeOffset CreatedAt);
+
+/// <summary>What the web app needs to know before anyone signs in.</summary>
+public record AppConfigDto(bool DemoMode, string Version);
 
 public record AiPredictionDto(
     string Engine,

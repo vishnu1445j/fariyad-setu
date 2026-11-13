@@ -9,11 +9,11 @@ powershell -ExecutionPolicy Bypass -File ..\infra\run-all.ps1 -Only api
 ```
 
 Or directly: `dotnet run --project FariyadSetu.Api` from this folder.
-Tests: `dotnet test` (170 tests).
+Tests: `dotnet test` (186 tests).
 
 ---
 
-## What exists now (Steps 2 to 4)
+## What exists now (Steps 2 to 5)
 
 | | |
 |---|---|
@@ -32,8 +32,10 @@ Tests: `dotnet test` (170 tests).
 | **AI** | Every complaint is analysed by the AI service; routed at confidence ≥ 0.75, triage below. Voice complaints are transcribed first |
 | **Duplicates** | SQL pre-filter here, cosine in the AI service; a copy is linked to the original and shares its desk and deadline |
 
-Still to come: the SignalR hub (Step 5), dashboard endpoints (Step 6), chat and
-notifications (Steps 7–8).
+| **Live updates** | SignalR hub at `/hubs/tickets`, fed by the event bus; sends ids only |
+| **Attachments** | Voice notes, scans, photos and proof-of-work photos, stored under `uploads/`, served only to officers who may see the ticket |
+
+Still to come: dashboard endpoints (Step 6), chat and notifications (Steps 7–8).
 
 ## Endpoints
 
@@ -49,6 +51,11 @@ notifications (Steps 7–8).
 | POST | `/api/tickets/{id}/actions` | officer |
 | POST | `/api/tickets/{id}/feedback` | citizen |
 | GET | `/api/officer/tickets` | officer — scoped to what they may see |
+| POST | `/api/tickets/{id}/attachments` | officer who may see the ticket — `file` + `kind` (ProofPhoto, Photo, Scan, Audio) |
+| GET | `/api/attachments/{id}` | officer who may see the ticket — the file itself |
+| POST | `/api/ocr` | officer — a scanned letter to text (sample scans only for now) |
+| GET | `/api/config` | anyone — `{ demoMode }`, so the web app knows whether to show the demo panel |
+| — | `/hubs/tickets` | officer — SignalR; token as `?access_token=` (browsers cannot set headers on SSE) |
 | GET / POST | `/api/triage` | operator |
 | GET | `/api/masters/sub-categories`, `/villages`, `/branches` | anyone |
 | POST | `/demo/fast-forward` | officer, `DEMO_MODE` only (404 otherwise) |
@@ -171,6 +178,11 @@ Things worth knowing before changing anything:
   flushes after the save, so nobody is ever notified about a change that did not happen.
 - **The event bus is not durable.** If the process dies, queued events are gone. Anything
   that must survive a restart is a Hangfire job in PostgreSQL instead.
+- **A single ticket is scoped like the queue.** `GET /api/tickets/{id}`, its actions and its
+  attachments answer **404** for a ticket outside the officer's jurisdiction - 404, not 403, so
+  ids cannot be probed. (Before Step 5 any signed-in officer could open any ticket by id.)
+- **The hub sends ids, not data.** Every signed-in officer receives every ping; what each can
+  actually see is decided when the screen re-fetches from the scoped endpoints.
 - **Embeddings are `real[]`**, not pgvector. Cosine similarity happens in the AI service.
 - `--seed` re-runs the seeder, `--seed-only` seeds and exits (used by the setup scripts).
 
@@ -190,6 +202,7 @@ Things worth knowing before changing anything:
 | `EscalationServiceTests` | each rung and who it notifies, fire-once, catch-up, paused and resolved tickets, the daily digest |
 | `DemoServiceTests` | the jury sequence green → amber → red → L2, and that it is the real ladder firing |
 | `AiIntegrationTests` | confidence routing, priority merging, AI down, village from AI, duplicate linking and its limits |
+| `AttachmentAndScopeTests` | file types and sizes, names on disk, nothing served outside `uploads/`, single-ticket jurisdiction |
 
 `TestWorld` in `TestDb.cs` builds one district / taluka / GP / village with officers and
 routing rules at every level. Add to it rather than building a new fixture.

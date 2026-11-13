@@ -44,6 +44,14 @@ public static class TicketMapper
     public static int PercentUsed(Ticket t, DateTimeOffset now) =>
         (int)Math.Round(SlaClock.FractionUsed(t, now) * 100);
 
+    public static LabelsDto LabelsOf(Ticket t) => new(
+        t.SubCategory?.Category?.Code,
+        t.SubCategory?.Category?.NameEn,
+        t.SubCategory?.NameEn,
+        t.Village?.NameEn,
+        t.AssignedBranch?.NameEn,
+        t.AssignedOfficer?.NameEn);
+
     public static TicketListItemDto ToListItem(Ticket t, DateTimeOffset now, IFieldProtector protector) =>
         new(
             t.Id,
@@ -61,7 +69,8 @@ public static class TicketMapper
             t.DuplicateOfId is not null,
             protector.MaskFromLast4(t.Citizen?.MobileLast4),
             t.SlaStage.ToString(),
-            PercentUsed(t, now));
+            PercentUsed(t, now))
+        { Labels = LabelsOf(t) };
 
     public static TicketDetailDto ToDetail(
         Ticket t, IEnumerable<TicketEvent> events, AiPrediction? prediction,

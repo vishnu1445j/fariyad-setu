@@ -55,7 +55,8 @@ $services = @(
        Command = ".\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000" },
     @{ Name = "web"; Dir = "$root\web"; Port = 3000; Step = "Step 5";
        Marker = { if (Test-Path "$root\web\package.json") { $true } else { $null } };
-       Command = "npm run dev" }
+       # First run on a fresh clone: install the packages, then start.
+       Command = "if (-not (Test-Path node_modules)) { npm install }; npm run dev" }
 )
 
 $started = @()

@@ -48,6 +48,12 @@ public class FakeAiClient : IAiClient
         return Task.FromResult(new AiTranscript("અમારા ગામમાં ત્રણ દિવસથી પાણી નથી આવતું", 0.3, "demo-transcript", true, new()));
     }
 
+    public Task<AiTranscript> OcrAsync(Stream image, string fileName, string contentType, string? hint, CancellationToken ct = default)
+    {
+        if (Down) throw new AiUnavailableException("fake: down");
+        return Task.FromResult(new AiTranscript("ચાર દિવસથી પાણી આવતું નથી", 1.0, "demo-scan-transcript", true, new()));
+    }
+
     public Task<JsonElement> HealthAsync(CancellationToken ct = default) =>
         Down ? throw new AiUnavailableException("fake: down") : Task.FromResult(JsonDocument.Parse("{\"status\":\"ok\"}").RootElement);
 

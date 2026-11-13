@@ -53,11 +53,17 @@ builder.Services.AddSingleton<IJwtTokenService>(_ => new JwtTokenService(jwtSecr
 builder.Services.AddSingleton<ITicketEventBus, TicketEventBus>();
 builder.Services.AddHostedService<TicketEventLogService>();
 
+// Live queue updates (CLAUDE.md section 8). A second subscriber on the same bus.
+builder.Services.AddSignalR();
+builder.Services.AddHostedService<TicketHubBroadcaster>();
+
 builder.Services.AddScoped<ITicketNumberGenerator, TicketNumberGenerator>();
 builder.Services.AddScoped<IWorkingDayCalculator, WorkingDayCalculator>();
 builder.Services.AddScoped<ISlaClock, SlaClock>();
 builder.Services.AddScoped<IEscalationService, EscalationService>();
 builder.Services.AddScoped<IDemoService, DemoService>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+builder.Services.AddScoped<ITicketDetailLoader, TicketDetailLoader>();
 builder.Services.AddScoped<EscalationJob>();
 builder.Services.AddScoped<PendencyDigestJob>();
 builder.Services.AddScoped<IRoutingEngine, RoutingEngine>();
@@ -100,6 +106,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = JwtTokenService.ValidationParameters(jwtSecret);
+
+        // Browsers cannot put an Authorization header on a WebSocket or EventSource request,
+        // so the SignalR client sends the token as ?access_token=. Accepted on /hubs only.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = token;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -200,6 +221,7 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<TicketHub>(TicketHub.Path);
 
 if (app.Environment.IsDevelopment() || demoMode)
 {

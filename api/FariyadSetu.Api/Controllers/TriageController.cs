@@ -48,8 +48,21 @@ public class TriageController : ControllerBase
             .Take(Math.Clamp(limit, 1, 500))
             .ToListAsync(ct);
 
+        // The operator chooses from the analyser's top 3 (CLAUDE.md section 6), so send them
+        // with the list rather than making the screen fetch every ticket one by one.
+        var ids = tickets.Select(t => t.Id).ToList();
+        var raw = await _db.AiPredictions.AsNoTracking()
+            .Where(p => ids.Contains(p.TicketId))
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => new { p.TicketId, p.RawJson })
+            .ToListAsync(ct);
+        var latest = raw.GroupBy(p => p.TicketId).ToDictionary(g => g.Key, g => g.First().RawJson);
+
         var now = _time.GetUtcNow();
-        return Ok(tickets.Select(t => TicketMapper.ToListItem(t, now, _protector)).ToList());
+        return Ok(tickets.Select(t => TicketMapper.ToListItem(t, now, _protector) with
+        {
+            Suggestions = TicketMapper.SuggestionsFrom(latest.GetValueOrDefault(t.Id))
+        }).ToList());
     }
 
     /// <summary>

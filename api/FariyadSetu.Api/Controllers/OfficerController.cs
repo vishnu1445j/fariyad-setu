@@ -61,6 +61,7 @@ public class OfficerController : ControllerBase
             .Include(t => t.SubCategory).ThenInclude(s => s!.Category)
             .Include(t => t.Village)
             .Include(t => t.AssignedBranch)
+            .Include(t => t.AssignedOfficer)
             .AsQueryable();
 
         query = await _scope.VisibleTicketsAsync(query, officer, ct);

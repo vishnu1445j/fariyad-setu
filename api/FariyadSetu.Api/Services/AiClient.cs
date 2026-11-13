@@ -60,6 +60,7 @@ public interface IAiClient
 {
     Task<AiAnalyzeResponse> AnalyzeAsync(string text, CancellationToken ct = default);
     Task<AiTranscript> TranscribeAsync(Stream audio, string fileName, string contentType, string? hint, CancellationToken ct = default);
+    Task<AiTranscript> OcrAsync(Stream image, string fileName, string contentType, string? hint, CancellationToken ct = default);
     Task<AiSimilarResponse> SimilarAsync(string text, IReadOnlyList<AiSimilarCandidate> candidates, CancellationToken ct = default);
     Task<JsonElement> HealthAsync(CancellationToken ct = default);
 }
@@ -89,8 +90,17 @@ public class AiClient : IAiClient
         string text, IReadOnlyList<AiSimilarCandidate> candidates, CancellationToken ct = default) =>
         PostJsonAsync<AiSimilarResponse>("/ai/similar", new { text, candidates }, ct);
 
-    public async Task<AiTranscript> TranscribeAsync(
-        Stream audio, string fileName, string contentType, string? hint, CancellationToken ct = default)
+    public Task<AiTranscript> TranscribeAsync(
+        Stream audio, string fileName, string contentType, string? hint, CancellationToken ct = default) =>
+        PostFileAsync("/ai/transcribe", "audio", "recording.webm", audio, fileName, contentType, hint, ct);
+
+    public Task<AiTranscript> OcrAsync(
+        Stream image, string fileName, string contentType, string? hint, CancellationToken ct = default) =>
+        PostFileAsync("/ai/ocr", "image", "scan.jpg", image, fileName, contentType, hint, ct);
+
+    private async Task<AiTranscript> PostFileAsync(
+        string path, string field, string defaultName,
+        Stream audio, string fileName, string contentType, string? hint, CancellationToken ct)
     {
         // Copy into a byte array rather than wrapping the caller's stream: disposing the form
         // disposes a StreamContent AND the stream inside it, and the caller still needs it -
@@ -103,13 +113,13 @@ public class AiClient : IAiClient
         file.Headers.ContentType = MediaTypeHeaderValue.TryParse(contentType, out var parsed)
             ? parsed
             : new MediaTypeHeaderValue("application/octet-stream");
-        form.Add(file, "audio", string.IsNullOrWhiteSpace(fileName) ? "recording.webm" : fileName);
+        form.Add(file, field, string.IsNullOrWhiteSpace(fileName) ? defaultName : fileName);
         if (!string.IsNullOrWhiteSpace(hint)) form.Add(new StringContent(hint), "hint");
 
         HttpResponseMessage response;
         try
         {
-            response = await _http.PostAsync("/ai/transcribe", form, ct);
+            response = await _http.PostAsync(path, form, ct);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
@@ -121,10 +131,10 @@ public class AiClient : IAiClient
             if (!response.IsSuccessStatusCode)
             {
                 var detail = await response.Content.ReadAsStringAsync(ct);
-                throw new AiUnavailableException($"Speech could not be transcribed ({(int)response.StatusCode}): {Trim(detail)}");
+                throw new AiUnavailableException($"{path} answered {(int)response.StatusCode}: {DetailOf(detail)}");
             }
             return await response.Content.ReadFromJsonAsync<AiTranscript>(Json, ct)
-                ?? throw new AiUnavailableException("The AI service returned an empty transcript.");
+                ?? throw new AiUnavailableException("The AI service returned an empty answer.");
         }
     }
 
@@ -176,4 +186,19 @@ public class AiClient : IAiClient
     }
 
     private static string Trim(string s) => s.Length <= 300 ? s : s[..300];
+
+    /// <summary>FastAPI errors look like {"detail": "..."}; pass the sentence on, not the JSON.</summary>
+    private static string DetailOf(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String)
+            {
+                return Trim(d.GetString() ?? "");
+            }
+        }
+        catch (JsonException) { }
+        return Trim(body);
+    }
 }
