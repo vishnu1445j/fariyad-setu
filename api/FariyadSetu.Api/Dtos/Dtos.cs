@@ -87,7 +87,11 @@ public record TicketListItemDto(
     string DueState,
     int EscalationLevel,
     bool IsDuplicate,
-    string CitizenMobileMasked);
+    string CitizenMobileMasked,
+    // None, Reminder50, Warning80, BreachedL1 or BreachedL2 - the rungs of the ladder already fired.
+    string SlaStage,
+    // 0 at the start of the SLA, 100 at the deadline, more once overdue. Frozen while paused.
+    int PercentUsed);
 
 public record TicketEventDto(
     string Type,
@@ -125,6 +129,13 @@ public record TicketDetailDto(
     string? DuplicateOfTicketNo,
     string? ResolutionRemark,
     string CitizenMobileMasked,
+    string SlaStage,
+    int PercentUsed,
+    DateTimeOffset? SlaStartedAt,
+    // Set while the clock is stopped waiting for the citizen.
+    DateTimeOffset? PausedAt,
+    // When the escalation job will next look at this ticket; null if nothing is pending.
+    DateTimeOffset? NextCheckAt,
     AiPredictionDto? AiPrediction,
     IReadOnlyList<TicketEventDto> Timeline,
     IReadOnlyList<string> AllowedNextStatuses);
@@ -175,3 +186,39 @@ public record VillageDto(
     string? GramPanchayatNameGu,
     string? TalukaNameGu,
     bool IsSample);
+
+// ---------------------------------------------------------------- demo (DEMO_MODE only)
+
+public class FastForwardDto
+{
+    /// <summary>The ticket to age. Give this or TicketNo.</summary>
+    public Guid? TicketId { get; set; }
+
+    /// <summary>e.g. BTD-26-00001 - easier to type in a demo than a GUID.</summary>
+    public string? TicketNo { get; set; }
+
+    /// <summary>How much of the SLA should have been used: 50 (reminder), 80 (warning, amber) or 100 (breach, red).</summary>
+    public int Percent { get; set; } = 50;
+
+    /// <summary>With Percent = 100: how many working days past the deadline. 3 triggers escalation L2.</summary>
+    public int WorkingDaysPastDeadline { get; set; }
+}
+
+public record FastForwardResultDto(
+    string TicketNo,
+    string Status,
+    string SlaStage,
+    int EscalationLevel,
+    int PercentUsed,
+    string DueState,
+    DateTimeOffset? DueAt,
+    DateTimeOffset? NextCheckAt,
+    // What the escalation check did as a result of this fast-forward.
+    IReadOnlyList<string> RungsFired,
+    IReadOnlyList<TicketEventDto> NewEvents);
+
+public record DemoResetResultDto(
+    int TicketsDeleted,
+    int CitizensDeleted,
+    int EventsDeleted,
+    string Message);

@@ -9,11 +9,11 @@ powershell -ExecutionPolicy Bypass -File ..\infra\run-all.ps1 -Only api
 ```
 
 Or directly: `dotnet run --project FariyadSetu.Api` from this folder.
-Tests: `dotnet test` (101 tests).
+Tests: `dotnet test` (149 tests).
 
 ---
 
-## What exists now (Step 2)
+## What exists now (Steps 2 and 3)
 
 | | |
 |---|---|
@@ -24,9 +24,14 @@ Tests: `dotnet test` (101 tests).
 | **Status machine** | Explicit transition table; anything else answers **409** |
 | **Ticket numbers** | `BTD-YY-NNNNN`, from a row-locked counter |
 | **Privacy** | Mobile numbers AES-GCM encrypted, masked to the last 4 digits in every response |
+| **SLA clock** | Working-day deadlines on the Indian calendar; pauses in `WaitingForCitizen`, resumes on reply; a reopened ticket gets a fresh run |
+| **Escalation** | 50% reminder → 80% warning (amber) → breach L1 to the TDO (red) → +3 working days L2 to the DDO; each rung fires once and writes a `ticket_event` |
+| **Jobs** | Hangfire on PostgreSQL: escalation sweep every 15 min, pendency digest 09:00 IST; dashboard at `/hangfire` |
+| **Event bus** | In-process `System.Threading.Channels`, one queue per subscriber - the stand-in for Redis |
+| **Demo controls** | `POST /demo/fast-forward` and `POST /demo/reset`, only when `DEMO_MODE=true` |
 
-Still to come: the SLA escalation job and `/demo/*` (Step 3), the AI service (Step 4), the
-SignalR hub (Step 5), dashboard endpoints (Step 6), chat and notifications (Steps 7–8).
+Still to come: the AI service (Step 4), the SignalR hub (Step 5), dashboard endpoints
+(Step 6), chat and notifications (Steps 7–8).
 
 ## Endpoints
 
@@ -42,6 +47,9 @@ SignalR hub (Step 5), dashboard endpoints (Step 6), chat and notifications (Step
 | GET | `/api/officer/tickets` | officer — scoped to what they may see |
 | GET / POST | `/api/triage` | operator |
 | GET | `/api/masters/sub-categories`, `/villages`, `/branches` | anyone |
+| POST | `/demo/fast-forward` | officer, `DEMO_MODE` only (404 otherwise) |
+| POST | `/demo/reset` | officer, `DEMO_MODE` only (404 otherwise) |
+| GET | `/hangfire` | Admin; in `DEMO_MODE` also this laptop itself (loopback only) |
 | GET | `/health` | anyone |
 
 **Actions:** `start`, `ask_info`, `citizen_replied`, `forward`, `resolve` (needs a remark),
@@ -83,6 +91,47 @@ Every seeded sample officer shares the password **`demo1234`** (`DEMO_OFFICER_PA
 It comes back as `BTD-26-00001`, P1, assigned to the Talati of that Gram Panchayat with a
 2-working-day deadline. Leave `subCategoryCode` out and it lands in `GET /api/triage` instead.
 
+## The SLA clock and the escalation ladder
+
+Three facts live on the ticket - `sla_started_at`, `due_at`, `paused_at` - and everything
+else is derived from them in `SlaClock`:
+
+| | |
+|---|---|
+| **Deadline** | end of the Nth working day (23:59:59 IST), skipping weekends and the `holiday` table |
+| **% used** | wall-clock share of the window between `sla_started_at` and `due_at` |
+| **Pause** | `ask_info` stops the clock; `next_check_at` becomes null |
+| **Resume** | `citizen_replied` slides the whole window forward by the time waited, so the % used is exactly what it was; a deadline landing on a weekend or holiday rolls to the next working day |
+| **Reopen** | a fresh run with the same `sla_days`; the ladder starts again from the bottom |
+| **Colour** | green, amber from 80%, red past the deadline, `paused`, `done` - computed from the clock, so it is right between job runs |
+
+The escalation job only touches tickets whose `next_check_at` has passed, so the sweep stays
+cheap. If it was down and a ticket passed several rungs, every rung is still written to the
+audit trail but only the highest sends a notification.
+
+Times are **stored in UTC** (PostgreSQL `timestamptz`; Npgsql refuses anything else) and
+**reasoned about in IST** - `IndiaTime` in `WorkingDayCalculator.cs`. A complaint at 01:30 on
+Monday in Botad is a Monday complaint, even though it is still Sunday in UTC.
+
+### Showing the ladder in a demo
+
+`POST /demo/fast-forward` with one of:
+
+```json
+{ "ticketNo": "BTD-26-00001", "percent": 50 }
+{ "ticketNo": "BTD-26-00001", "percent": 80 }
+{ "ticketNo": "BTD-26-00001", "percent": 100 }
+{ "ticketNo": "BTD-26-00001", "percent": 100, "workingDaysPastDeadline": 3 }
+```
+
+That is: reminder; warning and amber; breach, red and L1 to the TDO; L2 to the DDO.
+
+Fast-forward does not fake anything: it slides the SLA window of the ticket into the past,
+as if the complaint had been filed earlier, then runs the real escalation check. It never
+moves a ticket backwards, and it writes a `ડેમો: ઘડિયાળ આગળ વધારી` row to the timeline so a
+demo-aged ticket can never be mistaken for a real one. `POST /demo/reset` deletes every
+ticket and citizen, restarts numbering at 00001 and re-seeds the masters.
+
 ## How it is put together
 
 ```
@@ -92,7 +141,8 @@ Data/            AppDbContext (snake_case convention), the CSV reader, the seede
 Services/        the rules: routing, status machine, SLA maths, encryption, ticket numbers
 Controllers/     thin - they bind, authorise, call a service and map to a DTO
 Dtos/            what crosses the wire; mobile numbers are masked here and only here
-Migrations/      EF Core migrations, never hand-edited SQL
+Jobs/            Hangfire jobs (thin wrappers) and the /hangfire access filter
+Migrations/      EF Core migrations (a hand-edit is marked with a comment saying why)
 ```
 
 Things worth knowing before changing anything:
@@ -105,12 +155,16 @@ Things worth knowing before changing anything:
   trusts the sub-category the operator typed (confidence 1.0) or admits it knows nothing
   (0.0, straight to triage). Step 4 replaces it with an HTTP client against `/ai/analyze`;
   the 0.75 confidence rule, the triage queue and the `ai_prediction` row already work.
+- **Events are published only after `SaveChanges` succeeds.** `TicketService` queues them and
+  flushes after the save, so nobody is ever notified about a change that did not happen.
+- **The event bus is not durable.** If the process dies, queued events are gone. Anything
+  that must survive a restart is a Hangfire job in PostgreSQL instead.
 - **Embeddings are `real[]`**, not pgvector. Cosine similarity happens in the AI service.
 - `--seed` re-runs the seeder, `--seed-only` seeds and exits (used by the setup scripts).
 
 ## Tests
 
-`dotnet test` — 101 tests, no database needed (EF Core in-memory):
+`dotnet test` — 149 tests, no database needed (EF Core in-memory):
 
 | File | What it protects |
 |---|---|
@@ -119,7 +173,10 @@ Things worth knowing before changing anything:
 | `TicketServiceTests` | create → triage → assign → resolve → reopen, the audit trail, encryption |
 | `TicketNumberTests` | `BTD-YY-NNNNN`, uniqueness, the yearly restart |
 | `FieldProtectorTests` | encryption, masking, tamper detection, number normalisation |
-| `WorkingDayCalculatorTests` | weekends and holidays in the deadline maths |
+| `WorkingDayCalculatorTests` | weekends, holidays and the IST midnight boundary in the deadline maths |
+| `SlaClockTests` | start, pause, resume, reopen, the four thresholds, the queue colour |
+| `EscalationServiceTests` | each rung and who it notifies, fire-once, catch-up, paused and resolved tickets, the daily digest |
+| `DemoServiceTests` | the jury sequence green → amber → red → L2, and that it is the real ladder firing |
 
 `TestWorld` in `TestDb.cs` builds one district / taluka / GP / village with officers and
 routing rules at every level. Add to it rather than building a new fixture.

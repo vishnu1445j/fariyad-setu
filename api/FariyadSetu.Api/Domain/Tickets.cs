@@ -65,12 +65,31 @@ public class Ticket
     /// <summary>Copied from the routing rule when the ticket was routed, so later rule edits do not move old deadlines.</summary>
     public int? SlaDays { get; set; }
 
+    /// <summary>
+    /// When the current SLA run began. Normally the moment the complaint was filed; a reopened
+    /// ticket gets a fresh run with the same number of days, so this moves forward then.
+    /// </summary>
+    public DateTimeOffset? SlaStartedAt { get; set; }
+
     public DateTimeOffset? DueAt { get; set; }
 
-    /// <summary>When the escalation job should next look at this ticket (Step 3).</summary>
+    /// <summary>
+    /// When the escalation job should next look at this ticket - the moment its next rung of
+    /// the ladder comes due. Null when nothing is pending: finished, paused, or already at L2.
+    /// </summary>
     public DateTimeOffset? NextCheckAt { get; set; }
 
+    /// <summary>Which rungs of the escalation ladder have already fired in this SLA run.</summary>
+    public SlaStage SlaStage { get; set; } = SlaStage.None;
+
+    /// <summary>0 = on time, 1 = breached and with the TDO, 2 = breached by 3 working days and with the DDO.</summary>
     public int EscalationLevel { get; set; }
+
+    /// <summary>Set while we wait for the citizen. The clock does not run while this has a value.</summary>
+    public DateTimeOffset? PausedAt { get; set; }
+
+    /// <summary>Total time the clock has spent paused, for reporting how much delay was not the office's.</summary>
+    public long PausedSeconds { get; set; }
     public int ReopenCount { get; set; }
 
     /// <summary>An officer may re-route once; the second re-route goes to the TDO instead.</summary>

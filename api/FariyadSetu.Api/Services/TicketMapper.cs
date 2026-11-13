@@ -27,20 +27,22 @@ public static class TicketMapper
 
     /// <summary>
     /// The colour on the officer queue. Matches the escalation ladder: amber once 80% of the
-    /// SLA is gone, red once the deadline has passed.
+    /// SLA is gone, red once the deadline has passed. Computed from the clock rather than
+    /// from sla_stage, so the colour is right even between two runs of the escalation job.
     /// </summary>
-    public static string DueState(DateTimeOffset createdAt, DateTimeOffset? dueAt, TicketStatus status, DateTimeOffset now)
+    public static string DueState(Ticket t, DateTimeOffset now)
     {
-        if (StatusMachine.IsClosedState(status)) return "done";
-        if (dueAt is null) return "none";
-        if (now > dueAt) return "red";
+        if (StatusMachine.IsClosedState(t.Status)) return "done";
+        if (t.DueAt is null) return "none";
+        if (t.PausedAt is not null) return "paused";
+        if (now > t.DueAt) return "red";
 
-        var total = (dueAt.Value - createdAt).TotalSeconds;
-        if (total <= 0) return "red";
-
-        var used = (now - createdAt).TotalSeconds / total;
-        return used >= 0.8 ? "amber" : "green";
+        return SlaClock.FractionUsed(t, now) >= SlaClock.WarningFraction ? "amber" : "green";
     }
+
+    /// <summary>Whole percent of the SLA used; can exceed 100 once overdue.</summary>
+    public static int PercentUsed(Ticket t, DateTimeOffset now) =>
+        (int)Math.Round(SlaClock.FractionUsed(t, now) * 100);
 
     public static TicketListItemDto ToListItem(Ticket t, DateTimeOffset now, IFieldProtector protector) =>
         new(
@@ -54,10 +56,12 @@ public static class TicketMapper
             t.AssignedBranch?.NameGu,
             t.CreatedAt,
             t.DueAt,
-            DueState(t.CreatedAt, t.DueAt, t.Status, now),
+            DueState(t, now),
             t.EscalationLevel,
             t.DuplicateOfId is not null,
-            protector.MaskFromLast4(t.Citizen?.MobileLast4));
+            protector.MaskFromLast4(t.Citizen?.MobileLast4),
+            t.SlaStage.ToString(),
+            PercentUsed(t, now));
 
     public static TicketDetailDto ToDetail(
         Ticket t, IEnumerable<TicketEvent> events, AiPrediction? prediction,
@@ -82,13 +86,18 @@ public static class TicketMapper
             t.SlaDays,
             t.CreatedAt,
             t.DueAt,
-            DueState(t.CreatedAt, t.DueAt, t.Status, now),
+            DueState(t, now),
             t.EscalationLevel,
             t.ReopenCount,
             t.RerouteCount,
             duplicateOfTicketNo,
             t.ResolutionRemark,
             protector.MaskFromLast4(t.Citizen?.MobileLast4),
+            t.SlaStage.ToString(),
+            PercentUsed(t, now),
+            t.SlaStartedAt,
+            t.PausedAt,
+            t.NextCheckAt,
             prediction is null
                 ? null
                 : new AiPredictionDto(prediction.Engine, prediction.ModelVersion,
@@ -117,7 +126,8 @@ public static class TicketMapper
             TicketEventType.Created, TicketEventType.Classified, TicketEventType.Routed,
             TicketEventType.StatusChanged, TicketEventType.Forwarded, TicketEventType.Escalated,
             TicketEventType.Resolved, TicketEventType.Closed, TicketEventType.Reopened,
-            TicketEventType.DuplicateLinked, TicketEventType.InfoRequested
+            TicketEventType.DuplicateLinked, TicketEventType.InfoRequested,
+            TicketEventType.ClockPaused, TicketEventType.ClockResumed
         };
 
         return new PublicTicketStatusDto(

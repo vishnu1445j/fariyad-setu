@@ -17,7 +17,7 @@ namespace FariyadSetu.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.34")
+                .HasAnnotation("ProductVersion", "8.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -910,6 +910,14 @@ namespace FariyadSetu.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("next_check_at");
 
+                    b.Property<DateTimeOffset?>("PausedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at");
+
+                    b.Property<long>("PausedSeconds")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paused_seconds");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(4)
@@ -940,6 +948,16 @@ namespace FariyadSetu.Api.Migrations
                     b.Property<int?>("SlaDays")
                         .HasColumnType("integer")
                         .HasColumnName("sla_days");
+
+                    b.Property<string>("SlaStage")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("sla_stage");
+
+                    b.Property<DateTimeOffset?>("SlaStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_started_at");
 
                     b.Property<string>("Status")
                         .IsRequired()

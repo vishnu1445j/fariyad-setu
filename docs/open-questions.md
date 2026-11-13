@@ -6,7 +6,7 @@ jury, or to anyone else, as real Botad data.
 
 Status key: ⬜ not asked yet · 🟡 asked, waiting · ✅ confirmed and loaded
 
-Last updated: 2026-11-12 (Step 1)
+Last updated: 2026-11-13 (Step 3)
 
 ---
 
@@ -47,6 +47,9 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | 3.2 | Are SLA days **working days or calendar days**? | We assume working days. | ⬜ |
 | 3.3 | Is the **escalation ladder** (50% → 80% → breach → breach+3) the office's real practice, or should it match an existing circular? | Drives the Hangfire job in Step 3. | ⬜ |
 | 3.4 | Who exactly is notified at each rung — branch head, TDO, DDO? | Our ladder follows CLAUDE.md section 4. | ⬜ |
+| 3.6 | Who is the **"branch head"** warned at 80%? | Not defined in the problem statement. We take it to be whoever holds the same branch one level up (the taluka water officer for a water ticket on a Talati's desk), falling back to the TDO. | ⬜ |
+| 3.7 | Should "50% / 80% of the SLA" be measured in **working hours** or on the plain clock? | We use the plain clock between filing and the deadline. Simple and explainable, but a weekend inside the window counts toward the percentage. | ⬜ |
+| 3.8 | Does the SLA clock start when the complaint is **filed** or when it is **assigned**? | We start at filing, so time spent in triage counts against the office. | ⬜ |
 | 3.5 | Is **7 days** the right window for a citizen to reopen a resolved complaint? | Affects `reopen_count` and the satisfaction KPI. | ⬜ |
 
 ---

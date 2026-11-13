@@ -57,6 +57,28 @@ public enum TicketStatus
     Forwarded
 }
 
+/// <summary>
+/// How far up the escalation ladder (CLAUDE.md section 4) a ticket has climbed. Each rung
+/// fires exactly once per SLA run; a reopened ticket starts again from None.
+/// </summary>
+public enum SlaStage
+{
+    /// <summary>Less than half the time used. Green.</summary>
+    None,
+
+    /// <summary>50% used - the assigned officer has been reminded. Still green.</summary>
+    Reminder50,
+
+    /// <summary>80% used - officer and branch head warned. Amber.</summary>
+    Warning80,
+
+    /// <summary>Deadline passed - escalation L1, the TDO has been told. Red.</summary>
+    BreachedL1,
+
+    /// <summary>Deadline passed by 3 working days - escalation L2, the DDO has been told. Red.</summary>
+    BreachedL2
+}
+
 /// <summary>How the complaint reached us.</summary>
 public enum TicketChannel
 {
@@ -87,7 +109,22 @@ public enum TicketEventType
     Resolved,
     Closed,
     Reopened,
+
+    /// <summary>50% of the SLA used - reminder to the assigned officer.</summary>
+    SlaReminder,
+
+    /// <summary>80% of the SLA used - warning to the officer and the branch head.</summary>
+    SlaWarning,
+
+    /// <summary>Deadline breached (L1, TDO) or breached by 3 working days (L2, DDO).</summary>
     Escalated,
+
+    /// <summary>The SLA clock stopped because we are waiting for the citizen.</summary>
+    ClockPaused,
+
+    /// <summary>The citizen replied and the clock is running again.</summary>
+    ClockResumed,
+
     DuplicateLinked,
     FeedbackReceived,
     NotificationSent

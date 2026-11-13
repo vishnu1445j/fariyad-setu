@@ -140,6 +140,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(24);
             e.Property(x => x.Priority).HasConversion<string>().HasMaxLength(4);
             e.Property(x => x.RoutingLevel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.SlaStage).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.SwagatRef).HasMaxLength(60);
 
             e.HasOne(x => x.Citizen).WithMany().HasForeignKey(x => x.CitizenId).OnDelete(DeleteBehavior.Restrict);

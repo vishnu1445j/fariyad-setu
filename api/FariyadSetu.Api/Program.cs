@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using FariyadSetu.Api.Configuration;
 using FariyadSetu.Api.Data;
+using FariyadSetu.Api.Jobs;
 using FariyadSetu.Api.Services;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -46,8 +49,17 @@ builder.Services.AddSingleton<IFieldProtector>(_ => new FieldProtector(encryptio
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenService>(_ => new JwtTokenService(jwtSecret));
 
+// The in-process event bus that stands in for Redis. Singleton: one bus for the whole API.
+builder.Services.AddSingleton<ITicketEventBus, TicketEventBus>();
+builder.Services.AddHostedService<TicketEventLogService>();
+
 builder.Services.AddScoped<ITicketNumberGenerator, TicketNumberGenerator>();
 builder.Services.AddScoped<IWorkingDayCalculator, WorkingDayCalculator>();
+builder.Services.AddScoped<ISlaClock, SlaClock>();
+builder.Services.AddScoped<IEscalationService, EscalationService>();
+builder.Services.AddScoped<IDemoService, DemoService>();
+builder.Services.AddScoped<EscalationJob>();
+builder.Services.AddScoped<PendencyDigestJob>();
 builder.Services.AddScoped<IRoutingEngine, RoutingEngine>();
 builder.Services.AddScoped<IJurisdictionScope, JurisdictionScope>();
 builder.Services.AddScoped<ITicketService, TicketService>();
@@ -55,6 +67,25 @@ builder.Services.AddScoped<DataSeeder>();
 
 // Step 4 swaps this for an HTTP client against the AI service. Nothing else changes.
 builder.Services.AddScoped<IComplaintAnalyzer, ManualComplaintAnalyzer>();
+
+// Hangfire keeps its jobs in PostgreSQL (schema "hangfire", created on first start), so the
+// escalation sweep and the daily digest survive a restart - which the in-process bus does not.
+// --seed-only runs skip it: they exit before any job could run.
+var seedOnly = args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase);
+if (!seedOnly)
+{
+    builder.Services.AddHangfire(config => config
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UsePostgreSqlStorage(storage => storage.UseNpgsqlConnection(connectionString)));
+
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.WorkerCount = 2;                      // a laptop demo, not a data centre
+        options.ServerName = "fariyad-setu-api";
+    });
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -179,6 +210,7 @@ app.MapGet("/health", async (AppDbContext db, IConfiguration config) =>
         status = dbOk ? "ok" : "degraded",
         db = dbOk ? "up" : "down",
         demoMode = config["DEMO_MODE"],
+        jobs = "hangfire: escalation sweep every 15 min, pendency digest 09:00 IST",
         // These go live in later steps; the health page shows what is real and what is a fallback.
         ai = "not wired yet (Step 4)",
         notifications = "not wired yet (Step 8)",
@@ -199,13 +231,50 @@ await using (var scope = app.Services.CreateAsyncScope())
         await scope.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
     }
 
-    if (args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase))
+    if (seedOnly)
     {
         return;
     }
 }
 
+// ---------------------------------------------------------------- scheduled work
+// The dashboard sits after UseAuthentication so the filter can see who is asking.
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[] { new HangfireDashboardAuth(demoMode) },
+    DashboardTitle = "Fariyad Setu - jobs",
+    DisplayStorageConnectionString = false
+});
+
+// Cron times are Indian time: "09:00" must mean 09:00 in Botad wherever the server runs.
+var india = FindIndiaTimeZone();
+var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
+
+recurring.AddOrUpdate<EscalationJob>(
+    EscalationJob.Id, job => job.RunAsync(), EscalationJob.Cron,
+    new RecurringJobOptions { TimeZone = india });
+
+recurring.AddOrUpdate<PendencyDigestJob>(
+    PendencyDigestJob.Id, job => job.RunAsync(), PendencyDigestJob.Cron,
+    new RecurringJobOptions { TimeZone = india });
+
+app.Logger.LogInformation(
+    "Jobs scheduled ({Zone}): escalation sweep '{Sweep}', pendency digest '{Digest}'",
+    india.Id, EscalationJob.Cron, PendencyDigestJob.Cron);
+
 app.Run();
+
+// Windows calls it "India Standard Time", Linux and macOS "Asia/Kolkata".
+static TimeZoneInfo FindIndiaTimeZone()
+{
+    foreach (var id in new[] { "Asia/Kolkata", "India Standard Time" })
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch (TimeZoneNotFoundException) { }
+        catch (InvalidTimeZoneException) { }
+    }
+    return TimeZoneInfo.Utc;
+}
 
 /// <summary>Exposed so the integration tests can spin the API up in memory.</summary>
 public partial class Program { }

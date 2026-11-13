@@ -31,9 +31,10 @@ public interface ITicketService
 }
 
 /// <summary>
-/// Everything that happens to a ticket goes through here, so two rules hold everywhere:
-/// no status changes without the transition table agreeing, and no change without a
-/// ticket_event row recording it.
+/// Everything that happens to a ticket goes through here, so three rules hold everywhere:
+///   - no status changes without the transition table agreeing
+///   - no change without a ticket_event row recording it
+///   - no event on the bus until the database has saved the change it describes
 /// </summary>
 public class TicketService : ITicketService
 {
@@ -43,28 +44,34 @@ public class TicketService : ITicketService
     private readonly AppDbContext _db;
     private readonly IRoutingEngine _routing;
     private readonly ITicketNumberGenerator _numbers;
-    private readonly IWorkingDayCalculator _workingDays;
+    private readonly ISlaClock _sla;
     private readonly IComplaintAnalyzer _analyzer;
     private readonly IFieldProtector _protector;
+    private readonly ITicketEventBus _bus;
     private readonly ILogger<TicketService> _log;
     private readonly TimeProvider _time;
+
+    /// <summary>Events waiting for SaveChanges to succeed before they are published.</summary>
+    private readonly List<TicketChanged> _pending = new();
 
     public TicketService(
         AppDbContext db,
         IRoutingEngine routing,
         ITicketNumberGenerator numbers,
-        IWorkingDayCalculator workingDays,
+        ISlaClock sla,
         IComplaintAnalyzer analyzer,
         IFieldProtector protector,
+        ITicketEventBus bus,
         ILogger<TicketService> log,
         TimeProvider time)
     {
         _db = db;
         _routing = routing;
         _numbers = numbers;
-        _workingDays = workingDays;
+        _sla = sla;
         _analyzer = analyzer;
         _protector = protector;
+        _bus = bus;
         _log = log;
         _time = time;
     }
@@ -98,6 +105,9 @@ public class TicketService : ITicketService
 
         AddEvent(ticket, TicketEventType.Created, null, TicketStatus.New, ActorKind.Citizen, null,
             $"ફરિયાદ નોંધાઈ ({request.Channel})");
+
+        Queue(ticket, "created", null, TicketStatus.New, "ticket_registered",
+            notifyOfficers: Array.Empty<Guid>(), notifyCitizen: true, "ફરિયાદ નોંધાઈ");
 
         var subCategory = analysis.SubCategoryCode is null
             ? null
@@ -147,7 +157,7 @@ public class TicketService : ITicketService
                     : $"વિશ્વાસ ઓછો ({analysis.Confidence:0.00}) - ઓપરેટર ચકાસે");
         }
 
-        await _db.SaveChangesAsync(ct);
+        await SaveAndPublishAsync(ct);
 
         _log.LogInformation("Ticket {TicketNo} created, status {Status}, officer {Officer}",
             ticket.TicketNo, ticket.Status, ticket.AssignedOfficerId);
@@ -178,7 +188,7 @@ public class TicketService : ITicketService
 
         await RouteAndAssignAsync(ticket, subCategory.Id, ticket.VillageId.Value, null, ActorKind.Officer, actor.Id, ct);
 
-        await _db.SaveChangesAsync(ct);
+        await SaveAndPublishAsync(ct);
         return ticket;
     }
 
@@ -187,6 +197,7 @@ public class TicketService : ITicketService
     {
         var ticket = await LoadAsync(ticketId, ct);
         var action = request.Action.Trim().ToLowerInvariant();
+        var now = _time.GetUtcNow();
 
         switch (action)
         {
@@ -201,13 +212,27 @@ public class TicketService : ITicketService
                     request.Question ?? request.Note ?? "નાગરિક પાસેથી માહિતી માગી");
                 AddEvent(ticket, TicketEventType.InfoRequested, null, null, ActorKind.Officer, actor.Id,
                     request.Question);
+
+                // The delay from here on is the citizen's, not the office's.
+                _sla.Pause(ticket, now);
+                AddEvent(ticket, TicketEventType.ClockPaused, null, null, ActorKind.System, null,
+                    "નાગરિકના જવાબની રાહ - સમયમર્યાદાની ઘડિયાળ અટકાવી");
                 break;
 
             case "citizen_replied":
+            {
+                var pausedAt = ticket.PausedAt;
                 MoveTo(ticket, TicketStatus.InProgress, ActorKind.Citizen, null,
                     request.Note ?? "નાગરિકે જવાબ આપ્યો");
                 AddEvent(ticket, TicketEventType.CitizenReplied, null, null, ActorKind.Citizen, null, request.Note);
+
+                await _sla.ResumeAsync(ticket, now, ct);
+                var waited = pausedAt is null ? TimeSpan.Zero : now - pausedAt.Value;
+                AddEvent(ticket, TicketEventType.ClockResumed, null, null, ActorKind.System, null,
+                    $"ઘડિયાળ ફરી શરૂ - નવી છેલ્લી તારીખ {FormatDate(ticket.DueAt)}",
+                    new { waitedHours = Math.Round(waited.TotalHours, 1) });
                 break;
+            }
 
             case "forward":
                 MoveTo(ticket, TicketStatus.Forwarded, ActorKind.Officer, actor.Id,
@@ -220,14 +245,16 @@ public class TicketService : ITicketService
                     throw new ValidationFailedException("A closing remark is required to resolve a ticket.");
                 }
                 ticket.ResolutionRemark = request.Remark;
-                ticket.ResolvedAt = _time.GetUtcNow();
+                ticket.ResolvedAt = now;
                 MoveTo(ticket, TicketStatus.Resolved, ActorKind.Officer, actor.Id, request.Remark);
+                _sla.Stop(ticket);
                 break;
 
             case "close":
-                ticket.ClosedAt = _time.GetUtcNow();
+                ticket.ClosedAt = now;
                 MoveTo(ticket, TicketStatus.Closed, ActorKind.Officer, actor.Id,
                     request.Note ?? "ફરિયાદ બંધ કરાઈ");
+                _sla.Stop(ticket);
                 break;
 
             case "reopen":
@@ -252,7 +279,7 @@ public class TicketService : ITicketService
                     "forward, resolve, close, reopen, reroute, remark.");
         }
 
-        await _db.SaveChangesAsync(ct);
+        await SaveAndPublishAsync(ct);
         return ticket;
     }
 
@@ -294,7 +321,7 @@ public class TicketService : ITicketService
             }
         }
 
-        await _db.SaveChangesAsync(ct);
+        await SaveAndPublishAsync(ct);
         return ticket;
     }
 
@@ -310,9 +337,11 @@ public class TicketService : ITicketService
         ticket.AssignedBranchId = decision.BranchId;
         ticket.AssignedJurisdictionId = decision.JurisdictionId;
         ticket.AssignedOfficerId = decision.OfficerId;
-        ticket.SlaDays = decision.SlaDays;
         ticket.Priority = priorityOverride ?? decision.Priority;
-        ticket.DueAt = await _workingDays.AddWorkingDaysAsync(ticket.CreatedAt, decision.SlaDays, ct);
+
+        // The clock runs from when the citizen complained, not from when we got round to
+        // routing it - time spent in triage is the office's time too.
+        await _sla.StartAsync(ticket, ticket.CreatedAt, decision.SlaDays, ct);
 
         AddEvent(ticket, TicketEventType.Routed, null, null, actorKind, actorOfficerId, decision.Explanation);
 
@@ -320,7 +349,7 @@ public class TicketService : ITicketService
         // deliberate: the timeline should show who the complaint was given to before it was
         // passed outside, otherwise a forwarded ticket has no owner in its own history.
         MoveTo(ticket, TicketStatus.Assigned, actorKind, actorOfficerId,
-            $"સોંપાઈ - છેલ્લી તારીખ {ticket.DueAt:dd/MM/yyyy}");
+            $"સોંપાઈ - છેલ્લી તારીખ {FormatDate(ticket.DueAt)}");
 
         // External subjects then go out to the other organisation, keeping their own clock.
         if (decision.Status == TicketStatus.Forwarded)
@@ -355,6 +384,7 @@ public class TicketService : ITicketService
         ticket.AssignedJurisdictionId = decision.JurisdictionId;
         ticket.AssignedOfficerId = decision.OfficerId;
 
+        // Re-routing does not buy more time: the deadline the citizen was given stands.
         AddEvent(ticket, TicketEventType.Rerouted, null, null, ActorKind.Officer, actor.Id,
             $"{request.Note} — {decision.Explanation}");
 
@@ -363,6 +393,10 @@ public class TicketService : ITicketService
             AddEvent(ticket, TicketEventType.Escalated, null, null, ActorKind.System, null,
                 "બીજી વખત ફેરબદલ - તાલુકા વિકાસ અધિકારીને મોકલાઈ");
         }
+
+        Queue(ticket, "rerouted", ticket.Status, ticket.Status, "officer_assigned",
+            decision.OfficerId is { } id ? new[] { id } : Array.Empty<Guid>(),
+            notifyCitizen: false, decision.Explanation);
     }
 
     private async Task ReopenAsync(Ticket ticket, ActorKind actorKind, Guid? actorOfficerId, string? note, CancellationToken ct)
@@ -373,14 +407,15 @@ public class TicketService : ITicketService
         ticket.ResolvedAt = null;
         ticket.ClosedAt = null;
 
-        // Same SLA as the first time round (CLAUDE.md section 4), measured from now.
+        // Same SLA as the first time round (CLAUDE.md section 4), as a fresh run from now:
+        // the ladder starts again from the bottom rung.
         if (ticket.SlaDays is { } slaDays)
         {
-            ticket.DueAt = await _workingDays.AddWorkingDaysAsync(_time.GetUtcNow(), slaDays, ct);
+            await _sla.StartAsync(ticket, _time.GetUtcNow(), slaDays, ct);
         }
 
         MoveTo(ticket, TicketStatus.Assigned, ActorKind.System, null,
-            $"ફરી સોંપાઈ - છેલ્લી તારીખ {ticket.DueAt:dd/MM/yyyy}");
+            $"ફરી સોંપાઈ - છેલ્લી તારીખ {FormatDate(ticket.DueAt)}");
     }
 
     /// <summary>The only place a ticket status ever changes. Refuses anything the table forbids.</summary>
@@ -391,6 +426,57 @@ public class TicketService : ITicketService
 
         ticket.Status = to;
         AddEvent(ticket, TicketEventType.StatusChanged, from, to, actorKind, actorOfficerId, note);
+
+        // Who needs to hear: the officer when work lands on their desk, the citizen whenever
+        // something they would care about changes.
+        var officers = to == TicketStatus.Assigned && ticket.AssignedOfficerId is { } officerId
+            ? new[] { officerId }
+            : Array.Empty<Guid>();
+
+        Queue(ticket, "status", from, to, TemplateFor(to), officers,
+            notifyCitizen: to != TicketStatus.Triage, note);
+    }
+
+    /// <summary>Which entry in data/templates.json tells the citizen about this status.</summary>
+    private static string? TemplateFor(TicketStatus status) => status switch
+    {
+        TicketStatus.Assigned => "assigned",
+        TicketStatus.InProgress => "in_progress",
+        TicketStatus.WaitingForCitizen => "info_requested",
+        TicketStatus.Forwarded => "forwarded_external",
+        TicketStatus.Resolved => "resolved",
+        TicketStatus.Closed => "closed",
+        TicketStatus.Reopened => "reopened",
+        _ => null
+    };
+
+    private void Queue(
+        Ticket ticket, string kind, TicketStatus? from, TicketStatus? to, string? template,
+        IReadOnlyList<Guid> notifyOfficers, bool notifyCitizen, string? note)
+    {
+        _pending.Add(new TicketChanged(
+            ticket.Id, ticket.TicketNo, kind, from, to, ticket.SlaStage, ticket.EscalationLevel,
+            template, notifyOfficers, notifyCitizen, note, _time.GetUtcNow()));
+    }
+
+    /// <summary>
+    /// Saves, and only then tells the bus. If the save throws, the queued events are dropped
+    /// with it - nobody should be notified about a change that never happened.
+    /// </summary>
+    private async Task SaveAndPublishAsync(CancellationToken ct)
+    {
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            _pending.Clear();
+            throw;
+        }
+
+        foreach (var change in _pending) _bus.Publish(change);
+        _pending.Clear();
     }
 
     private void AddEvent(
@@ -410,6 +496,10 @@ public class TicketService : ITicketService
             CreatedAt = _time.GetUtcNow()
         });
     }
+
+    /// <summary>Deadlines are shown as the Indian calendar date, whatever zone the server is in.</summary>
+    private static string FormatDate(DateTimeOffset? instant) =>
+        instant is null ? "-" : IndiaTime.ToIst(instant.Value).ToString("dd/MM/yyyy");
 
     private async Task<Ticket> LoadAsync(Guid id, CancellationToken ct) =>
         await _db.Tickets.FirstOrDefaultAsync(t => t.Id == id, ct)

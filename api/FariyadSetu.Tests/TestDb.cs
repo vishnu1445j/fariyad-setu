@@ -33,6 +33,9 @@ public sealed class TestWorld : IDisposable
     public TestTimeProvider Clock { get; }
     public IFieldProtector Protector { get; }
 
+    /// <summary>One bus per world. Subscribe before acting, then drain with <see cref="Drain"/>.</summary>
+    public TicketEventBus Bus { get; } = new(NullLogger<TicketEventBus>.Instance);
+
     // Jurisdictions
     public Jurisdiction District { get; private set; } = null!;
     public Jurisdiction Taluka { get; private set; } = null!;
@@ -49,6 +52,8 @@ public sealed class TestWorld : IDisposable
     // Officers
     public Officer Talati { get; private set; } = null!;
     public Officer ConstructionOfficer { get; private set; } = null!;
+    /// <summary>Holds Water Supply at taluka level - the Talati's branch head for water tickets.</summary>
+    public Officer WaterOfficer { get; private set; } = null!;
     public Officer SocialJusticeOfficer { get; private set; } = null!;
     public Officer Tdo { get; private set; } = null!;
     public Officer Ddo { get; private set; } = null!;
@@ -92,11 +97,12 @@ public sealed class TestWorld : IDisposable
         // The Talati holds no specific branch - they are the catch-all at Gram Panchayat level.
         Talati = Officer("TAL_GP_BOT_01", OfficerRole.Talati, PanchayatBranch.Id, GramPanchayat.Id, "9999900001");
         ConstructionOfficer = Officer("BO_BOT_CONSTRUCTION", OfficerRole.BranchOfficer, ConstructionBranch.Id, Taluka.Id, "9999900002");
+        WaterOfficer = Officer("BO_BOT_WATER_SUPPLY", OfficerRole.BranchOfficer, WaterBranch.Id, Taluka.Id, "9999900007");
         SocialJusticeOfficer = Officer("BO_D_SOCIAL_JUSTICE", OfficerRole.BranchOfficer, SocialJusticeBranch.Id, District.Id, "9999900003");
         Tdo = Officer("TDO_BOT", OfficerRole.Tdo, null, Taluka.Id, "9999900004");
         Ddo = Officer("DDO_BTD", OfficerRole.Ddo, null, District.Id, "9999900005");
         ElectricityContact = Officer("EXT_ELEC", OfficerRole.ExternalContact, ElectricityExternal.Id, District.Id, "9999900006");
-        Db.Officers.AddRange(Talati, ConstructionOfficer, SocialJusticeOfficer, Tdo, Ddo, ElectricityContact);
+        Db.Officers.AddRange(Talati, ConstructionOfficer, WaterOfficer, SocialJusticeOfficer, Tdo, Ddo, ElectricityContact);
 
         var water = new Category { Code = "water", NameGu = "પાણી", NameEn = "Water" };
         var roads = new Category { Code = "roads", NameGu = "રસ્તા", NameEn = "Roads" };
@@ -160,15 +166,42 @@ public sealed class TestWorld : IDisposable
 
     public WorkingDayCalculator WorkingDays() => new(Db);
 
+    public SlaClock Sla() => new(WorkingDays());
+
+    public EscalationService Escalation() =>
+        new(Db, Sla(), Bus, Clock, NullLogger<EscalationService>.Instance);
+
     public TicketService Tickets(IComplaintAnalyzer? analyzer = null) =>
         new(Db,
             Routing(),
             new TicketNumberGenerator(Db),
-            WorkingDays(),
+            Sla(),
             analyzer ?? new ManualComplaintAnalyzer(),
             Protector,
+            Bus,
             NullLogger<TicketService>.Instance,
             Clock);
+
+    /// <summary>
+    /// The seeder is null on purpose: it reads /data from disk and only /demo/reset uses it.
+    /// Fast-forward, which is what the tests exercise, never touches it.
+    /// </summary>
+    public DemoService Demo() =>
+        new(Db, Sla(), WorkingDays(), Escalation(), seeder: null!, Clock, NullLogger<DemoService>.Instance);
+
+    /// <summary>A water complaint from the sample village: Gram Panchayat level, 2 working days, P1.</summary>
+    public Task<Ticket> FileWaterComplaintAsync(string mobile = "9876543210") =>
+        Tickets().CreateAsync(new CreateTicketRequest(
+            "અમારા ગામમાં ત્રણ દિવસથી પાણી નથી આવતું", mobile, null,
+            Village.Code, null, WaterNoSupply.Code, TicketChannel.CitizenApp, null));
+
+    /// <summary>Everything published to a subscription so far.</summary>
+    public static List<TicketChanged> Drain(System.Threading.Channels.ChannelReader<TicketChanged> reader)
+    {
+        var events = new List<TicketChanged>();
+        while (reader.TryRead(out var e)) events.Add(e);
+        return events;
+    }
 
     public void Dispose() => Db.Dispose();
 }
