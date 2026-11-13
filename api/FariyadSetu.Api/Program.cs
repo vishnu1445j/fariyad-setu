@@ -65,8 +65,17 @@ builder.Services.AddScoped<IJurisdictionScope, JurisdictionScope>();
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<DataSeeder>();
 
-// Step 4 swaps this for an HTTP client against the AI service. Nothing else changes.
-builder.Services.AddScoped<IComplaintAnalyzer, ManualComplaintAnalyzer>();
+// The Python AI service (CLAUDE.md section 6). Internal only, on AI_URL. Every caller has a
+// fallback, so a stopped AI service degrades the demo - it never breaks it.
+builder.Services.AddHttpClient<IAiClient, AiClient>(client =>
+{
+    // 127.0.0.1, not localhost: see the AI_URL note in infra/.env.example (a 2-second IPv6 stall).
+    client.BaseAddress = new Uri(builder.Configuration["AI_URL"] ?? "http://127.0.0.1:8000");
+    // Long enough for an LLM call plus one retry; short enough that a citizen is not left waiting.
+    client.Timeout = TimeSpan.FromSeconds(45);
+});
+builder.Services.AddScoped<IComplaintAnalyzer, AiComplaintAnalyzer>();
+builder.Services.AddScoped<IDuplicateDetector, DuplicateDetector>();
 
 // Hangfire keeps its jobs in PostgreSQL (schema "hangfire", created on first start), so the
 // escalation sweep and the daily digest survive a restart - which the in-process bus does not.
@@ -202,9 +211,14 @@ if (app.Environment.IsDevelopment() || demoMode)
     });
 }
 
-app.MapGet("/health", async (AppDbContext db, IConfiguration config) =>
+app.MapGet("/health", async (AppDbContext db, IConfiguration config, IAiClient ai) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
+
+    object aiStatus;
+    try { aiStatus = await ai.HealthAsync(); }
+    catch (AiUnavailableException) { aiStatus = new { status = "down", note = "complaints go to the triage queue until it is back" }; }
+
     return Results.Ok(new
     {
         status = dbOk ? "ok" : "degraded",
@@ -212,7 +226,7 @@ app.MapGet("/health", async (AppDbContext db, IConfiguration config) =>
         demoMode = config["DEMO_MODE"],
         jobs = "hangfire: escalation sweep every 15 min, pendency digest 09:00 IST",
         // These go live in later steps; the health page shows what is real and what is a fallback.
-        ai = "not wired yet (Step 4)",
+        ai = aiStatus,
         notifications = "not wired yet (Step 8)",
         time = DateTimeOffset.UtcNow
     });

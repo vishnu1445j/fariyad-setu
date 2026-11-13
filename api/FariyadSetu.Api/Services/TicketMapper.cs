@@ -101,9 +101,28 @@ public static class TicketMapper
             prediction is null
                 ? null
                 : new AiPredictionDto(prediction.Engine, prediction.ModelVersion,
-                    prediction.SubCategoryCode, prediction.Confidence, prediction.SafetyOverrideCode),
+                    prediction.SubCategoryCode, prediction.Confidence, prediction.SafetyOverrideCode,
+                    SuggestionsFrom(prediction.RawJson)),
             events.Select(ToEvent).ToList(),
             StatusMachine.NextStatuses(t.Status).Select(s => s.ToString()).ToList());
+
+    /// <summary>The analyser's top 3, read back from the raw answer stored in ai_prediction.</summary>
+    public static IReadOnlyList<SuggestionDto> SuggestionsFrom(string? rawJson)
+    {
+        if (string.IsNullOrWhiteSpace(rawJson)) return Array.Empty<SuggestionDto>();
+        try
+        {
+            var ai = System.Text.Json.JsonSerializer.Deserialize<AiAnalyzeResponse>(rawJson, AiClient.Json);
+            return ai?.Suggestions?
+                       .Select(s => new SuggestionDto(s.SubCategory, s.NameGu, s.Confidence))
+                       .ToList()
+                   ?? (IReadOnlyList<SuggestionDto>)Array.Empty<SuggestionDto>();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return Array.Empty<SuggestionDto>();
+        }
+    }
 
     public static TicketEventDto ToEvent(TicketEvent e) =>
         new(

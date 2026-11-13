@@ -104,8 +104,9 @@ CATEGORIES = [
              ["gutter jam", "gatar ubhray", "gutter overflow", "nalu band"]),
             ("san_sewage_near_school", "શાળા પાસે ગંદું પાણી", "Sewage near a school", P1,
              "GramPanchayat", "sanitation", 2,
-             ["શાળા પાસે ગટર", "સ્કૂલ પાસે ગંદું પાણી", "શાળા પાસે ગંદકી"],
-             ["shala pase gutter", "school pase gandu pani", "shala pase gandaki"]),
+             ["શાળા પાસે ગટર", "સ્કૂલ પાસે ગંદું પાણી", "શાળા પાસે ગંદકી",
+              "શાળાની બાજુમાં ગટર", "શાળા નજીક ગટર", "સ્કૂલની બાજુમાં ગટર"],
+             ["shala pase gutter", "school pase gandu pani", "shala pase gandaki", "shala ni bajuma gutter"]),
             ("san_public_toilet", "જાહેર શૌચાલયની સફાઈ", "Public toilet cleanliness", P3,
              "GramPanchayat", "sanitation", 5,
              ["જાહેર શૌચાલય ગંદું", "સંડાસ સફાઈ", "શૌચાલય બંધ"],
@@ -154,10 +155,12 @@ CATEGORIES = [
              "District", "social_justice", 21,
              ["દિવ્યાંગ સહાય", "અપંગ પેન્શન", "દિવ્યાંગ પ્રમાણપત્ર"],
              ["divyang sahay", "apang pension", "disability pension"]),
+            # Every keyword names the pension. "અરજી કરવી છે" ("I want to apply") used to be
+            # here and sent any application at all to the pension branch.
             ("pen_new_application", "નવી પેન્શન અરજી", "New pension application", P3,
              "District", "social_justice", 30,
-             ["નવી પેન્શન અરજી", "પેન્શન ફોર્મ", "અરજી કરવી છે"],
-             ["navi pension arji", "pension form", "arji karvi chhe"]),
+             ["નવી પેન્શન અરજી", "પેન્શન ફોર્મ", "પેન્શન માટે અરજી", "પેન્શનની અરજી"],
+             ["navi pension arji", "pension form", "pension mate arji"]),
         ],
     },
     {
@@ -262,11 +265,15 @@ SAFETY_OVERRIDES = [
      "roman": ["dushit pani", "gandu pani pive", "pani thi bimar"]},
     {"code": "sewage_near_school", "priority": P1, "force_sub_category": "san_sewage_near_school",
      "reason_gu": "શાળા પાસે ગટરનું પાણી - બાળકોનું આરોગ્ય", "reason_en": "Sewage near school - health of children",
-     "gu": ["શાળા પાસે ગટર", "સ્કૂલ પાસે ગંદું પાણી", "આંગણવાડી પાસે ગટર"],
-     "roman": ["shala pase gutter", "school pase gandu pani", "anganwadi pase gutter"]},
+     "gu": ["શાળા પાસે ગટર", "સ્કૂલ પાસે ગંદું પાણી", "આંગણવાડી પાસે ગટર",
+            "શાળાની બાજુમાં ગટર", "શાળા નજીક ગટર", "સ્કૂલની બાજુમાં ગટર"],
+     "roman": ["shala pase gutter", "school pase gandu pani", "anganwadi pase gutter", "shala ni bajuma gutter"]},
     {"code": "no_water_3_days", "priority": P1, "force_sub_category": "water_no_supply",
      "reason_gu": "ત્રણ કે વધુ દિવસથી પાણી નથી", "reason_en": "No drinking water for 3+ days",
-     "gu": ["ત્રણ દિવસથી પાણી નથી", "ચાર દિવસથી પાણી નથી", "અઠવાડિયાથી પાણી નથી", "દિવસથી પાણી નથી આવતું"],
+     # Phrases must carry a number of 3 or more. Any other count is caught by the numeric
+     # rule in ai/app/safety.py. A bare "દિવસથી પાણી નથી આવતું" used to be here and fired
+     # for "two days" too.
+     "gu": ["ત્રણ દિવસથી પાણી નથી", "ચાર દિવસથી પાણી નથી", "અઠવાડિયાથી પાણી નથી"],
      "roman": ["tran divas thi pani nathi", "char divas thi pani nathi", "athvadiya thi pani nathi"]},
     {"code": "disease_outbreak", "priority": P1, "force_sub_category": "hea_epidemic",
      "reason_gu": "રોગચાળો ફેલાયો", "reason_en": "Disease outbreak",

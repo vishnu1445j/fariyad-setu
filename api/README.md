@@ -9,11 +9,11 @@ powershell -ExecutionPolicy Bypass -File ..\infra\run-all.ps1 -Only api
 ```
 
 Or directly: `dotnet run --project FariyadSetu.Api` from this folder.
-Tests: `dotnet test` (149 tests).
+Tests: `dotnet test` (170 tests).
 
 ---
 
-## What exists now (Steps 2 and 3)
+## What exists now (Steps 2 to 4)
 
 | | |
 |---|---|
@@ -29,9 +29,11 @@ Tests: `dotnet test` (149 tests).
 | **Jobs** | Hangfire on PostgreSQL: escalation sweep every 15 min, pendency digest 09:00 IST; dashboard at `/hangfire` |
 | **Event bus** | In-process `System.Threading.Channels`, one queue per subscriber - the stand-in for Redis |
 | **Demo controls** | `POST /demo/fast-forward` and `POST /demo/reset`, only when `DEMO_MODE=true` |
+| **AI** | Every complaint is analysed by the AI service; routed at confidence ≥ 0.75, triage below. Voice complaints are transcribed first |
+| **Duplicates** | SQL pre-filter here, cosine in the AI service; a copy is linked to the original and shares its desk and deadline |
 
-Still to come: the AI service (Step 4), the SignalR hub (Step 5), dashboard endpoints
-(Step 6), chat and notifications (Steps 7–8).
+Still to come: the SignalR hub (Step 5), dashboard endpoints (Step 6), chat and
+notifications (Steps 7–8).
 
 ## Endpoints
 
@@ -40,6 +42,8 @@ Still to come: the AI service (Step 4), the SignalR hub (Step 5), dashboard endp
 | POST | `/api/auth/login` | anyone |
 | GET | `/api/auth/me` | officer |
 | POST | `/api/tickets` | anyone (the citizen app and the operator console) |
+| POST | `/api/tickets/voice` | anyone — multipart: `audio`, `mobile`, `villageCode`, optional `subCategoryCode` |
+| POST | `/api/speech/transcribe` | anyone — audio to text only, for the citizen app's confirm step |
 | GET | `/api/tickets/{ticketNo}/status` | **public** — no personal data at all |
 | GET | `/api/tickets/{id}` | officer |
 | POST | `/api/tickets/{id}/actions` | officer |
@@ -151,10 +155,18 @@ Things worth knowing before changing anything:
   and every change writes a `ticket_event` row. Do not set `ticket.Status` anywhere else.
 - **Routing is data.** To change where a subject goes, edit `data/sla.csv` and re-seed. The
   engine reads the table and nothing else.
-- **`IComplaintAnalyzer` is the seam for the AI service.** Today `ManualComplaintAnalyzer`
-  trusts the sub-category the operator typed (confidence 1.0) or admits it knows nothing
-  (0.0, straight to triage). Step 4 replaces it with an HTTP client against `/ai/analyze`;
-  the 0.75 confidence rule, the triage queue and the `ai_prediction` row already work.
+- **The AI service is optional at run time.** `AiComplaintAnalyzer` calls `/ai/analyze`; if
+  that fails, an operator's chosen sub-category still routes, and anything else goes to
+  triage with engine `ai-unavailable`. A complaint is never refused because port 8000 is down.
+- **An operator's choice of sub-category stands**, but the AI is still asked: its safety
+  words can raise the priority to P1. Priority is always the more urgent of the routing
+  rule and the AI - the AI can raise it, never lower it.
+- **A duplicate keeps its own ticket number** (the citizen needs something to track), but
+  takes the original's officer and deadline, gets no escalation checks of its own, and can
+  raise the original's priority. Linking always points at the original, never at a copy.
+- **`AI_URL` is `127.0.0.1`, not `localhost`.** The AI service binds IPv4 only, and .NET on
+  Windows tries IPv6 first and waits ~2 s for it to fail - on every call. Measured: 2,123 ms
+  vs 10 ms.
 - **Events are published only after `SaveChanges` succeeds.** `TicketService` queues them and
   flushes after the save, so nobody is ever notified about a change that did not happen.
 - **The event bus is not durable.** If the process dies, queued events are gone. Anything
@@ -177,6 +189,7 @@ Things worth knowing before changing anything:
 | `SlaClockTests` | start, pause, resume, reopen, the four thresholds, the queue colour |
 | `EscalationServiceTests` | each rung and who it notifies, fire-once, catch-up, paused and resolved tickets, the daily digest |
 | `DemoServiceTests` | the jury sequence green → amber → red → L2, and that it is the real ladder firing |
+| `AiIntegrationTests` | confidence routing, priority merging, AI down, village from AI, duplicate linking and its limits |
 
 `TestWorld` in `TestDb.cs` builds one district / taluka / GP / village with officers and
 routing rules at every level. Add to it rather than building a new fixture.

@@ -14,12 +14,20 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet("api", "ai", "web")]
+    # No ValidateSet: run through "powershell -File", "-Only api,ai" arrives as ONE string,
+    # which a ValidateSet rejects. It is split on commas below and checked by hand instead.
     [string[]]$Only = @("api", "ai", "web")
 )
 
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\_lib.ps1"
+
+$Only = @($Only | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
+$unknown = @($Only | Where-Object { $_ -notin @("api", "ai", "web") })
+if ($unknown.Count -gt 0) {
+    Write-Err ("Unknown service(s): " + ($unknown -join ", ") + ". Use api, ai and/or web, e.g. -Only api,ai")
+    exit 1
+}
 
 $root    = Get-RepoRoot
 $envVars = Read-DotEnv
@@ -42,7 +50,9 @@ $services = @(
        Command = "dotnet run --project FariyadSetu.Api --no-launch-profile --urls http://localhost:5080" },
     @{ Name = "ai"; Dir = "$root\ai"; Port = 8000; Step = "Step 4";
        Marker = { if (Test-Path "$root\ai\app\main.py") { $true } else { $null } };
-       Command = ".\.venv\Scripts\Activate.ps1; uvicorn app.main:app --reload --port 8000" },
+       # The venv's own python, so nothing depends on activation or on which python is on PATH.
+       # 127.0.0.1 only: the AI service is internal and must not be reachable from the Wi-Fi.
+       Command = ".\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000" },
     @{ Name = "web"; Dir = "$root\web"; Port = 3000; Step = "Step 5";
        Marker = { if (Test-Path "$root\web\package.json") { $true } else { $null } };
        Command = "npm run dev" }

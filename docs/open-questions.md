@@ -6,7 +6,7 @@ jury, or to anyone else, as real Botad data.
 
 Status key: ⬜ not asked yet · 🟡 asked, waiting · ✅ confirmed and loaded
 
-Last updated: 2026-11-13 (Step 3)
+Last updated: 2026-11-13 (Step 4)
 
 ---
 
@@ -77,10 +77,22 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 
 ---
 
+## 5b. Things the team must check (not questions for the DDO office)
+
+| # | Item | Why it matters | Status |
+|---|---|---|---|
+| 5b.1 | **Get a Bhashini or Azure Speech key and make one real call.** | Without it the demo speech engine returns a sample transcript and never listens to the audio. The adapters follow the public docs but have never run. | ⬜ |
+| 5b.2 | **Get a Gemini key (free tier) and make one real call.** | The LLM adapter is tested only against mocked HTTP. Check the model id in `GEMINI_MODEL` is one the key can use. | ⬜ |
+| 5b.3 | **Install ffmpeg** (`winget install Gyan.FFmpeg`). | Browsers record webm; Bhashini and Azure want WAV. Without ffmpeg, browser audio can only reach the demo transcript. | ⬜ |
+| 5b.4 | **Label 100+ anonymised real complaints.** | `docs/metrics.md` is computed on 15 team-written ones; the same team wrote the keywords. | ⬜ |
+| 5b.5 | **Decide whether to install LaBSE** (~2.5 GB). | The default embedder links re-tellings with spelling slips, not paraphrases. | ⬜ |
+
 ## 6. Process and policy
 
 | # | Question | Why it matters | Status |
 |---|---|---|---|
+| 6.8 | When an original complaint is **resolved**, should its linked duplicates close with it? | Today a copy keeps its own status. Closing them together needs a rule for who confirms each citizen's satisfaction. | ⬜ |
+| 6.9 | Is a **resolved** complaint that recurs within 30 days a duplicate, or new work? | We treat it as new work - linking it to a finished ticket would hide it. | ⬜ |
 | 6.1 | Can an officer really **re-route once** before it goes to the TDO, or is re-routing free? | Implemented as "one re-route, then TDO". | ⬜ |
 | 6.2 | Is a **proof photo mandatory** to resolve a complaint? | We make it optional but prompt for it. | ⬜ |
 | 6.3 | What **personal data** may be shown to officers — full mobile number, or masked? | We encrypt mobiles and mask to the last 4 digits everywhere. Confirm this is acceptable. | ⬜ |

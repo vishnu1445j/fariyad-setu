@@ -1,0 +1,13 @@
+# Fariyad Setu AI service - core runtime. Everything here installs as a wheel on Windows,
+# with no compiler, and none of it needs an API key or the internet at run time.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+httpx==0.28.1
+pydantic==2.10.4
+rapidfuzz==3.11.0
+numpy==2.2.1
+scikit-learn==1.6.0
+
+# tests
+pytest==8.3.4

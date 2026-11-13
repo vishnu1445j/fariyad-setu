@@ -52,12 +52,16 @@
       "gu": [
         "શાળા પાસે ગટર",
         "સ્કૂલ પાસે ગંદું પાણી",
-        "આંગણવાડી પાસે ગટર"
+        "આંગણવાડી પાસે ગટર",
+        "શાળાની બાજુમાં ગટર",
+        "શાળા નજીક ગટર",
+        "સ્કૂલની બાજુમાં ગટર"
       ],
       "roman": [
         "shala pase gutter",
         "school pase gandu pani",
-        "anganwadi pase gutter"
+        "anganwadi pase gutter",
+        "shala ni bajuma gutter"
       ]
     },
     {
@@ -69,8 +73,7 @@
       "gu": [
         "ત્રણ દિવસથી પાણી નથી",
         "ચાર દિવસથી પાણી નથી",
-        "અઠવાડિયાથી પાણી નથી",
-        "દિવસથી પાણી નથી આવતું"
+        "અઠવાડિયાથી પાણી નથી"
       ],
       "roman": [
         "tran divas thi pani nathi",
@@ -276,12 +279,16 @@
       "gu": [
         "શાળા પાસે ગટર",
         "સ્કૂલ પાસે ગંદું પાણી",
-        "શાળા પાસે ગંદકી"
+        "શાળા પાસે ગંદકી",
+        "શાળાની બાજુમાં ગટર",
+        "શાળા નજીક ગટર",
+        "સ્કૂલની બાજુમાં ગટર"
       ],
       "roman": [
         "shala pase gutter",
         "school pase gandu pani",
-        "shala pase gandaki"
+        "shala pase gandaki",
+        "shala ni bajuma gutter"
       ]
     },
     "san_public_toilet": {
@@ -410,12 +417,13 @@
       "gu": [
         "નવી પેન્શન અરજી",
         "પેન્શન ફોર્મ",
-        "અરજી કરવી છે"
+        "પેન્શન માટે અરજી",
+        "પેન્શનની અરજી"
       ],
       "roman": [
         "navi pension arji",
         "pension form",
-        "arji karvi chhe"
+        "pension mate arji"
       ]
     },
     "sch_housing": {

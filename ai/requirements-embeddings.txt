@@ -1,0 +1,6 @@
+# OPTIONAL: real sentence embeddings (LaBSE) for duplicate detection.
+# Not installed by default - torch plus the model is roughly 2.5 GB on disk, and the
+# hashed character n-gram fallback already finds near-identical complaints.
+#   uv pip install -r requirements-embeddings.txt --python .venv
+# then set EMBEDDING_PROVIDER=labse in infra/.env and restart the AI service.
+sentence-transformers==3.3.1

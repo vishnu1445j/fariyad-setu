@@ -46,6 +46,7 @@ public class TicketService : ITicketService
     private readonly ITicketNumberGenerator _numbers;
     private readonly ISlaClock _sla;
     private readonly IComplaintAnalyzer _analyzer;
+    private readonly IDuplicateDetector _duplicates;
     private readonly IFieldProtector _protector;
     private readonly ITicketEventBus _bus;
     private readonly ILogger<TicketService> _log;
@@ -60,6 +61,7 @@ public class TicketService : ITicketService
         ITicketNumberGenerator numbers,
         ISlaClock sla,
         IComplaintAnalyzer analyzer,
+        IDuplicateDetector duplicates,
         IFieldProtector protector,
         ITicketEventBus bus,
         ILogger<TicketService> log,
@@ -70,6 +72,7 @@ public class TicketService : ITicketService
         _numbers = numbers;
         _sla = sla;
         _analyzer = analyzer;
+        _duplicates = duplicates;
         _protector = protector;
         _bus = bus;
         _log = log;
@@ -81,10 +84,14 @@ public class TicketService : ITicketService
         var now = _time.GetUtcNow();
 
         var citizen = await FindOrCreateCitizenAsync(request.Mobile, request.CitizenNameGu, ct);
-        var village = await ResolveVillageAsync(request.VillageId, request.VillageCode, ct);
 
         var analysis = await _analyzer.AnalyzeAsync(
             new ComplaintAnalysisRequest(request.Text, request.SubCategoryCode, request.VillageCode), ct);
+
+        // The caller's village wins; otherwise one the analyser is sure of (it only offers a
+        // village it matched unambiguously); otherwise none, and the operator decides.
+        var village = await ResolveVillageAsync(request.VillageId, request.VillageCode, ct)
+                      ?? await FindVillageQuietlyAsync(analysis.VillageCode, ct);
 
         var ticket = new Ticket
         {
@@ -92,7 +99,8 @@ public class TicketService : ITicketService
             CitizenId = citizen.Id,
             Channel = request.Channel,
             TextOriginal = request.Text,
-            TextGu = request.Text,
+            // Differs from the original only when the complaint arrived Romanised.
+            TextGu = string.IsNullOrWhiteSpace(analysis.TextGu) ? request.Text : analysis.TextGu,
             SummaryGu = analysis.SummaryGu,
             SummaryEn = analysis.SummaryEn,
             VillageId = village?.Id,
@@ -148,6 +156,7 @@ public class TicketService : ITicketService
                 $"{subCategory.NameGu} ({analysis.Engine}, confidence {analysis.Confidence:0.00})");
 
             await RouteAndAssignAsync(ticket, subCategory.Id, village!.Id, analysis.Priority, ActorKind.System, null, ct);
+            await CheckForDuplicateAsync(ticket, ct);
         }
         else
         {
@@ -186,7 +195,15 @@ public class TicketService : ITicketService
         AddEvent(ticket, TicketEventType.Classified, null, null, ActorKind.Officer, actor.Id,
             $"ઓપરેટરે વિષય નક્કી કર્યો: {subCategory.NameGu}");
 
-        await RouteAndAssignAsync(ticket, subCategory.Id, ticket.VillageId.Value, null, ActorKind.Officer, actor.Id, ct);
+        // Any priority the AI found (a safety word, say) still applies after a human classifies.
+        var aiPriority = await _db.AiPredictions.AsNoTracking()
+            .Where(p => p.TicketId == ticket.Id)
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => p.Priority)
+            .FirstOrDefaultAsync(ct);
+
+        await RouteAndAssignAsync(ticket, subCategory.Id, ticket.VillageId.Value, aiPriority, ActorKind.Officer, actor.Id, ct);
+        await CheckForDuplicateAsync(ticket, ct);
 
         await SaveAndPublishAsync(ct);
         return ticket;
@@ -337,7 +354,9 @@ public class TicketService : ITicketService
         ticket.AssignedBranchId = decision.BranchId;
         ticket.AssignedJurisdictionId = decision.JurisdictionId;
         ticket.AssignedOfficerId = decision.OfficerId;
-        ticket.Priority = priorityOverride ?? decision.Priority;
+        // The more urgent of the routing rule and the analyser - so a safety word can raise a
+        // P3 subject to P1, but an analyser that under-rates a complaint cannot lower it.
+        ticket.Priority = MoreUrgent(decision.Priority, priorityOverride);
 
         // The clock runs from when the citizen complained, not from when we got round to
         // routing it - time spent in triage is the office's time too.
@@ -417,6 +436,75 @@ public class TicketService : ITicketService
         MoveTo(ticket, TicketStatus.Assigned, ActorKind.System, null,
             $"ફરી સોંપાઈ - છેલ્લી તારીખ {FormatDate(ticket.DueAt)}");
     }
+
+    /// <summary>
+    /// Runs the duplicate rule and, if the new complaint is the same problem as an open one in
+    /// the same village, links it (CLAUDE.md section 6). The citizen keeps their own ticket
+    /// number to track, but the work - officer, deadline, escalation - belongs to the original.
+    /// </summary>
+    private async Task CheckForDuplicateAsync(Ticket ticket, CancellationToken ct)
+    {
+        var result = await _duplicates.FindAsync(ticket, ct);
+
+        // Store the vector whether or not it matched: the next complaint is compared with it.
+        if (result.Embedding is { Length: > 0 } vector && result.Model is not null)
+        {
+            _db.TicketEmbeddings.Add(new TicketEmbedding
+            {
+                TicketId = ticket.Id,
+                Embedding = vector,
+                Model = result.Model,
+                Dimensions = vector.Length,
+                CreatedAt = _time.GetUtcNow()
+            });
+        }
+
+        if (result.ParentId is not { } parentId) return;
+
+        var parent = await _db.Tickets.FirstOrDefaultAsync(t => t.Id == parentId, ct);
+        if (parent is null) return;
+
+        ticket.DuplicateOfId = parent.Id;
+
+        // Same desk and same deadline as the original. The copy gets no escalation checks of
+        // its own: the original is the one being worked, and it escalates for both.
+        ticket.AssignedOfficerId = parent.AssignedOfficerId;
+        ticket.AssignedBranchId = parent.AssignedBranchId;
+        ticket.AssignedJurisdictionId = parent.AssignedJurisdictionId;
+        ticket.RoutingLevel = parent.RoutingLevel;
+        ticket.SlaDays = parent.SlaDays;
+        ticket.SlaStartedAt = parent.SlaStartedAt;
+        ticket.DueAt = parent.DueAt;
+        ticket.SlaStage = parent.SlaStage;
+        ticket.EscalationLevel = parent.EscalationLevel;
+        ticket.NextCheckAt = null;
+
+        // A second report can make the original more urgent, never less.
+        var priority = MoreUrgent(parent.Priority, ticket.Priority);
+        parent.Priority = priority;
+        ticket.Priority = priority;
+
+        var score = result.Score ?? 0;
+        AddEvent(ticket, TicketEventType.DuplicateLinked, null, null, ActorKind.System, null,
+            $"આ જ વિષયની ફરિયાદ {parent.TicketNo} પહેલેથી નોંધાયેલ છે - તેની સાથે સહ-અરજદાર તરીકે જોડી",
+            new { parentTicketNo = parent.TicketNo, cosine = Math.Round(score, 4) });
+        AddEvent(parent, TicketEventType.DuplicateLinked, null, null, ActorKind.System, null,
+            $"નવો સહ-અરજદાર: ફરિયાદ {ticket.TicketNo}",
+            new { duplicateTicketNo = ticket.TicketNo, cosine = Math.Round(score, 4) });
+
+        // The template's {ticket_no} is the ORIGINAL's number - that is the one to follow.
+        Queue(ticket, "duplicate_linked", ticket.Status, ticket.Status, "duplicate_linked",
+            Array.Empty<Guid>(), notifyCitizen: true, $"linked to {parent.TicketNo}");
+    }
+
+    /// <summary>P1 beats P2 beats P3. A null on either side means "no opinion".</summary>
+    public static Priority MoreUrgent(Priority a, Priority? b) =>
+        b is { } other && other < a ? other : a;
+
+    private async Task<Jurisdiction?> FindVillageQuietlyAsync(string? code, CancellationToken ct) =>
+        string.IsNullOrWhiteSpace(code)
+            ? null
+            : await _db.Jurisdictions.FirstOrDefaultAsync(j => j.Code == code && j.Level == JurisdictionLevel.Village, ct);
 
     /// <summary>The only place a ticket status ever changes. Refuses anything the table forbids.</summary>
     private void MoveTo(Ticket ticket, TicketStatus to, ActorKind actorKind, Guid? actorOfficerId, string? note)

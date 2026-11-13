@@ -145,7 +145,21 @@ public record AiPredictionDto(
     string ModelVersion,
     string? SubCategoryCode,
     double Confidence,
-    string? SafetyOverrideCode);
+    string? SafetyOverrideCode,
+    // The top 3 the analyser considered - what the operator picks from in the triage queue.
+    IReadOnlyList<SuggestionDto> Suggestions);
+
+public record SuggestionDto(string SubCategoryCode, string NameGu, double Confidence);
+
+/// <summary>A complaint filed by voice: the ticket, plus how the speech was turned into text.</summary>
+public record VoiceTicketDto(
+    TicketDetailDto Ticket,
+    string Transcript,
+    string TranscriptEngine,
+    double TranscriptConfidence,
+    // True when no speech engine is configured and a sample transcript was used instead -
+    // the screen must say so, the audio was not actually listened to.
+    bool TranscriptIsDemo);
 
 /// <summary>
 /// The public status page (CLAUDE.md section 8, screen 6). Deliberately contains no personal

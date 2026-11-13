@@ -171,12 +171,20 @@ public sealed class TestWorld : IDisposable
     public EscalationService Escalation() =>
         new(Db, Sla(), Bus, Clock, NullLogger<EscalationService>.Instance);
 
+    /// <summary>Stands in for the Python AI service. Tests set what it answers.</summary>
+    public FakeAiClient Ai { get; } = new();
+
+    public DuplicateDetector Duplicates() => new(Db, Ai, NullLogger<DuplicateDetector>.Instance);
+
+    public AiComplaintAnalyzer AiAnalyzer() => new(Ai, NullLogger<AiComplaintAnalyzer>.Instance);
+
     public TicketService Tickets(IComplaintAnalyzer? analyzer = null) =>
         new(Db,
             Routing(),
             new TicketNumberGenerator(Db),
             Sla(),
             analyzer ?? new ManualComplaintAnalyzer(),
+            Duplicates(),
             Protector,
             Bus,
             NullLogger<TicketService>.Instance,
