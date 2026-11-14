@@ -7,8 +7,13 @@
 */
 @theme {
   --font-sans: "Noto Sans Gujarati", "Nirmala UI", "Gujarati Sangam MN", "Shruti", system-ui, sans-serif;
-  --color-brand: #0b5394;
-  --color-brand-dark: #073763;
+  --font-num: "Inter", "Segoe UI", system-ui, sans-serif;
+  /* Team build spec, section 2: deep government blue, saffron/amber accent, off-white surface. */
+  --color-brand: #1e3a8a;
+  --color-brand-dark: #172554;
+  --color-accent: #f59e0b;
+  --color-accent-dark: #b45309;
+  --color-surface: #f8fafc;
 }
 
 /*
@@ -27,7 +32,7 @@ html {
 }
 
 body {
-  background: #f4f6f8;
+  background: #f8fafc;
   color: #1a1f26;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -46,4 +51,17 @@ body {
 }
 .flash {
   animation: flash 2.5s ease-out;
+}
+
+/* Counters and figures: a Latin face with even-width digits, so numbers do not jump. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
