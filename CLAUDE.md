@@ -122,7 +122,7 @@ Every category and sub-category has `name_gu`, `name_en`, `default_priority`.
 Every escalation writes a `ticket_event` row.
 
 ### Ticket status machine (only these transitions)
-`New → Triage (only if AI confidence < 0.75) → Assigned → InProgress ⇄ WaitingForCitizen → Resolved → Closed`
+`New → Triage (only if AI confidence < 0.75, or the citizen asked for a person) → Assigned → InProgress ⇄ WaitingForCitizen → Resolved → Closed`
 `Resolved/Closed → Reopened → Assigned` · `Assigned → Forwarded` (external).
 Implement as an explicit transition table; any other transition returns 409.
 
@@ -154,6 +154,7 @@ Rules: use EF Core migrations; `snake_case` table/column names; mobile numbers e
 Steps: ASR → normalise (detect script; transliterate Romanised Gujarati like "pani nathi aavtu") → LLM extraction with a **fixed JSON schema** → fuzzy-match village against masters (rapidfuzz) → classify → **safety-word rules override the model** (fallen wire, contaminated drinking water, sewage near school, no water 3+ days ⇒ P1) → embedding + duplicate check.
 
 - **Confidence rule:** ≥ 0.75 → auto-route; below → operator triage queue showing the top 3 suggestions.
+- **Citizen override:** if the citizen taps 🙋 "વિષય ખોટો - અધિકારીને મોકલો" in the chat, the ticket goes to the triage queue however confident the AI was (`ticket.citizen_asked_review = true`, shown as a badge to the operator). The AI's guess stays among the suggestions; the operator picks the branch. The citizen's tap overrules the AI, never the other way round.
 - **Duplicate rule:** SQL pre-filter (same village + same sub-category + last 30 days), then cosine ≥ 0.85 computed in Python → link to the existing ticket (citizen added as co-applicant).
 - **Fallbacks (mandatory):** no LLM key → keyword/rules classifier over Gujarati + Romanised keywords in `data/keywords.json`; no ASR key → return the transcript of a matching file in `data/samples/audio/*.txt` (demo mode) or a clear error; no embedding model → TF-IDF cosine.
 - **Privacy:** strip mobile numbers and names before any text goes to an external LLM.
@@ -166,7 +167,7 @@ Steps: ASR → normalise (detect script; transliterate Romanised Gujarati like "
 **Citizen chat (in our PWA, `/citizen`):** looks like a messaging app, Gujarati first.
 1. Mobile number + OTP (DEMO_MODE: fixed OTP `123456`) → the browser asks permission for notifications → save the `push_subscription`.
 2. Bot bubble: "તમારી ફરિયાદ બોલો અથવા લખો" → citizen holds the big 🎤 button (2-minute limit) or types.
-3. Audio → `/ai/transcribe` → bot shows the transcript and the detected category ("પાણી → સપ્લાય નથી") with buttons ✅ સાચું / ✏️ ફરી બોલો; optional TTS read-back for low-literacy users.
+3. Audio → `/ai/transcribe` → bot shows the transcript and the detected category ("પાણી → સપ્લાય નથી") with buttons ✅ સાચું / ✏️ ફરી બોલો / 🙋 વિષય ખોટો - અધિકારીને મોકલો (sends it to the operator triage queue, section 6); optional TTS read-back for low-literacy users.
 4. Optional photo + GPS → ticket created → bot bubble with the ticket number.
 5. Every later status change appears as a new bot bubble in that ticket's chat **and** as a push notification; after resolution, 👍 / 👎 buttons record feedback (👎 reopens).
 6. Offline: drafts and recordings are queued in IndexedDB and sent when the connection returns.
