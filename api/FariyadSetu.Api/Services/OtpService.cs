@@ -95,22 +95,27 @@ public class OtpService : IOtpService
         {
             sends.SentAt.RemoveAll(t => now - t > TimeSpan.FromHours(1));
 
-            if (sends.SentAt.Count > 0 && now - sends.SentAt[^1] < ResendAfter)
+            // The send limits protect a real SIM and a real person's inbox from SMS bombing. In
+            // DEMO_MODE nothing is sent and the code is the published 123456, so they would only
+            // lock the presenter out after a few rehearsals. Guessing is still limited per code.
+            if (!_demoMode)
             {
-                var wait = (int)Math.Ceiling((ResendAfter - (now - sends.SentAt[^1])).TotalSeconds);
-                return new OtpRequestResult(false, wait, null, "Please wait before asking for another code.");
-            }
-            if (sends.SentAt.Count >= MaxPerHour)
-            {
-                return new OtpRequestResult(false, 3600, null, "Too many codes for this number. Try again in an hour.");
-            }
-
-            if (!_demoMode && _sms is LogSmsProvider)
-            {
-                // SMS_PROVIDER=log: a code would only ever reach the log. Refuse honestly.
-                _log.LogWarning("OTP requested for {Mobile} but SMS_PROVIDER=log cannot deliver it", _protector.Mask(mobile));
-                return new OtpRequestResult(false, 0, null,
-                    "Sign-in by SMS code is not switched on yet. Ask at the Gram Panchayat office.");
+                if (sends.SentAt.Count > 0 && now - sends.SentAt[^1] < ResendAfter)
+                {
+                    var wait = (int)Math.Ceiling((ResendAfter - (now - sends.SentAt[^1])).TotalSeconds);
+                    return new OtpRequestResult(false, wait, null, "Please wait before asking for another code.");
+                }
+                if (sends.SentAt.Count >= MaxPerHour)
+                {
+                    return new OtpRequestResult(false, 3600, null, "Too many codes for this number. Try again in an hour.");
+                }
+                if (_sms is LogSmsProvider)
+                {
+                    // SMS_PROVIDER=log: a code would only ever reach the log. Refuse honestly.
+                    _log.LogWarning("OTP requested for {Mobile} but SMS_PROVIDER=log cannot deliver it", _protector.Mask(mobile));
+                    return new OtpRequestResult(false, 0, null,
+                        "Sign-in by SMS code is not switched on yet. Ask at the Gram Panchayat office.");
+                }
             }
 
             sends.SentAt.Add(now);

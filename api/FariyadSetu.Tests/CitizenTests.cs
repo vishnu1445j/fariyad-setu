@@ -62,8 +62,9 @@ public class CitizenTests
     [Fact]
     public async Task Codes_cannot_be_asked_for_in_a_burst()
     {
+        // Real SMS only: a burst would drain the SIM and flood someone's inbox.
         using var world = new TestWorld();
-        var otp = Otp(world);
+        var otp = Otp(world, demo: false, sms: new RecordingSms());
 
         Assert.True((await otp.RequestAsync("9876543210")).Sent);
         var again = await otp.RequestAsync("9876543210");
@@ -72,6 +73,27 @@ public class CitizenTests
 
         world.Clock.Advance(OtpService.ResendAfter);
         Assert.True((await otp.RequestAsync("9876543210")).Sent);
+    }
+
+    [Fact]
+    public async Task In_demo_mode_the_presenter_can_sign_in_again_and_again()
+    {
+        // Nothing is sent and the code is public: a send limit would only block rehearsals.
+        using var world = new TestWorld();
+        var otp = Otp(world);
+
+        for (var i = 0; i < OtpService.MaxPerHour + 2; i++)
+        {
+            Assert.True((await otp.RequestAsync("9876543210")).Sent);
+            Assert.True(otp.Verify("9876543210", OtpService.DemoOtp));
+        }
+    }
+
+    private sealed class RecordingSms : ISmsProvider
+    {
+        public string Name => "android_gateway";
+        public Task<SmsResult> SendAsync(string mobile, string text, CancellationToken ct = default) =>
+            Task.FromResult(new SmsResult(true, "x", null));
     }
 
     [Theory]

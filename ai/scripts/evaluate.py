@@ -263,6 +263,19 @@ def write_report(path: Path, engine: str, model: str, test: dict, all_: dict, co
         "each beside its reference `.txt` in `data/samples/audio/`, and extend this script.",
         "",
     ]
+
+    # The whole system under load is measured by infra/load-test.ps1, which writes
+    # docs/load-test.md. Its summary is copied in here so metrics.md stays the one place
+    # to read every number (re-running this script must not drop it).
+    load_test = path.parent / "load-test.md"
+    lines += ["## Whole system: processing time and load", ""]
+    if load_test.exists():
+        body = load_test.read_text(encoding="utf-8").split("\n")
+        # Skip the file's own title; keep its sections one level down.
+        lines += [("#" + ln) if ln.startswith("## ") else ln for ln in body if not ln.startswith("# ")]
+    else:
+        lines.append("Not measured yet - run `infra\\load-test.ps1`.")
+    lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

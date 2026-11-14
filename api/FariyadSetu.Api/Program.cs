@@ -206,13 +206,9 @@ builder.Services.AddSwaggerGen(c =>
     if (File.Exists(xml)) c.IncludeXmlComments(xml);
 });
 
-// The web app runs on 3000 in development; production CORS is locked down in Step 9.
-builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
-    .WithOrigins(
-        builder.Configuration["WEB_URL"] ?? "http://localhost:3000",
-        "http://localhost:3000")
-    .AllowAnyHeader()
-    .AllowAnyMethod()));
+// No CORS at all (Step 9 security pass). Browsers never call this API directly: every
+// request comes through the web app's own origin and its proxy (web/next.config.ts), so no
+// other origin needs - or gets - permission to call it from a browser.
 
 var app = builder.Build();
 
@@ -230,6 +226,7 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
         InvalidStatusTransitionException => (StatusCodes.Status409Conflict, "That status change is not allowed"),
         NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
         ValidationFailedException => (StatusCodes.Status400BadRequest, "Invalid request"),
+        RateLimitedException => (StatusCodes.Status429TooManyRequests, "Too many complaints"),
         RoutingException => (StatusCodes.Status400BadRequest, "The complaint could not be routed"),
         _ => (StatusCodes.Status500InternalServerError, "Something went wrong")
     };
@@ -250,7 +247,6 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
     });
 }));
 
-app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -202,6 +202,12 @@ function CreatedCard({ ticket }: { ticket: TicketDetail }) {
         <span>{pick(ticket.subCategoryNameGu, ticket.labels.subCategoryNameEn)}</span>
         {ticket.branchNameGu && <span>→ {pick(ticket.branchNameGu, ticket.labels.branchNameEn)}</span>}
       </div>
+      {/* Demo step 4: a second complaint about the same problem is linked, not duplicated. */}
+      {ticket.duplicateOfTicketNo && (
+        <p className="mt-2 rounded-md bg-sky-100 px-3 py-2 text-sm font-semibold text-sky-950">
+          🔗 {t("duplicateOf")} <span className="font-mono">{ticket.duplicateOfTicketNo}</span>
+        </p>
+      )}
       {p && <p className="mt-1 text-xs text-slate-600">{t("engine")}: {p.engine} · {t("confidence")} {Math.round(p.confidence * 100)}%</p>}
     </div>
   );

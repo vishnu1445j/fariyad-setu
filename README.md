@@ -75,18 +75,72 @@ re-run at any time.
 python .\data\validate.py
 ```
 
-### 5. Start everything
+### 5. The AI service's Python environment
+
+```powershell
+cd ai
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd ..
+```
+
+(`uv venv .venv --python 3.12` + `uv pip install -r requirements.txt --python .venv` does the
+same, faster.) Small and compiler-free. Real sentence embeddings are an optional 2.5 GB
+extra, see `ai/README.md`.
+
+### 6. Web Push keys (free, no account)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\infra\gen-vapid.ps1
+```
+
+Skip it and push is simply off; every citizen message then goes by SMS (log) instead.
+
+### 7. Start everything
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1
 ```
 
-Each service opens in its own terminal window. Services that have not been built yet are
-skipped with a note, so this works from Step 1 onwards. Stop them with:
+Three windows open: API (5080), AI (8000), web (3000). The first start of the web app runs
+`npm install` (a few minutes), and the API creates its tables and loads `/data` by itself.
+Use `-Prod` for a production build of the web app (faster, and required for phone access
+through a tunnel). Stop everything with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1
 ```
+
+### 8. Look around
+
+Open **http://localhost:3000**. The sign-in page has one-click demo users (password
+`demo1234`, all sample officers):
+
+| User | Sees |
+|---|---|
+| `OP_BOT` | Operator console: paper / phone entry, scans, the triage queue |
+| `TAL_GP_BOT_01` | Talati's queue for the Botad-1 sample villages: where the demo complaint lands |
+| `TDO_BOT` | TDO: the taluka's dashboard and escalations |
+| `DDO_BTD` | DDO: the district dashboard |
+
+The citizen app is **http://localhost:3000/citizen** (demo OTP: `123456`), and the public
+status page is `/status`. To fill the dashboard, open the 🎬 demo panel (bottom right of the
+officer screens) and press **Reset**. That loads 300 SAMPLE complaints over 60 days in
+about 20 seconds.
+
+For a phone, see [docs/phone-access.md](docs/phone-access.md). For the jury run, see
+[docs/demo-script.md](docs/demo-script.md).
+
+### 9. Run the tests
+
+```powershell
+cd api ; dotnet test ; cd ..
+cd ai ; .\.venv\Scripts\python.exe -m pytest ; cd ..
+cd web ; npx tsc --noEmit ; npx next lint ; cd ..
+```
+
+Where things are: `api/README.md`, `ai/README.md`, `web/README.md`, `infra/README.md`.
+The numbers (accuracy, duplicates, latency) are in [docs/metrics.md](docs/metrics.md).
 
 ---
 

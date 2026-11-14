@@ -7,11 +7,12 @@ Project documentation. Most of these files arrive with the step that needs them.
 | [open-questions.md](open-questions.md) | Everything that needs confirming by the DDO office or the LGD directory, plus the architecture decisions we made ourselves | **Step 1 — exists** |
 | `architecture.md` | How api / ai / web / PostgreSQL fit together, the ticket lifecycle, the event flow | Step 2–3 |
 | `api.md` | Endpoint reference beyond what Swagger generates | Step 2 |
-| `metrics.md` | Classification accuracy, top-3, macro-F1, confusion matrix, duplicate precision, processing time | Step 4, finalised in Step 9 |
-| `phone-access.md` | Getting the app onto a real phone over HTTPS (Cloudflare quick tunnel, or mkcert on the LAN) and why the microphone needs it | Step 7 |
-| `sms-gateway-setup.md` | Turning a spare Android phone into the SMS gateway | Step 8 |
-| `production-channels.md` | What WhatsApp, Telegram and a DLT government SMS gateway would take, and what they cost | Step 8 |
-| `demo-script.md` | The click-by-click 5-minute jury demo, with what to say at each step | Step 9 |
+| [metrics.md](metrics.md) | Classification accuracy, top-3, macro-F1, confusion matrix, duplicate precision, processing time, load test | **Step 9 - exists** |
+| [load-test.md](load-test.md) | 200 complaints in a minute: p50 / p95 / p99 (copied into metrics.md) | **Step 9 - exists** |
+| [phone-access.md](phone-access.md) | Getting the app onto a real phone over HTTPS (Cloudflare quick tunnel, or mkcert on the LAN) and why the microphone needs it | Step 7 |
+| [sms-gateway-setup.md](sms-gateway-setup.md) | Turning a spare Android phone into the SMS gateway | Step 8 |
+| [production-channels.md](production-channels.md) | What WhatsApp, Telegram and a DLT government SMS gateway would take, and what they cost | Step 8 |
+| [demo-script.md](demo-script.md) | The click-by-click 5-minute jury demo, with what to say at each step; `infra/demo_rehearsal.py` runs and checks it unattended | **Step 9 - exists** |
 | `deploy.md` | Optional Azure for Students VM deployment, without Docker | Step 10 |
 
 A recorded backup video of the demo also belongs in this folder, in case the live run fails

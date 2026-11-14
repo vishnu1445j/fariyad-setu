@@ -24,6 +24,10 @@ public static class IndiaTime
     /// <summary>23:59:59 IST on the given date, as a UTC instant ready to store.</summary>
     public static DateTimeOffset EndOfDayUtc(DateOnly date) =>
         new DateTimeOffset(date.ToDateTime(new TimeOnly(23, 59, 59)), Offset).ToUniversalTime();
+
+    /// <summary>00:00 IST on the given date, as a UTC instant.</summary>
+    public static DateTimeOffset StartOfDayUtc(DateOnly date) =>
+        new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), Offset).ToUniversalTime();
 }
 
 /// <summary>

@@ -171,6 +171,10 @@ public class DemoService : IDemoService
             // Children first. One transaction, so a failed reset leaves everything as it was.
             await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
+            // ticket_event is append-only at the database level (migration AuditAppendOnly).
+            // This lifts that for THIS transaction only - SET LOCAL ends with the commit.
+            await _db.Database.ExecuteSqlRawAsync("SET LOCAL fariyad.allow_reset = 'on'", ct);
+
             await _db.Notifications.ExecuteDeleteAsync(ct);
             await _db.PushSubscriptions.ExecuteDeleteAsync(ct);
             await _db.ChatMessages.ExecuteDeleteAsync(ct);

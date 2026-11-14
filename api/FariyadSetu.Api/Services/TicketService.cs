@@ -53,6 +53,13 @@ public class TicketService : ITicketService
     /// <summary>A citizen may say "not resolved" for this long after the work was reported done.</summary>
     public const int ReopenWindowDays = 7;
 
+    /// <summary>
+    /// At most this many complaints from one mobile number per day (Indian calendar day), on
+    /// every channel. Stops a script, or one angry person, from flooding an officer's queue;
+    /// a genuine sixth problem can wait for tomorrow or be raised at the GP office.
+    /// </summary>
+    public const int MaxComplaintsPerNumberPerDay = 5;
+
     private readonly AppDbContext _db;
     private readonly IRoutingEngine _routing;
     private readonly ITicketNumberGenerator _numbers;
@@ -96,6 +103,14 @@ public class TicketService : ITicketService
         var now = _time.GetUtcNow();
 
         var citizen = await FindOrCreateCitizenAsync(request.Mobile, request.CitizenNameGu, ct);
+
+        var dayStart = IndiaTime.StartOfDayUtc(IndiaTime.DateOf(now));
+        var today = await _db.Tickets.CountAsync(t => t.CitizenId == citizen.Id && t.CreatedAt >= dayStart, ct);
+        if (today >= MaxComplaintsPerNumberPerDay)
+        {
+            throw new RateLimitedException(
+                $"This number has already filed {MaxComplaintsPerNumberPerDay} complaints today. Please try again tomorrow, or visit the Gram Panchayat office.");
+        }
 
         var analysis = await _analyzer.AnalyzeAsync(
             new ComplaintAnalysisRequest(request.Text, request.SubCategoryCode, request.VillageCode), ct);
@@ -680,6 +695,12 @@ public class TicketService : ITicketService
 public class NotFoundException : Exception
 {
     public NotFoundException(string message) : base(message) { }
+}
+
+/// <summary>Too many requests from one number - answered with HTTP 429.</summary>
+public class RateLimitedException : Exception
+{
+    public RateLimitedException(string message) : base(message) { }
 }
 
 public class ValidationFailedException : Exception
