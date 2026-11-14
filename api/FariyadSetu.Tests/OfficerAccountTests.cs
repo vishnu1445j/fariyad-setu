@@ -27,7 +27,7 @@ public class OfficerAccountTests
         new("નવા તલાટી", "New Talati", email, "98765 43210", "talati", w.GramPanchayat.Code, null);
 
     private static AuthController Auth(TestWorld w) =>
-        new(w.Db, Hasher, new JwtTokenService(new string('k', 40)), w.Protector, Accounts(w), w.Clock,
+        new(w.Db, Hasher, new JwtTokenService(new string('k', 40)), w.Protector, Accounts(w), new AuditLog(w.Db, w.Clock), w.Clock,
             NullLogger<AuthController>.Instance);
 
     private static LoginResponse Body(ActionResult<LoginResponse> r) =>
@@ -173,6 +173,13 @@ public class OfficerAccountTests
         var ok = Body(await auth.Login(new LoginRequest(o.Email!.ToUpperInvariant(), temporary), default));
         Assert.True(ok.Officer.MustChangePassword);
         Assert.Equal(0, (await w.Db.Officers.SingleAsync(x => x.Id == o.Id)).FailedLogins);
+
+        // Every step is in the audit log: 5 failures, the lock, the refused try, the sign-in.
+        var actions = await w.Db.AuditLogs.Where(x => x.ActorOfficerId == o.Id).OrderBy(x => x.CreatedAt).Select(x => x.Action).ToListAsync();
+        Assert.Equal(5, actions.Count(a => a == AuditActions.LoginFailed));
+        Assert.Contains(AuditActions.AccountLocked, actions);
+        Assert.Contains(AuditActions.LoginLocked, actions);
+        Assert.Equal(AuditActions.LoginOk, actions.Last());
     }
 
     [Fact]

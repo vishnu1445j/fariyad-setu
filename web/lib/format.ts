@@ -17,19 +17,6 @@ export function formatDateTime(iso: string | null | undefined, lang: "gu" | "en"
 }
 
 /** A picture for every category, so the queue can be read without reading (CLAUDE.md section 8). */
-export function categoryIcon(code: string | null | undefined): string {
-  switch (code) {
-    case "water": return "💧";
-    case "roads": return "🛣️";
-    case "sanitation": return "🧹";
-    case "electricity": return "⚡";
-    case "pension": return "🧓";
-    case "scheme": return "🏠";
-    case "health": return "🩺";
-    case "education": return "🏫";
-    default: return "📋";
-  }
-}
 
 /**
  * Colour is never the only signal (GIGW): each due state also has a text label and a left

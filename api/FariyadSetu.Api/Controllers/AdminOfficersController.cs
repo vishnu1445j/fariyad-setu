@@ -22,14 +22,16 @@ public class AdminOfficersController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IOfficerAccountService _accounts;
     private readonly IFieldProtector _protector;
+    private readonly IAuditLog _audit;
     private readonly ILogger<AdminOfficersController> _log;
 
     public AdminOfficersController(AppDbContext db, IOfficerAccountService accounts, IFieldProtector protector,
-        ILogger<AdminOfficersController> log)
+        IAuditLog audit, ILogger<AdminOfficersController> log)
     {
         _db = db;
         _accounts = accounts;
         _protector = protector;
+        _audit = audit;
         _log = log;
     }
 
@@ -89,6 +91,7 @@ public class AdminOfficersController : ControllerBase
         {
             var (officer, temporary) = await _accounts.CreateAsync(request, ct);
             _log.LogInformation("{Actor} created officer {Officer} ({Role})", User.Identity?.Name, officer.Code, officer.Role);
+            await _audit.WriteAsync(AuditActions.OfficerCreated, await MeAsync(ct), officer, $"{officer.Role}, {officer.Jurisdiction.Code}", ct);
             return StatusCode(StatusCodes.Status201Created,
                 new OfficerCreatedDto(TicketMapper.ToAdminRow(officer, _protector), temporary));
         }
@@ -100,11 +103,11 @@ public class AdminOfficersController : ControllerBase
 
     [HttpPost("{id:guid}/reset-password")]
     [ProducesResponseType(typeof(TemporaryPasswordDto), StatusCodes.Status200OK)]
-    public Task<ActionResult> ResetPassword(Guid id, CancellationToken ct) => Run(id, "reset the password of", async () =>
+    public Task<ActionResult> ResetPassword(Guid id, CancellationToken ct) => Run(id, AuditActions.PasswordReset, ct, async () =>
         Ok(new TemporaryPasswordDto(await _accounts.ResetPasswordAsync(id, ct))));
 
     [HttpPost("{id:guid}/disable")]
-    public Task<ActionResult> Disable(Guid id, CancellationToken ct) => Run(id, "disabled", async () =>
+    public Task<ActionResult> Disable(Guid id, CancellationToken ct) => Run(id, AuditActions.OfficerDisabled, ct, async () =>
     {
         if (id == User.OfficerId()) return BadRequest(new { error = "You cannot disable your own account." });
         await _accounts.SetActiveAsync(id, false, ct);
@@ -112,30 +115,41 @@ public class AdminOfficersController : ControllerBase
     });
 
     [HttpPost("{id:guid}/enable")]
-    public Task<ActionResult> Enable(Guid id, CancellationToken ct) => Run(id, "enabled", async () =>
+    public Task<ActionResult> Enable(Guid id, CancellationToken ct) => Run(id, AuditActions.OfficerEnabled, ct, async () =>
     {
         await _accounts.SetActiveAsync(id, true, ct);
         return NoContent();
     });
 
     [HttpPost("{id:guid}/unlock")]
-    public Task<ActionResult> Unlock(Guid id, CancellationToken ct) => Run(id, "unlocked", async () =>
+    public Task<ActionResult> Unlock(Guid id, CancellationToken ct) => Run(id, AuditActions.OfficerUnlocked, ct, async () =>
     {
         await _accounts.UnlockAsync(id, ct);
         return NoContent();
     });
 
-    private async Task<ActionResult> Run(Guid id, string what, Func<Task<ActionResult>> action)
+    private async Task<ActionResult> Run(Guid id, string action, CancellationToken ct, Func<Task<ActionResult>> work)
     {
         try
         {
-            var result = await action();
-            _log.LogInformation("{Actor} {What} officer {Id}", User.Identity?.Name, what, id);
+            var result = await work();
+            if (result is NoContentResult or OkObjectResult)
+            {
+                _log.LogInformation("{Actor} {Action} officer {Id}", User.Identity?.Name, action, id);
+                var target = await _db.Officers.FirstOrDefaultAsync(o => o.Id == id, ct);
+                await _audit.WriteAsync(action, await MeAsync(ct), target, ct: ct);
+            }
             return result;
         }
         catch (AccountRejectedException e)
         {
             return BadRequest(new { error = e.Message });
         }
+    }
+
+    private async Task<Officer?> MeAsync(CancellationToken ct)
+    {
+        var me = User.OfficerId();
+        return me is null ? null : await _db.Officers.FirstOrDefaultAsync(o => o.Id == me, ct);
     }
 }

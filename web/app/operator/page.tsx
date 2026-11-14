@@ -11,10 +11,11 @@ import { AppShell } from "@/components/AppShell";
 import { PriorityBadge, StatusBadge } from "@/components/Badges";
 import { DemoPanel } from "@/components/DemoPanel";
 import { api, ApiError, post } from "@/lib/api";
-import { categoryIcon, formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useTicketPings } from "@/lib/live";
 import type { SubCategory, TicketDetail, TicketListItem, Transcript, Village } from "@/lib/types";
+import { BadgeCheck, Link2, ScanLine, UserRoundSearch } from "lucide-react";
 
 const CHANNELS = ["Operator", "Paper", "Phone", "Swagat"] as const;
 
@@ -114,7 +115,7 @@ function QuickEntry() {
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
         <div className="rounded-lg border-2 border-dashed border-slate-300 p-3">
           <label className="block text-sm">
-            <span className="font-medium">📄 {t("scanLetter")}</span>
+            <span className="flex items-center gap-1.5 font-medium"><ScanLine className="size-4" aria-hidden />{t("scanLetter")}</span>
             <span className="block text-xs text-slate-500">{t("scanHint")}</span>
             <input
               type="file" accept="image/jpeg,image/png,image/webp"
@@ -160,8 +161,8 @@ function QuickEntry() {
           <label className="block text-sm">
             <span className="mb-1 block font-medium">{t("subject")}</span>
             <select value={sub} onChange={(e) => setSub(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2">
-              <option value="">🤖 {t("letAiDecide")}</option>
-              {subs.map((s) => <option key={s.code} value={s.code}>{categoryIcon(s.categoryCode)} {pick(s.nameGu, s.nameEn)}</option>)}
+              <option value="">{t("letAiDecide")}</option>
+              {subs.map((s) => <option key={s.code} value={s.code}>{pick(s.nameGu, s.nameEn)}</option>)}
             </select>
           </label>
           <label className="block text-sm">
@@ -195,7 +196,7 @@ function CreatedCard({ ticket }: { ticket: TicketDetail }) {
   const p = ticket.aiPrediction;
   return (
     <div role="status" className="mt-5 rounded-lg bg-green-50 p-4 ring-1 ring-green-200">
-      <p className="font-semibold text-green-900">✅ {t("registered")}: <span className="font-mono">{ticket.ticketNo}</span></p>
+      <p className="font-semibold text-green-900"><BadgeCheck className="mr-1 inline size-5" aria-hidden />{t("registered")}: <span className="font-mono">{ticket.ticketNo}</span></p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <StatusBadge status={ticket.status} />
         <PriorityBadge priority={ticket.priority} />
@@ -205,7 +206,7 @@ function CreatedCard({ ticket }: { ticket: TicketDetail }) {
       {/* Demo step 4: a second complaint about the same problem is linked, not duplicated. */}
       {ticket.duplicateOfTicketNo && (
         <p className="mt-2 rounded-md bg-sky-100 px-3 py-2 text-sm font-semibold text-sky-950">
-          🔗 {t("duplicateOf")} <span className="font-mono">{ticket.duplicateOfTicketNo}</span>
+          <Link2 className="mr-1 inline size-4" aria-hidden />{t("duplicateOf")} <span className="font-mono">{ticket.duplicateOfTicketNo}</span>
         </p>
       )}
       {p && <p className="mt-1 text-xs text-slate-600">{t("engine")}: {p.engine} · {t("confidence")} {Math.round(p.confidence * 100)}%</p>}
@@ -253,7 +254,7 @@ function TriageQueue() {
               <span className="text-sm text-slate-600">{pick(x.villageNameGu, x.labels.villageNameEn)} · {formatDateTime(x.createdAt, lang)}</span>
             </div>
             {x.citizenAskedReview && (
-              <p className="mt-2 rounded-md bg-amber-50 px-2 py-1 text-sm font-medium text-amber-950 ring-1 ring-amber-200">{t("tq_citizenFlag")}</p>
+              <p className="mt-2 rounded-md bg-amber-50 px-2 py-1 text-sm font-medium text-amber-950 ring-1 ring-amber-200"><UserRoundSearch className="mr-1 inline size-4" aria-hidden />{t("tq_citizenFlag")}</p>
             )}
             <TriageText id={x.id} />
 

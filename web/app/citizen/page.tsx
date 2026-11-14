@@ -20,10 +20,12 @@ import {
   type AnalyzePreview, type CitizenMe, type CitizenSession, type CitizenTicket, type OtpRequestResult,
   type SavedVillage, type Transcript, type VillageOption, type FileResult,
 } from "@/lib/citizen";
-import { categoryIcon, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { CategoryBadge, CategoryIcon } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import { flushOutbox, newClientRef, outbox, sendOne, type OutboxItem } from "@/lib/outbox";
 import { disablePush, enablePush, pushState, syncPush, type PushState } from "@/lib/push";
+import { Bell, Camera, Check, MapPin, MessageCircleQuestion, Mic, RotateCcw, Send, Smartphone, ThumbsDown, ThumbsUp, UserRoundSearch, Volume2, WifiOff } from "lucide-react";
 
 export default function CitizenPage() {
   const [me, setMe] = useState<CitizenMe | null>(null);
@@ -173,7 +175,7 @@ function SignIn({ onSignedIn }: { onSignedIn: (me: CitizenMe) => void }) {
   return (
     <div className="flex flex-1 flex-col gap-5 p-5">
       <div className="pt-6 text-center">
-        <div className="text-5xl" aria-hidden>🗣️</div>
+        <span className="mx-auto grid size-20 place-items-center rounded-full bg-brand/10 text-brand" aria-hidden><Mic className="size-10" /></span>
         <p className="mt-3 text-lg font-semibold text-slate-800">{t("c_tagline")}</p>
       </div>
 
@@ -240,7 +242,7 @@ function CitizenApp({ me, onSignOut }: { me: CitizenMe; onSignOut: () => void })
       if (cancelled) return;
       await refreshQueue();
       if (sent.length > 0) {
-        setNotice(`✅ ${t("c_sentFromQueue")}: ${sent.map((s) => s.ticket.ticketNo).join(", ")}`);
+        setNotice(`${t("c_sentFromQueue")}: ${sent.map((s) => s.ticket.ticketNo).join(", ")}`);
         void queryClient.invalidateQueries({ queryKey: ["citizen-tickets"] });
       }
     });
@@ -310,7 +312,7 @@ function PushCard() {
         onClick={async () => { setBusy(true); try { setState(await enablePush(lang)); } catch { setState("failed"); } finally { setBusy(false); } }}
         className="min-h-11 rounded-full bg-brand px-4 text-base font-semibold text-white disabled:opacity-50"
       >
-        {busy ? "…" : t("c_pushOn")}
+        {busy ? "…" : <span className="inline-flex items-center gap-2"><Bell className="size-5" aria-hidden />{t("c_pushOn")}</span>}
       </button>
       <button onClick={() => setLater(true)} className="min-h-11 px-3 text-sm text-slate-700">{t("c_pushLater")}</button>
     </div>
@@ -527,15 +529,15 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
 
   const p = draft.preview;
   const subject = p?.subCategoryCode
-    ? `${categoryIcon(p.categoryCode)} ${pick(p.categoryNameGu, p.categoryNameEn)} → ${pick(p.subCategoryNameGu, p.subCategoryNameEn)}`
+    ? `${pick(p.categoryNameGu, p.categoryNameEn)} → ${pick(p.subCategoryNameGu, p.subCategoryNameEn)}`
     : null;
-  const action = "min-h-12 rounded-full px-5 py-2 text-base font-semibold shadow-sm";
+  const action = "inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-2 text-base font-semibold shadow-sm";
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         <div className="flex items-center justify-between text-sm text-slate-700">
-          <span>📍 {t("c_village")}: <b>{pick(village.nameGu, village.nameEn)}</b></span>
+          <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-brand" aria-hidden /> {t("c_village")}: <b>{pick(village.nameGu, village.nameEn)}</b></span>
           <button className="min-h-11 text-brand" onClick={onChangeVillage}>{t("c_changeVillage")}</button>
         </div>
 
@@ -565,6 +567,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
               <>
                 <p className="text-sm text-slate-600">{t("c_detected")}</p>
                 <p className="text-lg font-semibold">
+                  <CategoryIcon code={p?.categoryCode} className="mr-1.5 inline size-6 align-[-0.3em] text-brand" />
                   {subject}
                   {p?.priority === "P1" && <span className="ml-2 rounded bg-red-700 px-2 py-0.5 text-sm text-white">{t("c_urgent")} P1</span>}
                 </p>
@@ -574,12 +577,12 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
             )}
             {step === "confirm" && (
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className={`${action} bg-green-600 text-white`} onClick={() => { setDraft((d) => ({ ...d, askPerson: false })); setStep("extras"); }}>{t("c_correct")}</button>
-                <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`} onClick={again}>{t("c_again")}</button>
-                <button className={`${action} bg-amber-100 text-amber-950 ring-1 ring-amber-300`} onClick={() => { setDraft((d) => ({ ...d, askPerson: true })); setStep("extras"); }}>{t("c_askPerson")}</button>
+                <button className={`${action} bg-green-600 text-white`} onClick={() => { setDraft((d) => ({ ...d, askPerson: false })); setStep("extras"); }}><Check className="size-5" aria-hidden />{t("c_correct")}</button>
+                <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`} onClick={again}><RotateCcw className="size-5" aria-hidden />{t("c_again")}</button>
+                <button className={`${action} bg-amber-100 text-amber-950 ring-1 ring-amber-300`} onClick={() => { setDraft((d) => ({ ...d, askPerson: true })); setStep("extras"); }}><UserRoundSearch className="size-5" aria-hidden />{t("c_askPerson")}</button>
                 {canSpeak() && (
                   <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`}
-                    onClick={() => speak(`${draft.text}. ${subject ?? t("c_notSure")}`, lang)}>{t("c_readAloud")}</button>
+                    onClick={() => speak(`${draft.text}. ${subject ?? t("c_notSure")}`, lang)}><Volume2 className="size-5" aria-hidden />{t("c_readAloud")}</button>
                 )}
               </div>
             )}
@@ -588,11 +591,11 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
 
         {/* recorded with no signal: nothing to confirm yet */}
         {draft.audio && !draft.text && (step === "extras" || step === "sending") && (
-          <Bubble from="bot"><p>📴 {t("c_offlineBanner")}</p></Bubble>
+          <Bubble from="bot"><p className="flex items-center gap-2"><WifiOff className="size-5 shrink-0" aria-hidden />{t("c_offlineBanner")}</p></Bubble>
         )}
 
         {step !== "compose" && step !== "confirm" && step !== "transcribing" && step !== "analyzing" && draft.text && (
-          <Bubble from="me">{draft.askPerson ? t("c_askPerson") : t("c_correct")}</Bubble>
+          <Bubble from="me"><span className="inline-flex items-center gap-1.5">{draft.askPerson ? <UserRoundSearch className="size-4" aria-hidden /> : <Check className="size-4" aria-hidden />}{draft.askPerson ? t("c_askPerson") : t("c_correct")}</span></Bubble>
         )}
 
         {draft.photoUrl && (
@@ -600,20 +603,20 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
           <Bubble from="me"><img src={draft.photoUrl} alt={t("c_photoAdded")} className="max-h-56 rounded-lg" /></Bubble>
         )}
         {draft.location && (
-          <Bubble from="me">{t("c_locationAdded")} <span className="text-xs text-slate-600">(±{draft.location.accuracy} m)</span></Bubble>
+          <Bubble from="me"><MapPin className="mr-1 inline size-4" aria-hidden />{t("c_locationAdded")} <span className="text-xs text-slate-600">(±{draft.location.accuracy} m)</span></Bubble>
         )}
 
         {step === "extras" && (
           <Bubble from="bot">
             <p>{t("c_addExtras")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`} onClick={() => photoInput.current?.click()}>{t("c_photo")}</button>
+              <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`} onClick={() => photoInput.current?.click()}><Camera className="size-5" aria-hidden />{t("c_photo")}</button>
               <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300 disabled:opacity-50`} disabled={locating || !!draft.location} onClick={addLocation}>
-                {locating ? "…" : t("c_location")}
+                {locating ? "…" : <><MapPin className="size-5" aria-hidden />{t("c_location")}</>}
               </button>
             </div>
             <button className="mt-3 min-h-14 w-full rounded-xl bg-brand px-4 py-3 text-lg font-bold text-white" onClick={() => void submit()}>
-              {t("c_submit")} ➤
+              {t("c_submit")} <Send className="ml-1 inline size-5" aria-hidden />
             </button>
             <input ref={photoInput} type="file" accept="image/*" capture="environment" className="hidden"
               onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
@@ -624,7 +627,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
 
         {step === "queued" && (
           <Bubble from="bot">
-            <p>📴 {t("c_queued")}</p>
+            <p className="flex items-center gap-2"><WifiOff className="size-5 shrink-0" aria-hidden />{t("c_queued")}</p>
             <button className={`${action} mt-3 bg-brand text-white`} onClick={again}>{t("c_newOne")}</button>
           </Bubble>
         )}
@@ -680,10 +683,10 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
     <div className="space-y-3 p-4">
       {queued.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-amber-900">📴 {t("c_queuedTitle")}</h2>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900"><WifiOff className="size-4" aria-hidden />{t("c_queuedTitle")}</h2>
           {queued.map((q) => (
             <div key={q.clientRef} className="rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
-              <p className="text-base">{q.text || "🎤"}</p>
+              <p className="text-base">{q.text || <Mic className="size-5" aria-label={t("voiceNote")} />}</p>
               <p className="text-xs text-slate-600">{formatDate(q.createdAt, lang)}</p>
               {q.error && <p className="text-xs text-red-800">{t("c_queuedFailed")}: {q.error}</p>}
             </div>
@@ -699,7 +702,7 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
         <Link key={c.ticketNo} href={`/citizen/t/${c.ticketNo}`}
           className="block rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
           <div className="flex items-start gap-3">
-            <span className="text-3xl" aria-hidden>{categoryIcon(c.categoryCode)}</span>
+            <CategoryBadge code={c.categoryCode} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-slate-900">{pick(c.subCategoryNameGu, c.subCategoryNameEn) || t("c_notSure")}</p>
               <p className="text-sm text-slate-600">{c.ticketNo} · {pick(c.villageNameGu, c.villageNameEn)}</p>
@@ -707,15 +710,15 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
                 <span className={`rounded-full px-2.5 py-0.5 font-medium ${dueTone[c.dueState] ?? dueTone.none}`}>{tk(t, `st_${c.status}`, c.statusGu)}</span>
                 {c.dueAt && !["Resolved", "Closed"].includes(c.status) && <span className="text-slate-600">{t("c_due")}: {formatDate(c.dueAt, lang)}</span>}
               </div>
-              {c.awaitingReply && <p className="mt-2 rounded-lg bg-sky-50 px-2 py-1 text-sm font-medium text-sky-900">💬 {t("c_officerAsks")}</p>}
-              {c.canGiveFeedback && <p className="mt-2 rounded-lg bg-green-50 px-2 py-1 text-sm font-medium text-green-900">👍 / 👎 {t("c_feedbackAsk")}</p>}
+              {c.awaitingReply && <p className="mt-2 rounded-lg bg-sky-50 px-2 py-1 text-sm font-medium text-sky-900"><MessageCircleQuestion className="mr-1 inline size-4" aria-hidden />{t("c_officerAsks")}</p>}
+              {c.canGiveFeedback && <p className="mt-2 rounded-lg bg-green-50 px-2 py-1 text-sm font-medium text-green-900"><ThumbsUp className="mr-1 inline size-4" aria-hidden /><ThumbsDown className="mr-1 inline size-4" aria-hidden />{t("c_feedbackAsk")}</p>}
             </div>
           </div>
         </Link>
       ))}
 
       <div className="flex items-center justify-between pt-4 text-sm text-slate-600">
-        <span>📱 {me.mobileMasked}</span>
+        <span className="inline-flex items-center gap-1.5"><Smartphone className="size-4" aria-hidden />{me.mobileMasked}</span>
         <button className="min-h-11 text-brand" onClick={onSignOut}>{t("signOut")}</button>
       </div>
       <InstallButton />

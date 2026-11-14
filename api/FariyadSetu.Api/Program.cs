@@ -50,6 +50,7 @@ builder.Services.AddSingleton<IFieldProtector>(_ => new FieldProtector(encryptio
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<IOfficerAccountService, OfficerAccountService>();
 builder.Services.AddScoped<IPublicStatsService, PublicStatsService>();
+builder.Services.AddScoped<IAuditLog, AuditLog>();
 builder.Services.AddSingleton<IJwtTokenService>(_ => new JwtTokenService(jwtSecret));
 
 // The in-process event bus that stands in for Redis. Singleton: one bus for the whole API.

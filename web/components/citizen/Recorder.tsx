@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { Mic, Square } from "lucide-react";
 
 export const MAX_RECORDING_MS = 120_000;
 const TAP_MS = 400;
@@ -136,7 +137,7 @@ export function MicButton({ onRecorded, disabled, size = "big" }: {
           recording ? "scale-110 bg-red-600 text-white ring-8 ring-red-200 animate-pulse" : "bg-brand text-white active:scale-95"
         }`}
       >
-        {recording && toggleMode ? "■" : "🎤"}
+        {recording && toggleMode ? <Square className="mx-auto size-[38%] fill-current" aria-hidden /> : <Mic className="mx-auto size-[45%]" aria-hidden />}
       </button>
       {size === "big" && (
         <span className={`text-sm font-medium ${recording ? "text-red-700" : "text-slate-700"}`}>

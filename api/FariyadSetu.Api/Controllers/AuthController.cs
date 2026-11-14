@@ -17,14 +17,16 @@ public class AuthController : ControllerBase
     private readonly IJwtTokenService _tokens;
     private readonly IFieldProtector _protector;
     private readonly IOfficerAccountService _accounts;
+    private readonly IAuditLog _audit;
     private readonly TimeProvider _time;
     private readonly ILogger<AuthController> _log;
 
     public AuthController(
         AppDbContext db, IPasswordHasher passwords, IJwtTokenService tokens,
-        IFieldProtector protector, IOfficerAccountService accounts, TimeProvider time, ILogger<AuthController> log)
+        IFieldProtector protector, IOfficerAccountService accounts, IAuditLog audit, TimeProvider time, ILogger<AuthController> log)
     {
         _accounts = accounts;
+        _audit = audit;
         _time = time;
         _db = db;
         _passwords = passwords;
@@ -58,6 +60,7 @@ public class AuthController : ControllerBase
         {
             var minutes = (int)Math.Ceiling((until - now).TotalMinutes);
             _log.LogWarning("Login refused for {Officer}: locked", officer.Code);
+            await _audit.WriteAsync(AuditActions.LoginLocked, officer, detail: "sign-in refused while locked", ct: ct);
             return StatusCode(StatusCodes.Status423Locked,
                 new { error = $"Too many wrong passwords. Try again in {minutes} minutes, or ask the DDO office to unlock the account." });
         }
@@ -75,9 +78,13 @@ public class AuthController : ControllerBase
                     officer.LockedUntil = now.Add(OfficerAccountService.LockFor);
                     officer.FailedLogins = 0;
                     _log.LogWarning("{Officer} locked after {Max} wrong passwords", officer.Code, OfficerAccountService.MaxFailedLogins);
+                    await _audit.WriteAsync(AuditActions.AccountLocked, officer, detail: $"{OfficerAccountService.MaxFailedLogins} wrong passwords", ct: ct);
                 }
                 await _db.SaveChangesAsync(ct);
             }
+            // Unknown names are logged too (truncated), so a guessing run shows up in the log.
+            await _audit.WriteAsync(AuditActions.LoginFailed, officer,
+                detail: officer is null ? $"unknown: {(username.Length > 40 ? username[..40] : username)}" : null, ct: ct);
             _log.LogWarning("Failed login for {Username}", username);
             return Unauthorized(new { error = "Wrong email or password." });
         }
@@ -91,6 +98,7 @@ public class AuthController : ControllerBase
 
         var (token, expiresAt) = _tokens.CreateToken(officer);
         _log.LogInformation("{Officer} ({Role}) signed in", officer.Code, officer.Role);
+        await _audit.WriteAsync(AuditActions.LoginOk, officer, ct: ct);
 
         return Ok(new LoginResponse(token, expiresAt, TicketMapper.ToOfficerDto(officer, _protector)));
     }
@@ -119,6 +127,7 @@ public class AuthController : ControllerBase
         var officer = await _db.Officers.Include(o => o.Branch).Include(o => o.Jurisdiction).FirstAsync(o => o.Id == officerId.Value, ct);
         var (token, expiresAt) = _tokens.CreateToken(officer);
         _log.LogInformation("{Officer} changed their password", officer.Code);
+        await _audit.WriteAsync(AuditActions.PasswordChanged, officer, ct: ct);
         return Ok(new LoginResponse(token, expiresAt, TicketMapper.ToOfficerDto(officer, _protector)));
     }
 

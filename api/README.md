@@ -58,6 +58,9 @@ Still to come: demo polish and metrics (Step 9).
 | POST | `/api/auth/login` | anyone |
 | POST | `/api/auth/change-password` | officer (also with a temporary password) |
 | GET, POST | `/api/admin/officers` (+ `/options`, `/{id}/reset-password`, `/disable`, `/enable`, `/unlock`) | DDO, admin |
+| GET | `/api/admin/audit` | DDO, admin |
+| GET | `/api/public/stats` | anyone (aggregates only, cached 5 min) |
+| PUT | `/api/citizen/me` | citizen (name, home village, language) |
 | GET | `/api/auth/me` | officer |
 | POST | `/api/tickets` | anyone (the citizen app and the operator console) |
 | POST | `/api/tickets/voice` | anyone — multipart: `audio`, `mobile`, `villageCode`, optional `subCategoryCode` |

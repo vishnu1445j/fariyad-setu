@@ -12,10 +12,12 @@ import { AttachmentView } from "@/components/AuthedMedia";
 import { DueBadge, PriorityBadge, SlaBar, StatusBadge } from "@/components/Badges";
 import { DemoPanel } from "@/components/DemoPanel";
 import { api, ApiError, post } from "@/lib/api";
-import { categoryIcon, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { CategoryBadge } from "@/components/CategoryIcon";
 import { tk, useI18n, type MessageKey } from "@/lib/i18n";
 import { useTicketPings } from "@/lib/live";
 import type { Branch, TicketDetail } from "@/lib/types";
+import { BadgeCheck, Camera, MapPin, Mic, TriangleAlert } from "lucide-react";
 
 export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -45,7 +47,7 @@ function Ticket({ id }: { id: string }) {
 
       <header className="mb-4 rounded-xl bg-white p-5 ring-1 ring-slate-200">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-4xl" aria-hidden>{categoryIcon(d.labels.categoryCode)}</span>
+          <CategoryBadge code={d.labels.categoryCode} size="lg" />
           <div>
             <h1 className="font-mono text-2xl font-bold text-brand-dark">{d.ticketNo}</h1>
             <p className="text-lg">{pick(d.categoryNameGu, d.labels.categoryNameEn)} → {pick(d.subCategoryNameGu, d.labels.subCategoryNameEn) || "—"}</p>
@@ -84,14 +86,14 @@ function Ticket({ id }: { id: string }) {
                     href={`https://www.openstreetmap.org/?mlat=${d.location.lat}&mlon=${d.location.lng}#map=17/${d.location.lat}/${d.location.lng}`}
                     target="_blank" rel="noreferrer" className="underline"
                   >
-                    📍 {d.location.lat.toFixed(5)}, {d.location.lng.toFixed(5)}{d.location.accuracyM ? ` (±${Math.round(d.location.accuracyM)} m)` : ""}
+                    <MapPin className="mr-1 inline size-4" aria-hidden />{d.location.lat.toFixed(5)}, {d.location.lng.toFixed(5)}{d.location.accuracyM ? ` (±${Math.round(d.location.accuracyM)} m)` : ""}
                   </a>
                 </>
               )}
             </p>
             {audio.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1 text-sm font-medium">🎤 {t("voiceNote")}</p>
+                <p className="mb-1 flex items-center gap-1.5 text-sm font-medium"><Mic className="size-4" aria-hidden />{t("voiceNote")}</p>
                 {audio.map((a) => <AttachmentView key={a.id} attachment={a} />)}
               </div>
             )}
@@ -105,7 +107,7 @@ function Ticket({ id }: { id: string }) {
               : <div className="flex flex-wrap gap-3">{images.map((a) => (
                   <figure key={a.id}>
                     <AttachmentView attachment={a} />
-                    <figcaption className="mt-1 text-xs text-slate-600">{a.kind === "ProofPhoto" ? `✅ ${t("proofPhoto")}` : a.kind}</figcaption>
+                    <figcaption className="mt-1 text-xs text-slate-600">{a.kind === "ProofPhoto" ? <><BadgeCheck className="mr-1 inline size-4 text-green-700" aria-hidden />{t("proofPhoto")}</> : a.kind}</figcaption>
                   </figure>
                 ))}</div>}
           </Card>
@@ -161,7 +163,7 @@ function AiCard({ d }: { d: TicketDetail }) {
         <div className={`h-full ${pct >= 75 ? "bg-green-600" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
       </div>
       {p.safetyOverrideCode && (
-        <p className="mt-3 rounded-md bg-red-50 p-2 text-sm font-medium text-red-900">⚠ {t("safetyOverride")}: {p.safetyOverrideCode}</p>
+        <p className="mt-3 rounded-md bg-red-50 p-2 text-sm font-medium text-red-900"><TriangleAlert className="mr-1 inline size-4" aria-hidden />{t("safetyOverride")}: {p.safetyOverrideCode}</p>
       )}
       {p.suggestions.length > 0 && (
         <div className="mt-3">
@@ -297,7 +299,7 @@ function Actions({ d }: { d: TicketDetail }) {
 
           {active === "resolve" && (
             <label className="block text-sm">
-              <span className="mb-1 block font-medium">📷 {t("proofPhoto")}</span>
+              <span className="mb-1 flex items-center gap-1.5 font-medium"><Camera className="size-4" aria-hidden />{t("proofPhoto")}</span>
               {/* capture opens the camera directly on a phone */}
               <input
                 type="file" accept="image/jpeg,image/png,image/webp" capture="environment"

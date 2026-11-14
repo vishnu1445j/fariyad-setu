@@ -39,9 +39,10 @@ which resets and checks every step. Run it the morning of the demo.
 
 1. Chrome, the app installed from the tunnel address (Add to Home screen), signed in with
    the citizen's **own number** (OTP 123456 in demo mode). Then real SMS can go to it: the
-   gateway only texts OTP-verified numbers.
-2. 🔔 notifications **on**; volume up; screen timeout 5 minutes.
-3. Village chosen: **બોટાદ → નમૂના ગામ બોટાદ-૧**.
+   gateway only texts OTP-verified numbers. The first sign-in asks once for name, taluka,
+   village and language: fill them in **before** the demo.
+2. Notifications **on**; volume up; screen timeout 5 minutes.
+3. Village chosen: **બોટાદ → નમૂના ગામ બોટાદ-૧** (set as the home village in step 1).
 4. Mobile data or Wi-Fi on (push needs internet).
 
 ---

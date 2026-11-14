@@ -177,3 +177,23 @@ public class TicketSequence
     public int Year { get; set; }
     public int LastNumber { get; set; }
 }
+
+/// <summary>One row of the audit log (sign-ins, account actions). Append-only in the database.</summary>
+public class AuditEntry
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>login_ok, login_failed, officer_created ... (AuditActions).</summary>
+    public string Action { get; set; } = "";
+
+    /// <summary>Who did it. Null for a failed sign-in with an unknown name.</summary>
+    public Guid? ActorOfficerId { get; set; }
+    public string? ActorCode { get; set; }
+
+    /// <summary>The officer account acted on, for the DDO's account actions.</summary>
+    public Guid? TargetOfficerId { get; set; }
+    public string? TargetCode { get; set; }
+
+    public string? Detail { get; set; }
+}

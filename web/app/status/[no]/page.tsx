@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api";
 import type { PublicStatus } from "@/lib/citizen";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { tk, useI18n } from "@/lib/i18n";
+import { MapPin } from "lucide-react";
 
 async function load(no: string): Promise<PublicStatus> {
   const res = await fetch(`/api/tickets/${encodeURIComponent(no)}/status`);
@@ -44,7 +45,7 @@ export default function StatusPage({ params }: { params: Promise<{ no: string }>
           <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <p className="text-xl font-semibold text-slate-900">{tk(t, `st_${s.status}`, s.statusGu)}</p>
             <p className="text-base text-slate-800">{s.categoryNameGu}{s.subCategoryNameGu ? ` → ${s.subCategoryNameGu}` : ""}</p>
-            {s.villageNameGu && <p className="text-sm text-slate-600">📍 {s.villageNameGu}</p>}
+            {s.villageNameGu && <p className="text-sm text-slate-600"><MapPin className="mr-1 inline size-4" aria-hidden />{s.villageNameGu}</p>}
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <div><dt className="text-slate-500">{t("s_filed")}</dt><dd>{formatDate(s.createdAt, lang)}</dd></div>
               {s.dueAt && <div><dt className="text-slate-500">{t("c_due")}</dt><dd>{formatDate(s.dueAt, lang)}</dd></div>}

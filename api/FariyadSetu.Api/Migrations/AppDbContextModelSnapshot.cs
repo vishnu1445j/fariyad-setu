@@ -158,6 +158,55 @@ namespace FariyadSetu.Api.Migrations
                     b.ToTable("attachment");
                 });
 
+            modelBuilder.Entity("FariyadSetu.Api.Domain.AuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("ActorCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("actor_code");
+
+                    b.Property<Guid?>("ActorOfficerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_officer_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("TargetCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("target_code");
+
+                    b.Property<Guid?>("TargetOfficerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_officer_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_entry");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_audit_entry_created_at");
+
+                    b.ToTable("audit_entry", (string)null);
+                });
+
             modelBuilder.Entity("FariyadSetu.Api.Domain.Branch", b =>
                 {
                     b.Property<Guid>("Id")

@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<Jurisdiction> Jurisdictions => Set<Jurisdiction>();
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<Officer> Officers => Set<Officer>();
+    public DbSet<AuditEntry> AuditLogs => Set<AuditEntry>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<SubCategory> SubCategories => Set<SubCategory>();
     public DbSet<RoutingRule> RoutingRules => Set<RoutingRule>();
@@ -128,6 +129,15 @@ public class AppDbContext : DbContext
         });
 
         // ---------- tickets ----------
+        b.Entity<AuditEntry>(e =>
+        {
+            e.Property(x => x.Action).HasMaxLength(40).IsRequired();
+            e.Property(x => x.ActorCode).HasMaxLength(60);
+            e.Property(x => x.TargetCode).HasMaxLength(60);
+            e.Property(x => x.Detail).HasMaxLength(300);
+            e.HasIndex(x => x.CreatedAt);
+        });
+
         b.Entity<Citizen>(e =>
         {
             e.HasIndex(x => x.MobileHash).IsUnique();

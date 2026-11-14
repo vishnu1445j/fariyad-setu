@@ -10,7 +10,8 @@ import { AppShell } from "@/components/AppShell";
 import { DueBadge, PriorityBadge, StatusBadge } from "@/components/Badges";
 import { DemoPanel } from "@/components/DemoPanel";
 import { api } from "@/lib/api";
-import { categoryIcon, dueStyles, formatDate } from "@/lib/format";
+import { dueStyles, formatDate } from "@/lib/format";
+import { CategoryBadge } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import { useTicketPings } from "@/lib/live";
 import type { DueState, Priority, TicketListItem, TicketStatus } from "@/lib/types";
@@ -101,7 +102,7 @@ function Queue() {
               href={`/officer/tickets/${x.id}`}
               className={`grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-lg border-l-8 bg-white p-4 ring-1 ring-slate-200 hover:ring-brand sm:grid-cols-[auto_1fr_auto] ${dueStyles[x.dueState]?.row ?? ""}`}
             >
-              <span className="row-span-2 text-3xl" aria-hidden>{categoryIcon(x.labels.categoryCode)}</span>
+              <span className="row-span-2"><CategoryBadge code={x.labels.categoryCode} /></span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-semibold text-brand-dark">{x.ticketNo}</span>

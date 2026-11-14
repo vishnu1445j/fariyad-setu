@@ -16,7 +16,6 @@ import L from "leaflet";
 import { useEffect, useRef } from "react";
 import type { HeatmapPoint } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
-import { categoryIcon } from "@/lib/format";
 import { seqStep, status } from "./viz";
 
 // Botad district, roughly - used only until there are points to fit to.
@@ -67,7 +66,7 @@ export default function VillageMap({ points }: { points: HeatmapPoint[] }) {
       const radius = 6 + 22 * Math.sqrt(p.total / Math.max(1, max));
 
       const lines = [
-        `<div class="font-semibold">${categoryIcon(p.topCategoryCode)} ${escape(pick(p.nameGu, p.nameEn))}</div>`,
+        `<div class="font-semibold">${escape(pick(p.nameGu, p.nameEn))}</div>`,
         p.talukaNameGu ? `<div class="text-slate-600">${escape(p.talukaNameGu)}</div>` : "",
         `<div>${escape(t("colComplaints"))}: <b>${p.total}</b> · ${escape(t("colPending"))}: <b>${p.pending}</b></div>`,
         p.overdue > 0 ? `<div class="text-red-800">${escape(t("colOverdue"))}: <b>${p.overdue}</b></div>` : "",

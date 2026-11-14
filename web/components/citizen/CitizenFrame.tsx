@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useServiceWorker } from "./PwaSetup";
+import { WifiOff } from "lucide-react";
 
 export function useOnline(): boolean {
   const [online, setOnline] = useState(true);
@@ -43,7 +44,7 @@ export function CitizenFrame({ children }: { children: React.ReactNode }) {
       </header>
       {!online && (
         <p role="status" className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950">
-          📴 {t("c_offlineBanner")}
+          <WifiOff className="mr-1.5 inline size-4" aria-hidden />{t("c_offlineBanner")}
         </p>
       )}
       <div className="flex flex-1 flex-col">{children}</div>

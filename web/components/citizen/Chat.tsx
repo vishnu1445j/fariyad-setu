@@ -73,7 +73,7 @@ export function ServerBubble({ m }: { m: CitizenMessage }) {
   return (
     <Bubble from={mine ? "me" : "bot"} time={m.createdAt}>
       {m.kind === "Audio" && m.attachmentId && <div className="mb-1"><CitizenAudio id={m.attachmentId} /></div>}
-      {m.kind === "Image" && m.attachmentId && <CitizenImage id={m.attachmentId} alt="📷" />}
+      {m.kind === "Image" && m.attachmentId && <CitizenImage id={m.attachmentId} alt="" />}
       {(m.bodyGu || m.bodyEn) && (
         <p className="whitespace-pre-wrap">
           {mine ? m.bodyGu : <Linkify text={pick(m.bodyGu, m.bodyEn)} />}

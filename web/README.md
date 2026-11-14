@@ -18,6 +18,9 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · TanStack Quer
 | `/login` | everyone | Officer sign-in with email + password (sample officers: code + `demo1234`) | 5 ✅ |
 | `/change-password` | officer | Forced at first sign-in with a temporary password | ✅ |
 | `/admin/officers` | DDO, admin | Create officer accounts (temporary password), disable / enable, reset password, unlock | ✅ |
+| `/admin/audit` | DDO, admin | Audit log: sign-ins, account changes, key complaint actions | ✅ |
+| `/officer/dashboard` | officer | Each role's own start screen (spec URL) | ✅ |
+| `/` | everyone | Public landing page with district statistics (`/api/public/stats`) | ✅ |
 | `/officer` | officers | The queue — colour-coded deadlines, filters, **live** updates | 5 ✅ |
 | `/officer/tickets/[id]` | officers | One ticket — voice note, transcript, AI prediction and confidence, routing, timeline, the actions the status machine allows, resolve with proof photo | 5 ✅ |
 | `/operator` | operators, TDO, DDO, admin | Quick entry for paper / phone / SWAGAT, scan-to-text, the triage queue with the AI's top 3 | 5 ✅ |

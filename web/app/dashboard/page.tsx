@@ -9,10 +9,12 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { api, downloadFile, post } from "@/lib/api";
-import { formatDate, formatDateTime, categoryIcon } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import type { AgeingBucket, AiHealth, Dashboard, DashboardOptions, Kpis, Officer, PendencyRow } from "@/lib/types";
 import { ageingColor, engineColor, ink, rampForLegend, seqStep, status } from "@/components/dashboard/viz";
+import { TriangleAlert } from "lucide-react";
 
 // Leaflet needs `window`; never render it on the server.
 const VillageMap = dynamic(() => import("@/components/dashboard/VillageMap"), {
@@ -204,7 +206,7 @@ function DashboardBody({ officer }: { officer: Officer }) {
                             <div className="text-xs text-slate-500">{h.talukaNameGu}</div>
                           </td>
                           <td className="py-2 pr-2">
-                            {categoryIcon(h.categoryCode)} {pick(h.subCategoryNameGu, h.subCategoryNameEn)}
+                            <CategoryIcon code={h.categoryCode} className="mr-1 inline size-4 text-brand" />{pick(h.subCategoryNameGu, h.subCategoryNameEn)}
                             {h.p1 > 0 && <span className="ml-1 rounded bg-red-700 px-1.5 text-xs font-semibold text-white">P1×{h.p1}</span>}
                             <div className="text-xs text-slate-500">{t("colLast")}: {formatDate(h.lastAt, lang)}</div>
                           </td>
@@ -318,7 +320,7 @@ function FilterRow({ filters, setFilters, options, scoped }: {
           onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}>
           <option value="">{t("dashAllCategories")}</option>
           {options?.categories.map((o) => (
-            <option key={o.code} value={o.code}>{categoryIcon(o.code)} {pick(o.nameGu, o.nameEn)}</option>
+            <option key={o.code} value={o.code}>{pick(o.nameGu, o.nameEn)}</option>
           ))}
         </select>
       </label>
@@ -435,7 +437,7 @@ function MatrixTable({ d }: { d: Dashboard }) {
             <th className="px-2 py-2 text-left font-medium text-slate-600">{t("colTaluka")}</th>
             {categories.map((c) => (
               <th key={c.code} className="px-1 py-2 text-center text-xs font-medium text-slate-600">
-                <div className="text-lg" aria-hidden>{categoryIcon(c.code)}</div>
+                <div className="flex justify-center text-brand"><CategoryIcon code={c.code} className="size-5" /></div>
                 {pick(c.nameGu, c.nameEn)}
               </th>
             ))}
@@ -649,7 +651,7 @@ function AiHealthPanel({ ai }: { ai: AiHealth }) {
       <div>
         <div className="mb-1 text-sm font-medium text-slate-700">{t("aiService")}</div>
         {!svc ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-900">⚠ {t("aiServiceDown")}</p>
+          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-900"><TriangleAlert className="mr-1 inline size-4" aria-hidden />{t("aiServiceDown")}</p>
         ) : (
           <ul className="grid gap-1 text-sm sm:grid-cols-2">
             {parts.map((p) => (

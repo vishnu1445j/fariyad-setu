@@ -9,6 +9,7 @@ import { api, ApiError, post } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 import type { AppConfig, DemoNotification, FastForwardResult, TicketListItem } from "@/lib/types";
+import { Clapperboard, Inbox } from "lucide-react";
 
 type Step = { label: "ff50" | "ff80" | "ff100" | "ffL2"; percent: number; days: number };
 const STEPS: Step[] = [
@@ -97,7 +98,7 @@ export function DemoPanel({ ticketNo, tickets }: {
         className="flex w-full items-center justify-between rounded-t-xl px-4 py-3 text-left"
         aria-expanded={open}
       >
-        <span className="font-semibold">🎬 {t("demoPanel")}</span>
+        <span className="inline-flex items-center gap-1.5 font-semibold"><Clapperboard className="size-4" aria-hidden />{t("demoPanel")}</span>
         <span aria-hidden>{open ? "▾" : "▴"}</span>
       </button>
 
@@ -140,7 +141,7 @@ export function DemoPanel({ ticketNo, tickets }: {
 
           <div className="border-t border-white/10 pt-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-semibold">📨 {t("demoLog")}</span>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold"><Inbox className="size-4" aria-hidden />{t("demoLog")}</span>
               <button onClick={() => setWide(!wide)} className="text-xs text-white/70 underline">
                 {wide ? t("demoLogNarrow") : t("demoLogWide")}
               </button>
@@ -163,12 +164,12 @@ const statusTone: Record<DemoNotification["status"], string> = {
 
 function LogRow({ n }: { n: DemoNotification }) {
   const { t, lang, pick } = useI18n();
-  const icon = n.channel === "Sms" ? "📱 SMS" : n.channel === "Push" ? "🔔 Push" : "💬 Chat";
+  const icon = n.channel === "Sms" ? "SMS" : n.channel === "Push" ? "Push" : "Chat";
   return (
     <li className="rounded-md bg-white/5 p-2 text-xs ring-1 ring-white/10">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-semibold">{icon}</span>
-        <span className="text-white/70">→ {n.audience === "officer" ? "👮" : "🙂"} {n.toMasked ?? ""}</span>
+        <span className="text-white/70">→ {n.audience === "officer" ? t("lp_officer") : t("lp_citizen")} {n.toMasked ?? ""}</span>
         <span className={`rounded px-1.5 py-0.5 font-semibold ${statusTone[n.status]}`}>{n.status}</span>
         {n.attempt > 1 && <span className="text-white/70">#{n.attempt}</span>}
         <span className="ml-auto text-white/50">{formatDateTime(n.createdAt, lang)}</span>

@@ -20,16 +20,23 @@ Next.js, as in `CLAUDE.md`) and add what the spec adds, stage by stage. This fil
 | Status timeline + deadline countdown, escalation job every 15 min | already built (Steps 3, 5, 7) | |
 | Reports (PDF / Excel), AI review queue (low confidence) | already built (Step 6 dashboard exports; operator triage) | |
 
-## Still to do (next stages)
+## Done in stages 3-5
+
+| Spec item | Where | Notes |
+|---|---|---|
+| Routes `/citizen/login`, `/citizen/signup`, `/citizen/dashboard`, `/citizen/complaints/new`, `/citizen/complaints/[id]`, `/officer/login`, `/officer/dashboard`, `/officer/complaints/[id]`, `/admin/reports` | `web/next.config.ts` redirects; `/officer/dashboard` page | Mapped onto the existing screens; the old paths keep working for the demo script |
+| Citizen sign-up: full name, taluka, village, preferred language; no ID number | `/citizen` (asked once after the first OTP), `PUT /api/citizen/me` | The home village starts the new-complaint screen |
+| A citizen opening an officer URL is redirected; the API answers 403 | `AppShell`, `/officer/dashboard` | Checked: `/api/triage` and `/api/admin/officers` answer 403 to a citizen token |
+| Lucide icons instead of emoji | citizen app, officer queue and ticket, operator console, dashboard, demo panel | `components/CategoryIcon.tsx`; message templates (SMS/push text) keep their 👍 / 👎 wording as CLAUDE.md specifies |
+| Audit log of logins and key actions | `/admin/audit`, `audit_entry` table (append-only trigger) | Sign-ins, wrong passwords, locks, password and account changes, merged with re-route / status change / escalation / resolve / reopen from `ticket_event` |
+
+## Still to do
 
 | Spec item | Plan |
 |---|---|
-| Routes `/citizen/login`, `/citizen/signup`, `/citizen/dashboard`, `/officer/login`, `/officer/dashboard` | Add these paths (redirects or moved pages) so the spec's links work; keep the old paths working for the demo script |
-| Citizen sign-up fields: name, taluka, village, preferred language | Add to the OTP flow (citizen table has no name yet); no Aadhaar |
-| Role redirect: a citizen opening an officer URL (or the reverse) goes to their own dashboard; API answers 403 | API already refuses (policies); add the web redirect |
-| Replace emoji icons with Lucide everywhere | Citizen chat, officer queue, dashboard, demo panel |
-| Officer workload bars, reassign by TDO | Partly in the DDO dashboard; add to the TDO view |
-| Audit log of logins and key actions | New `audit_log` table; ticket actions are already in `ticket_event` |
+| Officer workload bars and reassign for the TDO / department head | Partly in the DDO dashboard (branch/officer pendency); a TDO reassign screen is next |
+| An officer opening the citizen app is redirected to their dashboard | Left out on purpose for now: on the demo laptop the same browser opens both; the API already keeps them apart |
+| Lighthouse accessibility >= 90 on `/`, keyboard-only check of every screen | To run before the demo |
 | Optional: officer OTP second step; dark mode | After the core flows |
 
 ## Kept on purpose (spec differs)

@@ -44,6 +44,7 @@ export function AppShell({ children, roles }: {
     { href: "/officer", label: t("navQueue"), show: officer.role !== "Operator" },
     { href: "/operator", label: t("navOperator"), show: canOperate },
     { href: "/admin/officers", label: t("navOfficers"), show: ["Ddo", "Admin"].includes(officer.role) },
+    { href: "/admin/audit", label: t("navAudit"), show: ["Ddo", "Admin"].includes(officer.role) },
   ].filter((n) => n.show);
 
   return (

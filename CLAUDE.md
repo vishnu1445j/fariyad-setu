@@ -135,7 +135,7 @@ Implement as an explicit transition table; any other transition returns 409.
 
 ## 5. Database tables (PostgreSQL)
 
-`jurisdiction`, `branch`, `officer`, `category`, `sub_category`, `routing_rule`, `citizen`, `ticket`, `ticket_event` (append-only), `attachment`, `ai_prediction`, `ticket_embedding (embedding real[], model text)`, `notification`, `feedback`, `holiday`, `chat_message` (citizen ↔ system chat history per ticket/draft), `push_subscription` (citizen_id, endpoint, p256dh, auth, created_at).
+`jurisdiction`, `branch`, `officer`, `category`, `sub_category`, `routing_rule`, `citizen`, `ticket`, `ticket_event` (append-only), `attachment`, `ai_prediction`, `ticket_embedding (embedding real[], model text)`, `notification`, `feedback`, `holiday`, `chat_message` (citizen ↔ system chat history per ticket/draft), `push_subscription` (citizen_id, endpoint, p256dh, auth, created_at), `audit_entry` (append-only: sign-ins, locked accounts, password and officer-account changes).
 
 Key `ticket` columns: `id, ticket_no, citizen_id, channel, text_original, text_gu, summary_en, village_id, sub_category_id, priority, status, assigned_officer_id, due_at, next_check_at, escalation_level, reopen_count, duplicate_of_id, swagat_ref, created_at, closed_at`.
 

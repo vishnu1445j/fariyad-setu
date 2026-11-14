@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { homeFor, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { Smartphone } from "lucide-react";
 
 
 export default function LoginPage() {
@@ -77,7 +78,7 @@ export default function LoginPage() {
 
       {/* The citizen side of the demo, one tap away on the same laptop. */}
       <nav className="mt-6 flex justify-center gap-6 text-sm">
-        <Link href="/citizen" className="font-medium text-brand underline">📱 {t("c_tabNew")} ({t("c_title")})</Link>
+        <Link href="/citizen" className="inline-flex items-center gap-1.5 font-medium text-brand underline"><Smartphone className="size-4" aria-hidden />{t("c_tabNew")} ({t("c_title")})</Link>
         <Link href="/status" className="font-medium text-brand underline">{t("s_title")}</Link>
       </nav>
     </main>

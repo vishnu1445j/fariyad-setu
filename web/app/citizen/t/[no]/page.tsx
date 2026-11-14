@@ -13,8 +13,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bubble, CitizenImage, ServerBubble } from "@/components/citizen/Chat";
 import { MicButton } from "@/components/citizen/Recorder";
 import { citizenApi, citizenPost, citizenSession, type CitizenTicketDetail, type Transcript } from "@/lib/citizen";
-import { categoryIcon, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { CategoryBadge } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
+import { Link2, MessageCircleQuestion, ThumbsDown, ThumbsUp } from "lucide-react";
 
 export default function CitizenTicketPage({ params }: { params: Promise<{ no: string }> }) {
   const { no } = use(params);
@@ -95,13 +97,13 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
         <Link href="/citizen" className="text-sm text-brand">{t("c_back")}</Link>
         {d && (
           <div className="mt-1 flex items-start gap-3">
-            <span className="text-3xl" aria-hidden>{categoryIcon(d.ticket.categoryCode)}</span>
+            <CategoryBadge code={d.ticket.categoryCode} />
             <div className="min-w-0">
               <p className="font-semibold text-slate-900">{pick(d.ticket.subCategoryNameGu, d.ticket.subCategoryNameEn) || t("c_notSure")}</p>
               <p className="text-sm text-slate-600">{d.ticket.ticketNo} · {tk(t, `st_${d.ticket.status}`, d.ticket.statusGu)}</p>
               {d.ticket.branchNameGu && <p className="text-sm text-slate-600">{t("c_branch")}: {d.ticket.branchNameGu}</p>}
               {d.ticket.dueAt && !finished && <p className="text-sm text-slate-600">{t("c_due")}: {formatDate(d.ticket.dueAt, lang)}</p>}
-              {d.ticket.duplicateOfTicketNo && <p className="text-sm text-slate-600">🔗 {t("c_duplicateOf")} {d.ticket.duplicateOfTicketNo}</p>}
+              {d.ticket.duplicateOfTicketNo && <p className="text-sm text-slate-600"><Link2 className="mr-1 inline size-4" aria-hidden />{t("c_duplicateOf")} {d.ticket.duplicateOfTicketNo}</p>}
             </div>
           </div>
         )}
@@ -113,15 +115,15 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
         {d?.messages.map((m) => <ServerBubble key={m.id} m={m} />)}
 
         {proofPhotos.map((a) => (
-          <Bubble key={a.id} from="bot" time={a.createdAt}><CitizenImage id={a.id} alt="📷" /></Bubble>
+          <Bubble key={a.id} from="bot" time={a.createdAt}><CitizenImage id={a.id} alt={t("c_photoAdded")} /></Bubble>
         ))}
 
         {d?.ticket.canGiveFeedback && (
           <Bubble from="bot">
             <p className="font-semibold">{t("c_feedbackAsk")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button disabled={busy} onClick={() => void feedback(true)} className="min-h-12 rounded-full bg-green-600 px-5 text-base font-semibold text-white disabled:opacity-50">{t("c_yesDone")}</button>
-              <button disabled={busy} onClick={() => void feedback(false)} className="min-h-12 rounded-full bg-red-700 px-5 text-base font-semibold text-white disabled:opacity-50">{t("c_notDone")}</button>
+              <button disabled={busy} onClick={() => void feedback(true)} className="min-h-12 rounded-full bg-green-600 px-5 text-base font-semibold text-white disabled:opacity-50"><ThumbsUp className="mr-2 inline size-5" aria-hidden />{t("c_yesDone")}</button>
+              <button disabled={busy} onClick={() => void feedback(false)} className="min-h-12 rounded-full bg-red-700 px-5 text-base font-semibold text-white disabled:opacity-50"><ThumbsDown className="mr-2 inline size-5" aria-hidden />{t("c_notDone")}</button>
             </div>
           </Bubble>
         )}
@@ -147,7 +149,7 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
 
       {d && (
         <div className="sticky bottom-0 border-t border-slate-200 bg-[#f0f2f5] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {d.ticket.awaitingReply && <p className="mb-2 text-sm font-medium text-sky-900">💬 {t("c_officerAsks")}</p>}
+          {d.ticket.awaitingReply && <p className="mb-2 text-sm font-medium text-sky-900"><MessageCircleQuestion className="mr-1 inline size-4" aria-hidden />{t("c_officerAsks")}</p>}
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void send(reply); }}>
             <MicButton size="small" disabled={busy} onRecorded={(b) => void transcribeInto(b)} />
             <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t("c_writeReply")}
