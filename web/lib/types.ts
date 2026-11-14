@@ -22,6 +22,8 @@ export interface Officer {
   jurisdictionNameGu: string;
   jurisdictionLevel: string;
   mobileMasked: string;
+  /** True while the officer holds a temporary password from the DDO: only /change-password works. */
+  mustChangePassword?: boolean;
 }
 
 export interface LoginResponse {
@@ -193,12 +195,19 @@ export interface AppConfig {
   version: string;
 }
 
-/** GET /api/auth/signup-options */
-export interface SignupOptions {
+/** GET /api/admin/officers/options - the choices on the DDO's create-officer form. */
+export interface OfficerFormOptions {
   roles: { code: string; nameGu: string; nameEn: string; levels: string[]; needsBranch: boolean }[];
   jurisdictions: { code: string; level: string; nameGu: string; nameEn: string; parentCode: string | null; isSample: boolean }[];
   branches: { code: string; nameGu: string; nameEn: string; levels: string[] }[];
-  minPasswordLength: number;
+}
+
+/** GET /api/admin/officers */
+export interface OfficerAdminRow {
+  id: string; code: string; nameGu: string; nameEn: string; role: Officer["role"];
+  jurisdictionCode: string; jurisdictionNameGu: string; jurisdictionLevel: string;
+  branchCode: string | null; branchNameGu: string | null; email: string | null; mobileMasked: string;
+  isActive: boolean; isSample: boolean; mustChangePassword: boolean; lockedUntil: string | null;
 }
 
 export interface TicketPing {

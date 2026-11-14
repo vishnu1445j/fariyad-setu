@@ -35,6 +35,12 @@ public partial class JwtTokenService : IJwtTokenService
     public const string ClaimJurisdictionId = "jurisdiction_id";
     public const string ClaimCitizenId = "citizen_id";
 
+    /// <summary>Present (value "true") until the officer replaces a temporary password.</summary>
+    public const string ClaimMustChangePassword = "must_change_password";
+
+    /// <summary>Policy for the few endpoints an officer may use before changing a temporary password.</summary>
+    public const string OfficerAnyStatePolicy = "officer-any-state";
+
     /// <summary>Policy name for the citizen app's endpoints.</summary>
     public const string CitizenPolicy = "citizen";
 
@@ -87,6 +93,10 @@ public partial class JwtTokenService : IJwtTokenService
         if (officer.BranchId is not null)
         {
             claims.Add(new Claim(ClaimBranchId, officer.BranchId.Value.ToString()));
+        }
+        if (officer.MustChangePassword)
+        {
+            claims.Add(new Claim(ClaimMustChangePassword, "true"));
         }
 
         var token = new JwtSecurityToken(

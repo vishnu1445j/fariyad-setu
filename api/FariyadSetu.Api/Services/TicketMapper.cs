@@ -187,5 +187,12 @@ public static class TicketMapper
             o.Jurisdiction.Code,
             o.Jurisdiction.NameGu,
             o.Jurisdiction.Level.ToString(),
-            protector.MaskFromLast4(o.MobileLast4));
+            protector.MaskFromLast4(o.MobileLast4))
+        { MustChangePassword = o.MustChangePassword };
+
+    public static OfficerAdminRowDto ToAdminRow(Officer o, IFieldProtector protector) =>
+        new(o.Id, o.Code, o.NameGu, o.NameEn, o.Role.ToString(),
+            o.Jurisdiction.Code, o.Jurisdiction.NameGu, o.Jurisdiction.Level.ToString(),
+            o.Branch?.Code, o.Branch?.NameGu, o.Email, protector.MaskFromLast4(o.MobileLast4),
+            o.IsActive, o.IsSample, o.MustChangePassword, o.LockedUntil);
 }

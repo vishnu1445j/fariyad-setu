@@ -16,7 +16,8 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · TanStack Quer
 | Route | Who | What | Step |
 |---|---|---|---|
 | `/login` | everyone | Officer sign-in with email + password (sample officers: code + `demo1234`) | 5 ✅ |
-| `/signup` | everyone | Officer sign-up: name, email, password, role, area, branch - works at once | ✅ |
+| `/change-password` | officer | Forced at first sign-in with a temporary password | ✅ |
+| `/admin/officers` | DDO, admin | Create officer accounts (temporary password), disable / enable, reset password, unlock | ✅ |
 | `/officer` | officers | The queue — colour-coded deadlines, filters, **live** updates | 5 ✅ |
 | `/officer/tickets/[id]` | officers | One ticket — voice note, transcript, AI prediction and confidence, routing, timeline, the actions the status machine allows, resolve with proof photo | 5 ✅ |
 | `/operator` | operators, TDO, DDO, admin | Quick entry for paper / phone / SWAGAT, scan-to-text, the triage queue with the AI's top 3 | 5 ✅ |

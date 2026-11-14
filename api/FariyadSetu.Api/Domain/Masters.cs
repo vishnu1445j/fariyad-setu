@@ -90,6 +90,14 @@ public class Officer
 
     public bool IsSample { get; set; }
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Set when the DDO creates the account or resets the password: change it at next sign-in.</summary>
+    public bool MustChangePassword { get; set; }
+
+    /// <summary>Wrong passwords in a row; the 5th locks the account for 15 minutes.</summary>
+    public int FailedLogins { get; set; }
+    public DateTimeOffset? LockedUntil { get; set; }
+    public DateTimeOffset? PasswordChangedAt { get; set; }
 }
 
 public class Category

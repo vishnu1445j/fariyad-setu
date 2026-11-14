@@ -27,10 +27,11 @@ export function AppShell({ children, roles }: {
   useEffect(() => {
     if (checking) return;
     if (!officer) router.replace("/login");
+    else if (officer.mustChangePassword) router.replace("/change-password");
     else if (wrongRole) router.replace(homeFor(officer));
   }, [checking, officer, wrongRole, router]);
 
-  if (checking || !officer || wrongRole) {
+  if (checking || !officer || wrongRole || officer.mustChangePassword) {
     return <p className="p-8 text-slate-600">{t("loading")}</p>;
   }
 
@@ -40,6 +41,7 @@ export function AppShell({ children, roles }: {
     { href: "/dashboard", label: t("navDashboard"), show: seesDashboard },
     { href: "/officer", label: t("navQueue"), show: officer.role !== "Operator" },
     { href: "/operator", label: t("navOperator"), show: canOperate },
+    { href: "/admin/officers", label: t("navOfficers"), show: ["Ddo", "Admin"].includes(officer.role) },
   ].filter((n) => n.show);
 
   return (

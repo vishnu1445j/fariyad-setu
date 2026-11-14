@@ -113,10 +113,11 @@ powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1
 
 ### 8. Look around
 
-Open **http://localhost:3000**. Officers sign in with **email + password**; a new officer
-creates an account at **/signup** (name, email, password, role, area - it works at once, no
-approval). The seeded sample officers below also work: type the code as the username, with the
-password `demo1234` (the sign-in page no longer shows them):
+Open **http://localhost:3000**. Officers sign in with **email + password**. There is no public
+officer sign-up: the DDO creates accounts at **/admin/officers** and hands over a temporary
+password, which the officer must change at first sign-in. The seeded sample officers below also
+work: type the code as the username, with the password `demo1234` (the sign-in page does not
+show them):
 
 | User | Sees |
 |---|---|

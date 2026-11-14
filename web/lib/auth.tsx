@@ -13,8 +13,8 @@ interface Auth {
   /** True until the first /api/auth/me check has answered. */
   checking: boolean;
   signIn: (username: string, password: string) => Promise<Officer>;
-  /** Officer sign-up (POST /api/auth/signup); signs the new officer in. */
-  signUp: (form: Record<string, string | null>) => Promise<Officer>;
+  /** Replace the password (required after the DDO created the account or reset it). */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<Officer>;
   signOut: () => void;
 }
 
@@ -54,14 +54,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.officer;
   }, []);
 
-  const signUp = useCallback(async (form: Record<string, string | null>) => {
-    const res = await post<LoginResponse>("/api/auth/signup", form);
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const res = await post<LoginResponse>("/api/auth/change-password", { currentPassword, newPassword });
     setToken(res.token);
     setOfficer(res.officer);
     return res.officer;
   }, []);
 
-  const value = useMemo(() => ({ officer, checking, signIn, signUp, signOut }), [officer, checking, signIn, signUp, signOut]);
+  const value = useMemo(() => ({ officer, checking, signIn, changePassword, signOut }), [officer, checking, signIn, changePassword, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
@@ -73,6 +73,8 @@ export function useAuth(): Auth {
 
 /** Where each role starts. */
 export function homeFor(officer: Officer): string {
+  // A temporary password from the DDO must be replaced before anything else opens.
+  if (officer.mustChangePassword) return "/change-password";
   // The DDO's (and TDO's) first question is "how is the district doing", not "what is on my desk".
   if (officer.role === "Ddo" || officer.role === "Tdo") return "/dashboard";
   return officer.role === "Operator" ? "/operator" : "/officer";

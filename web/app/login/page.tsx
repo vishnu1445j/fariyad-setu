@@ -73,9 +73,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-4 text-center">
-        <Link href="/signup" className="font-semibold text-brand underline">{t("su_noAccount")}</Link>
-      </p>
+      <p className="mt-4 text-center text-sm text-slate-600">{t("su_noAccount")}</p>
 
       {/* The citizen side of the demo, one tap away on the same laptop. */}
       <nav className="mt-6 flex justify-center gap-6 text-sm">

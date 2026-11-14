@@ -7,16 +7,27 @@ namespace FariyadSetu.Api.Dtos;
 
 public record LoginRequest(string Username, string Password);
 
-/// <summary>What the sign-up page offers: roles, the jurisdictions each role can hold, and branches.</summary>
-public record SignupOptionsDto(
-    IReadOnlyList<SignupRoleDto> Roles,
-    IReadOnlyList<SignupJurisdictionDto> Jurisdictions,
-    IReadOnlyList<SignupBranchDto> Branches,
-    int MinPasswordLength);
+/// <summary>The choices on the DDO's create-officer form: roles, the areas each can hold, and branches.</summary>
+public record OfficerFormOptionsDto(
+    IReadOnlyList<OfficerRoleOptionDto> Roles,
+    IReadOnlyList<JurisdictionOptionDto> Jurisdictions,
+    IReadOnlyList<BranchOptionDto> Branches);
 
-public record SignupRoleDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels, bool NeedsBranch);
-public record SignupJurisdictionDto(string Code, string Level, string NameGu, string NameEn, string? ParentCode, bool IsSample);
-public record SignupBranchDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels);
+public record OfficerRoleOptionDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels, bool NeedsBranch);
+public record JurisdictionOptionDto(string Code, string Level, string NameGu, string NameEn, string? ParentCode, bool IsSample);
+public record BranchOptionDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels);
+
+/// <summary>One row of /admin/officers. The mobile is masked like everywhere else.</summary>
+public record OfficerAdminRowDto(
+    Guid Id, string Code, string NameGu, string NameEn, string Role,
+    string JurisdictionCode, string JurisdictionNameGu, string JurisdictionLevel,
+    string? BranchCode, string? BranchNameGu, string? Email, string MobileMasked,
+    bool IsActive, bool IsSample, bool MustChangePassword, DateTimeOffset? LockedUntil);
+
+/// <summary>Shown once to the DDO, who passes it to the officer; it must be changed at first sign-in.</summary>
+public record OfficerCreatedDto(OfficerAdminRowDto Officer, string TemporaryPassword);
+public record TemporaryPasswordDto(string TemporaryPassword);
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public record LoginResponse(
     string Token,
@@ -36,7 +47,11 @@ public record OfficerDto(
     string JurisdictionNameGu,
     string JurisdictionLevel,
     // Always masked - the real number never leaves the API.
-    string MobileMasked);
+    string MobileMasked)
+{
+    /// <summary>True while the officer holds a temporary password: the web app sends them to /change-password.</summary>
+    public bool MustChangePassword { get; init; }
+}
 
 // ---------------------------------------------------------------- tickets
 

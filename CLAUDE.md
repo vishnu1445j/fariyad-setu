@@ -27,7 +27,7 @@ One platform where every complaint or application — Gujarati voice, Gujarati t
 | | | Docker, Redis, pgvector |
 | LLM classification + village extraction | OCR (1–2 sample scans) | Play Store app |
 | Routing rules + SLA engine + escalation | Citizen PWA (one screen) | Officer leave logic |
-| Officer queue | Auth (officer sign-up with email + password, JWT; seeded sample officers) | DLT registration |
+| Officer queue | Auth (DDO-created officer accounts, email + password, JWT; seeded sample officers) | DLT registration |
 | DDO dashboard + heat map | | |
 | Duplicate detection | | |
 
@@ -82,7 +82,7 @@ Store `name_gu`, `name_en`, `lgd_code`, `lat`, `lng`. The real village list come
 ### Roles
 `citizen`, `operator` (GP computer operator / inward clerk / SWAGAT desk), `talati`, `branch_officer`, `tdo`, `ddo`, `admin`. Every officer sees only their own jurisdiction and branch.
 
-**Officer accounts:** officers sign up at `/signup` with **email + password** and pick their own role, jurisdiction and branch; the account works at once (**no approval step, no email sent** - decided 2026-11-14). Sign-in is by email (sample officers may also use their code). Rules: talati → a Gram Panchayat (Panchayat branch); branch_officer → district or taluka + a branch working at that level; tdo → a taluka; ddo → the district; operator → district or taluka. `admin` and external contacts cannot be self-created. Email unique (case-insensitive); password ≥ 8 characters with a letter and a number; PBKDF2 hash. A signed-up (non-sample) officer takes over routing from the sample officer holding the same desk. The sign-in page shows no demo users or demo password.
+**Officer accounts** (team build spec, 2026-11-14): **no public officer sign-up.** The DDO (or admin) creates each account at `/admin/officers` with name, official email, optional mobile, role, area and branch, and gets a **temporary password** to hand over. The officer signs in with **email + password** and must **change the temporary password at first sign-in** (the API refuses everything but `/api/auth/me` and `/api/auth/change-password` until then). **Five wrong passwords lock the account for 15 minutes**; the DDO can unlock, reset the password, disable or re-enable. Rules: talati → a Gram Panchayat (Panchayat branch); branch_officer → district or taluka + a branch working at that level; tdo → a taluka; ddo → the district; operator → district or taluka. Email unique (case-insensitive); password ≥ 8 characters with a letter and a number; PBKDF2 hash. A real (non-sample) officer takes over routing from the sample officer holding the same desk. Sample officers keep signing in with their code and the demo password; the sign-in page shows no demo users or password.
 
 ### Taxonomy (two levels) — `data/taxonomy.json`
 Categories: Water, Roads, Sanitation, Electricity, Pension, Scheme benefit, Health, Education, Other.

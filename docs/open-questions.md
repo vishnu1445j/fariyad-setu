@@ -34,8 +34,8 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | 2.3 | Is the **Talati cum Mantri** really the single point of contact for every Gram Panchayat level subject, or do water/sanitation have their own GP staff? | We assign all GP-level tickets to the Talati. | ⬜ |
 | 2.4 | How many officers per branch per taluka, and **who covers when one is on leave** | CLAUDE.md puts leave logic out of scope for the demo, but the real system needs it. | ⬜ |
 | 2.5 | Official **designations in Gujarati** for every role | They appear on screen and in messages. | ⬜ |
-| 2.6 | Do officers get **individual logins**, or does the branch share one? | Decides whether pendency is per officer or per branch. Built now: individual email + password accounts, self sign-up at `/signup`. | 🟡 |
-| 2.8 | **Who approves a new officer account?** Sign-up currently has no approval: anyone with the link can register as TDO or DDO of any area and read its complaints (names masked, mobiles masked, but complaint text visible). Before real use: admin approval, an official-domain email check (`@gujarat.gov.in`), or accounts created by the DDO office only. | Data protection - complaint text can be personal. | ⬜ |
+| 2.6 | Do officers get **individual logins**, or does the branch share one? | Decides whether pendency is per officer or per branch. Built now: individual email + password accounts, created by the DDO at `/admin/officers`. | 🟡 |
+| 2.8 | Should officer emails be limited to the **official domain** (`@gujarat.gov.in`), and who in the DDO office creates accounts? | The DDO creates accounts now (no public sign-up); a domain rule would stop typos and personal addresses. | ⬜ |
 | 2.7 | Which **external organisations** receive forwarded complaints (electricity company, water board, R&B state division…), and the contact point for each | Status `Forwarded` still needs an owner and an SLA. Only "electricity company" is modelled now. | ⬜ |
 
 ---
@@ -119,5 +119,5 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | **Officer phone numbers are fake** (`99999xxxxx`) and emails use `example.com`. | No real contact details in the repo. |
 | **Festival holidays are omitted rather than guessed.** | A wrong holiday silently shifts every SLA due date. See 4.1. |
 | **PDF via QuestPDF (Community licence), Excel via ClosedXML (MIT).** | Both free and native .NET. QuestPDF's Community licence is free for organisations under USD 1M annual revenue - a government office using it in production should confirm it qualifies, or switch library. |
-| **Officer self sign-up with email + password, no approval, no email sent** (2026-11-14). | Chosen by the team for the demo: simple and free (no mail server). The risk is written down as question 2.8. |
+| **Officer accounts are created by the DDO, with a temporary password; no public sign-up; no email sent** (2026-11-14, team build spec). | Nobody can make themselves a TDO or DDO. Free: no mail server - the DDO hands the temporary password over in person or by phone. |
 | **Map tiles from the public OpenStreetMap server.** | Free and no key; fine for a demo. Production traffic should use a self-hosted or paid tile source, per OSM's tile usage policy. |
