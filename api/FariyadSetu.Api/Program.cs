@@ -262,23 +262,47 @@ if (app.Environment.IsDevelopment() || demoMode)
     });
 }
 
-app.MapGet("/health", async (AppDbContext db, IConfiguration config, IAiClient ai) =>
+// What is live and what is a fallback, part by part - the web app's /system page shows it
+// (Step 10). Names and states only: never a key, a URL with credentials, or any personal data.
+app.MapGet("/health", async (AppDbContext db, IConfiguration config, IAiClient ai, IPushSender push, ISmsProvider sms) =>
 {
-    var dbOk = await db.Database.CanConnectAsync();
+    var dbOk = false;
+    string? dbNote = null;
+    try { dbOk = await db.Database.CanConnectAsync(); }
+    catch (Exception ex) { dbNote = ex.GetType().Name; }
 
     object aiStatus;
+    var aiUp = true;
     try { aiStatus = await ai.HealthAsync(); }
-    catch (AiUnavailableException) { aiStatus = new { status = "down", note = "complaints go to the triage queue until it is back" }; }
+    catch (AiUnavailableException)
+    {
+        aiUp = false;
+        aiStatus = new { status = "down", note = "complaints go to the triage queue until it is back" };
+    }
 
+    var demo = config["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
     return Results.Ok(new
     {
-        status = dbOk ? "ok" : "degraded",
-        db = dbOk ? "up" : "down",
-        demoMode = config["DEMO_MODE"],
-        jobs = "hangfire: escalation sweep every 15 min, pendency digest 09:00 IST",
-        // These go live in later steps; the health page shows what is real and what is a fallback.
+        status = dbOk && aiUp ? "ok" : "degraded",
+        version = typeof(Program).Assembly.GetName().Version?.ToString(),
+        db = new { state = dbOk ? "live" : "down", engine = "postgresql", note = dbNote },
+        demoMode = demo,
+        jobs = "hangfire: escalation sweep every 15 min, pendency digest 09:00 IST, dashboard refresh every 10 min",
         ai = aiStatus,
-        notifications = "not wired yet (Step 8)",
+        chat = new { state = "live", engine = "pwa", note = "our own citizen app; WhatsApp / Telegram are production stubs" },
+        push = new
+        {
+            state = push.Enabled ? "live" : "off",
+            engine = "webpush",
+            note = push.Enabled ? "VAPID keys set" : "no VAPID keys - citizen messages go by SMS instead"
+        },
+        sms = new
+        {
+            state = sms is LogSmsProvider ? "fallback" : "live",
+            engine = sms.Name,
+            note = sms is LogSmsProvider ? "nothing is sent; every SMS is in the notification log" : "real SMS to OTP-verified citizens"
+        },
+        otp = new { state = demo ? "fallback" : sms is LogSmsProvider ? "off" : "live", note = demo ? "DEMO_MODE fixed code" : null },
         time = DateTimeOffset.UtcNow
     });
 }).AllowAnonymous();

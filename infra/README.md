@@ -13,6 +13,8 @@ a Windows service and each application service runs in its own terminal.
 | `run-all.ps1` | Checks PostgreSQL, then starts api / ai / web in separate windows. Skips services that have not been built yet. `-Only api,ai` starts a subset. `-LanHttps` serves the web app over HTTPS on the Wi-Fi (after `lan-https.ps1`). `-Prod` builds and serves the production web app - use it with `tunnel.ps1`. |
 | `demo_rehearsal.py` | Runs the whole 5-minute jury demo through the API from a reset and checks what the jury should see at every step. `--runs 2` for back-to-back. Run with `ai\.venv\Scripts\python.exe`. |
 | `load-test.ps1` / `load_test.py` | 200 complaints in 60 s (open loop), p50/p95/p99 into `docs/load-test.md` and `docs/metrics.md`, then a demo reset. |
+| `linux/` | The server side (docs/deploy.md): `fariyad-api/ai/web.service` (systemd), `gen-secrets.sh` (secrets + VAPID keys + a private officer password), `deploy.sh` (build + restart), `backup.sh` (nightly `pg_dump` + uploads, 14 days). |
+| `nginx/fariyad-setu.conf` | nginx in front of the web app on the server; certbot adds HTTPS to it. |
 | `tunnel.ps1` | Cloudflare quick tunnel to port 3000: prints a free `https://….trycloudflare.com` address for the phone (needs internet and `cloudflared`). `-SetPublicUrl` also writes it into `PUBLIC_BASE_URL`. See `docs/phone-access.md`. |
 | `lan-https.ps1` | mkcert certificate for the laptop's Wi-Fi IP, for HTTPS with no internet, plus `certs/rootCA-for-phone.crt` to install on the phone. Files in `infra/certs/` (git-ignored). See `docs/phone-access.md`. |
 | `stop-all.ps1` | Stops what `run-all.ps1` started, then waits until the ports are actually free and fails loudly if they are not. `-Force` also kills anything still holding 5080 / 8000 / 3000. |

@@ -71,7 +71,7 @@ export default function LoginPage() {
         <label className="block">
           <span className="text-sm font-medium text-slate-700">{t("password")}</span>
           <input
-            type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+            id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-3 text-base" required
           />
@@ -89,12 +89,18 @@ export default function LoginPage() {
         <section className="mt-6 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
           <h2 className="font-semibold text-amber-950">{t("demoUsers")}</h2>
           <p className="mb-3 text-xs text-amber-900">
-            {t("sampleData")} · {t("demoPasswordHint")}: <code>{DEMO_PASSWORD}</code>
+            {t("sampleData")}
+            {/* On a public server the password is private: no hint, and no one-click sign-in. */}
+            {config.data.oneClickDemoLogin && <> · {t("demoPasswordHint")}: <code>{DEMO_PASSWORD}</code></>}
           </p>
           <div className="grid gap-2">
             {DEMO_USERS.map((u) => (
               <button
-                key={u.code} disabled={busy} onClick={() => void go(u.code, DEMO_PASSWORD)}
+                key={u.code} disabled={busy}
+                onClick={() => {
+                  if (config.data?.oneClickDemoLogin) void go(u.code, DEMO_PASSWORD);
+                  else { setUsername(u.code); document.getElementById("password")?.focus(); }
+                }}
                 className="flex items-center justify-between rounded-md bg-white px-3 py-3 text-left ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-60"
               >
                 <span>{lang === "gu" ? u.gu : u.en}</span>

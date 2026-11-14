@@ -169,7 +169,15 @@ public record GeoPointDto(double Lat, double Lng, double? AccuracyM);
 public record AttachmentDto(Guid Id, string Kind, string FileName, string ContentType, long SizeBytes, DateTimeOffset CreatedAt);
 
 /// <summary>What the web app needs to know before anyone signs in.</summary>
-public record AppConfigDto(bool DemoMode, string Version);
+public record AppConfigDto(bool DemoMode, string Version)
+{
+    /// <summary>
+    /// True when the sample officers still use the published default password, so the sign-in
+    /// page may offer one-click demo logins. False on a public server with its own
+    /// DEMO_OFFICER_PASSWORD: the buttons then only fill in the username (Step 10).
+    /// </summary>
+    public bool OneClickDemoLogin { get; init; }
+}
 
 public record AiPredictionDto(
     string Engine,

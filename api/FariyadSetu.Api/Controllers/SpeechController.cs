@@ -35,10 +35,15 @@ public class SpeechController : ControllerBase
     [HttpGet("api/config")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AppConfigDto), StatusCodes.Status200OK)]
-    public ActionResult<AppConfigDto> Config() =>
-        Ok(new AppConfigDto(
-            _config["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false,
-            typeof(Program).Assembly.GetName().Version?.ToString() ?? "1.0"));
+    public ActionResult<AppConfigDto> Config()
+    {
+        var demo = _config["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+        var password = _config["DEMO_OFFICER_PASSWORD"];
+        return Ok(new AppConfigDto(demo, typeof(Program).Assembly.GetName().Version?.ToString() ?? "1.0")
+        {
+            OneClickDemoLogin = demo && (string.IsNullOrWhiteSpace(password) || password == "demo1234")
+        });
+    }
 
     /// <summary>
     /// Speech to Gujarati text, without filing anything. The citizen app calls this first and

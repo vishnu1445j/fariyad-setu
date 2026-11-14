@@ -1,0 +1,86 @@
+# Build and test api, ai and web on every push and pull request (PROMPTS.md Step 10).
+# Free: unlimited minutes for public repositories, 2,000 minutes a month for private ones on
+# GitHub Free. A run takes about 5 minutes.
+#
+# No secrets are needed: the tests use an in-memory database and the AI fallbacks, exactly
+# like the laptop demo with every key empty. infra/.env is never in the repository.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (.NET 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore api
+      - name: Build
+        run: dotnet build api --no-restore -c Release
+      # The weekly PDF test needs a Gujarati font, as the server does (deploy.md installs the
+      # same package). Without it QuestPDF refuses to print empty boxes and the test fails.
+      - name: Gujarati font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
+      - name: Test
+        run: dotnet test api --no-build -c Release --logger "console;verbosity=minimal"
+
+  ai:
+    name: AI service (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai/requirements.txt
+      - name: Install
+        run: python -m pip install -r requirements.txt
+      - name: Test
+        run: python -m pytest -q
+      - name: Data files parse
+        run: python ../data/validate.py
+
+  web:
+    name: Web (Next.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx next lint
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

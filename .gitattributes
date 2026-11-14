@@ -31,3 +31,6 @@
 *.wav   binary
 *.m4a   binary
 *.mp4   binary
+# Linux server files (docs/deploy.md) must keep LF, even when checked out on Windows.
+*.service text eol=lf
+infra/nginx/*.conf text eol=lf

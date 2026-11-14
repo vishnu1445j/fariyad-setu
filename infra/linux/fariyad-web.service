@@ -1,0 +1,23 @@
+# Fariyad Setu web app (Next.js production build) - docs/deploy.md
+# Built by infra/linux/deploy.sh. Listens on localhost; nginx serves it over HTTPS and it
+# proxies /api, /demo, /hubs and /health on to the API itself (web/next.config.ts).
+[Unit]
+Description=Fariyad Setu web app
+After=network-online.target fariyad-api.service
+Wants=network-online.target
+
+[Service]
+User=fariyad
+Group=fariyad
+WorkingDirectory=/opt/fariyad-setu/web
+ExecStart=/usr/bin/npm run start -- -p 3000 -H 127.0.0.1
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -189,6 +189,8 @@ export interface FastForwardResult {
 export interface AppConfig {
   demoMode: boolean;
   version: string;
+  /** False on a public server with its own officer password: the buttons fill the username only. */
+  oneClickDemoLogin: boolean;
 }
 
 export interface TicketPing {

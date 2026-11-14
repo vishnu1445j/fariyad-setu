@@ -1,0 +1,20 @@
+# Fariyad Setu AI service (FastAPI) - docs/deploy.md
+# Internal only: 127.0.0.1, reached by the API and nothing else.
+[Unit]
+Description=Fariyad Setu AI service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fariyad
+Group=fariyad
+WorkingDirectory=/opt/fariyad-setu/ai
+ExecStart=/opt/fariyad-setu/ai/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

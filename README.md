@@ -129,7 +129,9 @@ officer screens) and press **Reset**. That loads 300 SAMPLE complaints over 60 d
 about 20 seconds.
 
 For a phone, see [docs/phone-access.md](docs/phone-access.md). For the jury run, see
-[docs/demo-script.md](docs/demo-script.md).
+[docs/demo-script.md](docs/demo-script.md). **http://localhost:3000/system** shows every part
+(database, AI, speech, LLM, push, SMS) as live or on its fallback. For a public HTTPS server
+on Azure for Students, see [docs/deploy.md](docs/deploy.md).
 
 ### 9. Run the tests
 

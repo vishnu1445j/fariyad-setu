@@ -13,7 +13,7 @@ Project documentation. Most of these files arrive with the step that needs them.
 | [sms-gateway-setup.md](sms-gateway-setup.md) | Turning a spare Android phone into the SMS gateway | Step 8 |
 | [production-channels.md](production-channels.md) | What WhatsApp, Telegram and a DLT government SMS gateway would take, and what they cost | Step 8 |
 | [demo-script.md](demo-script.md) | The click-by-click 5-minute jury demo, with what to say at each step; `infra/demo_rehearsal.py` runs and checks it unattended | **Step 9 - exists** |
-| `deploy.md` | Optional Azure for Students VM deployment, without Docker | Step 10 |
+| [deploy.md](deploy.md) | Azure for Students VM, without Docker: install, systemd, nginx + Let's Encrypt, backups, CI, the monthly credit burn and how to stop the VM | **Step 10 - exists** |
 
 A recorded backup video of the demo also belongs in this folder, in case the live run fails
 in front of the jury.
