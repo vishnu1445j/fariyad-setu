@@ -13,6 +13,10 @@
 
   Only port 3000 (the web app) is exposed. The API and the AI service stay on this laptop;
   the phone reaches the API through the web app's own proxy.
+.PARAMETER Protocol
+  How cloudflared talks to Cloudflare: http2 (default - plain TCP, works on most Wi-Fi and
+  phone hotspots), quic (UDP, faster but often blocked, and it dropped the tunnel mid-demo
+  on 2026-11-14) or auto.
 .PARAMETER SetPublicUrl
   Also write the tunnel address into PUBLIC_BASE_URL in infra\.env, so links in SMS
   (Step 8) point at it. Restart the API afterwards for it to take effect.
@@ -24,6 +28,8 @@
 [CmdletBinding()]
 param(
     [int]$Port = 3000,
+    [ValidateSet("http2", "quic", "auto")]
+    [string]$Protocol = "http2",
     [switch]$SetPublicUrl
 )
 
@@ -62,7 +68,7 @@ Write-Step "Opening a Cloudflare quick tunnel to http://localhost:$Port ..."
 
 # cloudflared prints the address on stderr. --no-autoupdate: never replace itself mid-demo.
 $proc = Start-Process -FilePath $exe `
-    -ArgumentList @("tunnel", "--no-autoupdate", "--url", "http://localhost:$Port") `
+    -ArgumentList @("tunnel", "--no-autoupdate", "--protocol", $Protocol, "--url", "http://localhost:$Port") `
     -RedirectStandardError $log -RedirectStandardOutput "$log.out" -NoNewWindow -PassThru
 
 $url = $null
