@@ -15,6 +15,7 @@ export type PushState =
   | "not-configured"   // the API has no VAPID keys
   | "default"          // not asked yet
   | "denied"           // the citizen said no (only the browser settings can undo it)
+  | "failed"          // the browser's push service or our API did not answer (try again)
   | "on";              // subscribed and saved
 
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
@@ -23,6 +24,16 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(new ArrayBuffer(raw.length));
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
+}
+
+/** Rejects if the promise takes longer than `ms`. subscribe() can hang for good when the
+ *  phone's push service (Google Play services on Android) is unreachable - without this the
+ *  button would show "…" forever. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    p.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
 }
 
 export function pushSupported(): boolean {
@@ -72,14 +83,22 @@ export async function enablePush(lang: string): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "default";
 
-  const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    await withTimeout(navigator.serviceWorker.ready, 15_000);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await withTimeout(
+        reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) }),
+        20_000,
+      );
+    }
+    await withTimeout(save(sub, lang), 15_000);
+    return "on";
+  } catch (e) {
+    console.warn("push: could not subscribe", e);
+    return "failed";
   }
-  await save(sub, lang);
-  return "on";
 }
 
 /**

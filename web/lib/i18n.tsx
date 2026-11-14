@@ -201,6 +201,7 @@ const dict = {
   c_pushOn: { gu: "🔔 સૂચનાઓ ચાલુ કરો", en: "🔔 Turn on notifications" },
   c_pushEnabled: { gu: "🔔 સૂચનાઓ ચાલુ છે", en: "🔔 Notifications are on" },
   c_pushDenied: { gu: "સૂચનાઓ બંધ છે. ચાલુ કરવા: Chrome ⋮ → સેટિંગ → સાઇટ સેટિંગ → સૂચનાઓ. SMS તો આવશે જ.", en: "Notifications are blocked. To allow: Chrome ⋮ → Settings → Site settings → Notifications. You will still get SMS." },
+  c_pushFailed: { gu: "સૂચનાઓ ચાલુ ન થઈ (ફોનની push સેવાએ જવાબ ન આપ્યો). ઇન્ટરનેટ તપાસી ફરી પ્રયત્ન કરો. SMS તો આવશે જ.", en: "Notifications could not be turned on (the phone's push service did not answer). Check the internet and try again. You will still get SMS." },
   c_pushLater: { gu: "પછી", en: "Later" },
   c_pushIphone: { gu: "iPhone પર: પહેલાં Share → Add to Home Screen, પછી ત્યાંથી એપ ખોલો.", en: "On iPhone: first Share → Add to Home Screen, then open the app from there." },
   c_writeReply: { gu: "જવાબ લખો…", en: "Write a reply…" },

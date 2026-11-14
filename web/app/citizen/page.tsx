@@ -218,9 +218,10 @@ function PushCard() {
   return (
     <div className="flex flex-wrap items-center gap-2 bg-sky-50 px-4 py-3 ring-1 ring-sky-200">
       <p className="w-full text-sm text-sky-950">{t("c_pushAsk")}</p>
+      {state === "failed" && <p role="alert" className="w-full text-sm font-medium text-red-800">{t("c_pushFailed")}</p>}
       <button
         disabled={busy}
-        onClick={async () => { setBusy(true); try { setState(await enablePush(lang)); } catch { setState("default"); } finally { setBusy(false); } }}
+        onClick={async () => { setBusy(true); try { setState(await enablePush(lang)); } catch { setState("failed"); } finally { setBusy(false); } }}
         className="min-h-11 rounded-full bg-brand px-4 text-base font-semibold text-white disabled:opacity-50"
       >
         {busy ? "…" : t("c_pushOn")}
