@@ -1,0 +1,45 @@
+{"id": "vocab-001", "text": "અમારી શેરીમાં ગંદું પાણી ભરાઈ રહે છે, ગટર ઉભરાય છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken", "note": "dirty water in the street = drainage"}
+{"id": "vocab-002", "text": "ગટરનું ગંદુ પાણી રસ્તા પર વહે છે, ચાલવું મુશ્કેલ છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken"}
+{"id": "vocab-003", "text": "ફળિયામાં ગંદા પાણીનો નિકાલ થતો નથી", "sub_category": "san_drainage_block", "priority": "P2", "style": "formal"}
+{"id": "vocab-004", "text": "ઘર આગળ ગંદુ પાણી ભરાયું છે, મચ્છર થાય છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken"}
+{"id": "vocab-005", "text": "ભૂગર્ભ ગટર ચોકઅપ થઈ ગઈ છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken"}
+{"id": "vocab-006", "text": "ખાળકૂવો ભરાઈ ગયો છે અને બહાર નીકળે છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "kathiawadi"}
+{"id": "vocab-007", "text": "gatar nu gandu pani sheri ma fele che", "sub_category": "san_drainage_block", "priority": "P2", "style": "romanised"}
+{"id": "vocab-008", "text": "mara ghar pase gandu pani bharay che", "sub_category": "san_drainage_block", "priority": "P2", "style": "romanised"}
+{"id": "vocab-009", "text": "મેનહોલનું ઢાંકણું તૂટી ગયું છે અને ગટર ખુલ્લી છે", "sub_category": "san_drainage_block", "priority": "P2", "style": "spoken"}
+{"id": "vocab-010", "text": "નળમાં ગંદું અને ડહોળું પાણી આવે છે", "sub_category": "water_contaminated", "priority": "P1", "style": "spoken", "note": "dirty water FROM THE TAP = drinking water"}
+{"id": "vocab-011", "text": "પીવાનું પાણી પીળું અને વાસ મારે છે", "sub_category": "water_contaminated", "priority": "P1", "style": "spoken"}
+{"id": "vocab-012", "text": "nal ma dahodu pani aave che", "sub_category": "water_contaminated", "priority": "P1", "style": "romanised"}
+{"id": "vocab-013", "text": "પાણીમાં જીવાત આવે છે, પીવાય એવું નથી", "sub_category": "water_contaminated", "priority": "P1", "style": "spoken"}
+{"id": "vocab-014", "text": "નળમાં ટીપું પણ પાણી નથી", "sub_category": "water_no_supply", "priority": "P1", "style": "spoken"}
+{"id": "vocab-015", "text": "પાણીનો કાપ છે, સવારે પાણી જ નથી આવ્યું", "sub_category": "water_no_supply", "priority": "P1", "style": "spoken"}
+{"id": "vocab-016", "text": "પાણીની ટાંકી ખાલી છે, પાણી પહોંચતું નથી", "sub_category": "water_no_supply", "priority": "P1", "style": "kathiawadi"}
+{"id": "vocab-017", "text": "pani nu pressure nathi, nal ma pani avtu j nathi", "sub_category": "water_no_supply", "priority": "P1", "style": "romanised"}
+{"id": "vocab-018", "text": "મુખ્ય લાઇનમાં ભંગાણ છે, પાણી વેડફાય છે", "sub_category": "water_pipeline_leak", "priority": "P2", "style": "formal"}
+{"id": "vocab-019", "text": "પાઇપ તૂટી ગઈ છે, રસ્તા પર પાણી વહી જાય છે", "sub_category": "water_pipeline_leak", "priority": "P2", "style": "spoken"}
+{"id": "vocab-020", "text": "ડંકી બગડી ગઈ છે, પાણી નીકળતું નથી", "sub_category": "water_handpump_repair", "priority": "P2", "style": "kathiawadi", "note": "ડંકી = hand pump in Kathiawadi"}
+{"id": "vocab-021", "text": "ગામના બોરનો પંપ બગડી ગયો છે", "sub_category": "water_handpump_repair", "priority": "P2", "style": "spoken"}
+{"id": "vocab-022", "text": "કચરાપેટી ભરાઈ ગઈ છે, કોઈ કચરો લેવા આવતું નથી", "sub_category": "san_garbage", "priority": "P2", "style": "spoken"}
+{"id": "vocab-023", "text": "ઉકરડા પડ્યા છે, બહુ ગંદવાડ છે", "sub_category": "san_garbage", "priority": "P2", "style": "kathiawadi"}
+{"id": "vocab-024", "text": "kachra gadi aavti nathi", "sub_category": "san_garbage", "priority": "P2", "style": "romanised"}
+{"id": "vocab-025", "text": "સફાઈ કામદાર આવતો નથી, ગામ ગંદું છે", "sub_category": "san_garbage", "priority": "P2", "style": "spoken"}
+{"id": "vocab-026", "text": "રોડ પર ગાબડાં પડી ગયાં છે", "sub_category": "road_potholes", "priority": "P3", "style": "spoken"}
+{"id": "vocab-027", "text": "ડામર ઊખડી ગયો છે, રસ્તો બિસ્માર છે", "sub_category": "road_damaged", "priority": "P3", "style": "formal"}
+{"id": "vocab-028", "text": "કાચો રસ્તો છે, ચોમાસામાં કાદવ થાય છે, પાકો બનાવો", "sub_category": "road_new_demand", "priority": "P3", "style": "spoken"}
+{"id": "vocab-029", "text": "વરસાદમાં રસ્તા પર પાણી ભરાઈ જાય છે, નિકાલ નથી", "sub_category": "road_waterlogging", "priority": "P2", "style": "spoken"}
+{"id": "vocab-030", "text": "થાંભલા પરની બત્તી બંધ છે, રાત્રે અંધારું", "sub_category": "elec_streetlight", "priority": "P3", "style": "spoken"}
+{"id": "vocab-031", "text": "sheri ni batti band che", "sub_category": "elec_streetlight", "priority": "P3", "style": "romanised"}
+{"id": "vocab-032", "text": "આખો દિવસ લાઇટ જાય છે, વીજ કાપ બહુ છે", "sub_category": "elec_no_power", "priority": "P2", "style": "spoken"}
+{"id": "vocab-033", "text": "વીજળીનો તાર તૂટીને જમીન પર પડ્યો છે", "sub_category": "elec_wire_fallen", "priority": "P1", "style": "spoken", "note": "live wire = P1"}
+{"id": "vocab-034", "text": "ડીપી બળી ગઈ છે, ગામમાં વીજળી નથી", "sub_category": "elec_transformer", "priority": "P2", "style": "kathiawadi", "note": "ડીપી = transformer"}
+{"id": "vocab-035", "text": "ડોસીમાનું પેન્શન ત્રણ મહિનાથી આવ્યું નથી", "sub_category": "pen_oldage", "priority": "P2", "style": "spoken"}
+{"id": "vocab-036", "text": "વિધવા બહેનને સહાય મળતી નથી", "sub_category": "pen_widow", "priority": "P2", "style": "spoken"}
+{"id": "vocab-037", "text": "આવાસનો બીજો હપ્તો હજુ જમા થયો નથી", "sub_category": "sch_housing", "priority": "P3", "style": "spoken"}
+{"id": "vocab-038", "text": "રેશનની દુકાને અનાજ નથી મળતું", "sub_category": "sch_ration_card", "priority": "P3", "style": "spoken"}
+{"id": "vocab-039", "text": "મનરેગાનું વેતન બે મહિનાથી બાકી છે", "sub_category": "sch_mgnrega", "priority": "P2", "style": "formal"}
+{"id": "vocab-040", "text": "પીએચસીમાં ડૉક્ટર જ હાજર નથી હોતા", "sub_category": "hea_staff_absent", "priority": "P2", "style": "spoken"}
+{"id": "vocab-041", "text": "સરકારી દવાખાનામાં દવાઓ ખૂટી ગઈ છે", "sub_category": "hea_medicine", "priority": "P2", "style": "spoken"}
+{"id": "vocab-042", "text": "ગામમાં તાવના કેસ વધી ગયા છે, મચ્છર બહુ છે", "sub_category": "hea_epidemic", "priority": "P1", "style": "spoken"}
+{"id": "vocab-043", "text": "શાળામાં સાહેબ સમયસર આવતા નથી", "sub_category": "edu_teacher_absent", "priority": "P2", "style": "kathiawadi"}
+{"id": "vocab-044", "text": "શાળાના ઓરડાની છતમાંથી પાણી ટપકે છે", "sub_category": "edu_school_building", "priority": "P3", "style": "spoken"}
+{"id": "vocab-045", "text": "રખડતા આખલાથી લોકો ઘાયલ થાય છે", "sub_category": "oth_stray_cattle", "priority": "P3", "style": "spoken"}

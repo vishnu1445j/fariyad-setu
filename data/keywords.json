@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-12-sample",
+  "version": "2026-11-14-sample",
   "note": "Used by the AI service when LLM_PROVIDER=none (CLAUDE.md section 6). gu = Gujarati script, roman = Romanised Gujarati as people actually type it.",
   "match": {
     "min_score": 0.35,
@@ -35,7 +35,10 @@
         "ગંદુ પાણી પીવે",
         "દૂષિત પાણી",
         "પાણીથી બીમાર",
-        "પાણી પીને બીમાર"
+        "પાણી પીને બીમાર",
+        "પાણી ગંદું આવે",
+        "ગંદું પાણી પીને",
+        "ગંદા પાણીથી બીમાર"
       ],
       "roman": [
         "dushit pani",
@@ -110,14 +113,33 @@
         "પીવાનું પાણી",
         "નળમાં પાણી નથી",
         "પાણી બંધ",
-        "પાણી મળતું નથી"
+        "પાણી મળતું નથી",
+        "ટીપું પણ પાણી નથી",
+        "પાણી નથી આવ્યું",
+        "પાણીનો કાપ",
+        "પાણી કાપ",
+        "પાણી પહોંચતું નથી",
+        "પાણીની તંગી",
+        "પાણીની અછત",
+        "ટાંકી ખાલી",
+        "પાણીનું પ્રેશર નથી",
+        "પ્રેશર નથી",
+        "નળ સુકા",
+        "પાણી જ નથી"
       ],
       "roman": [
         "pani nathi",
         "pani nathi aavtu",
         "paani nathi avtu",
         "nal ma pani nathi",
-        "pani band"
+        "pani band",
+        "pani nu pressure nathi",
+        "pressure nathi",
+        "pani avtu j nathi",
+        "pani no kap",
+        "pani ni tangi",
+        "tanki khali",
+        "pani pahochtu nathi"
       ]
     },
     "water_pipeline_leak": {
@@ -126,29 +148,70 @@
         "પાઇપ લાઇન લીકેજ",
         "પાઇપ ફાટી",
         "પાણી લીક થાય",
-        "લાઇન તૂટી"
+        "લાઇન તૂટી",
+        "ભંગાણ",
+        "લાઇનમાં ભંગાણ",
+        "પાઇપ તૂટી",
+        "પાઇપ તુટી",
+        "પાણી વેડફા",
+        "પાણી વહી જાય",
+        "લીકેજ",
+        "લીક"
       ],
       "roman": [
         "pipeline leakage",
         "pipe fati",
         "pani leak",
-        "line tuti"
+        "line tuti",
+        "bhangan",
+        "pipe tuti",
+        "pani vedfay",
+        "leakage",
+        "line ma leak"
       ]
     },
     "water_contaminated": {
       "category": "water",
       "gu": [
-        "ગંદુ પાણી",
         "દૂષિત પાણી",
         "પાણીમાં કચરો",
         "પાણી પીવા લાયક નથી",
-        "પાણીમાંથી વાસ"
+        "પાણીમાંથી વાસ",
+        "નળમાં ગંદું",
+        "ગંદું પાણી આવે",
+        "પીવાનું પાણી ગંદું",
+        "પીવાનું પાણી પીળું",
+        "ડહોળું",
+        "ડહોળ",
+        "પીળું પાણી",
+        "પાણી પીળું",
+        "પાણીમાં જીવાત",
+        "જીવાત",
+        "પીવાય એવું નથી",
+        "પીવા લાયક નથી",
+        "પાણી વાસ મારે",
+        "પાણીમાં વાસ",
+        "ખારું પાણી",
+        "ગટરનું પાણી નળમાં",
+        "નળમાં ગટરનું પાણી",
+        "પાણી ગંદું",
+        "ગંદું આવે",
+        "પાણીથી બીમાર"
       ],
       "roman": [
-        "gandu pani",
         "dushit pani",
-        "ganda pani",
-        "pani ma kachro"
+        "pani ma kachro",
+        "nal ma gandu",
+        "gandu pani aave",
+        "dahodu pani",
+        "dahodu",
+        "pilu pani",
+        "pani ma jivat",
+        "pivay evu nathi",
+        "khara pani",
+        "nal ma gatar nu pani",
+        "pani gandu",
+        "gandu aave"
       ]
     },
     "water_handpump_repair": {
@@ -156,12 +219,27 @@
       "gu": [
         "હેન્ડપંપ ખરાબ",
         "હેન્ડપંપ બંધ",
-        "હેન્ડ પંપ રિપેર"
+        "હેન્ડ પંપ રિપેર",
+        "ડંકી",
+        "ડંકી બગડી",
+        "હેન્ડપંપ",
+        "હેંડપંપ",
+        "બોરનો પંપ",
+        "બોર બંધ",
+        "બોર બગડ",
+        "મોટર બગડી",
+        "પંપ બગડ"
       ],
       "roman": [
         "handpump kharab",
         "hand pump band",
-        "handpump repair"
+        "handpump repair",
+        "danki",
+        "danki bagdi",
+        "handpump",
+        "bor no pump",
+        "bor band",
+        "motor bagdi"
       ]
     },
     "water_new_connection": {
@@ -196,13 +274,26 @@
         "રસ્તો તૂટી ગયો",
         "રસ્તો ખરાબ",
         "રોડ તૂટેલો",
-        "રસ્તાની હાલત ખરાબ"
+        "રસ્તાની હાલત ખરાબ",
+        "ડામર ઊખડી",
+        "ડામર ઉખડી",
+        "ડામર",
+        "બિસ્માર",
+        "રસ્તો બિસ્માર",
+        "રોડ તૂટ",
+        "રસ્તો તૂટ",
+        "પુલ તૂટ",
+        "નાળું તૂટ"
       ],
       "roman": [
         "rasto tuti gayo",
         "rasto kharab",
         "road kharab",
-        "road tutelo"
+        "road tutelo",
+        "damar ukhdi",
+        "bisman",
+        "road tuti",
+        "rasto tuti"
       ]
     },
     "road_potholes": {
@@ -210,12 +301,20 @@
       "gu": [
         "રસ્તામાં ખાડા",
         "ખાડા પડ્યા",
-        "મોટા ખાડા"
+        "મોટા ખાડા",
+        "ગાબડાં",
+        "ગાબડા",
+        "ગાબડું",
+        "ખાડા",
+        "ખાડો"
       ],
       "roman": [
         "rasta ma khada",
         "khada padya",
-        "pothole"
+        "pothole",
+        "gabda",
+        "khado",
+        "khada"
       ]
     },
     "road_new_demand": {
@@ -223,12 +322,25 @@
       "gu": [
         "નવો રસ્તો જોઈએ",
         "રસ્તાની માગણી",
-        "પાકો રસ્તો"
+        "પાકો રસ્તો",
+        "કાચો રસ્તો",
+        "પાકો બનાવો",
+        "રસ્તો બનાવો",
+        "કાદવ",
+        "કીચડ",
+        "સીસી રોડ",
+        "આરસીસી રોડ"
       ],
       "roman": [
         "navo rasto",
         "rasta ni magni",
-        "pako rasto"
+        "pako rasto",
+        "kacho rasto",
+        "pako banavo",
+        "kadav",
+        "kichad",
+        "cc road",
+        "rasto banavo"
       ]
     },
     "road_waterlogging": {
@@ -236,12 +348,20 @@
       "gu": [
         "રસ્તા પર પાણી ભરાય",
         "પાણી ભરાઈ ગયું",
-        "વરસાદનું પાણી ભરાય"
+        "વરસાદનું પાણી ભરાય",
+        "વરસાદમાં રસ્તા પર પાણી",
+        "રસ્તા પર પાણી ભરા",
+        "વરસાદી પાણી",
+        "પાણી ભરાઈ જાય",
+        "પાણી ભરાવો"
       ],
       "roman": [
         "rasta par pani bharay",
         "pani bharai gayu",
-        "water bharay"
+        "water bharay",
+        "varsad ma pani bharay",
+        "varsadi pani",
+        "rasta par pani"
       ]
     },
     "san_garbage": {
@@ -250,13 +370,33 @@
         "કચરો ઉપાડાતો નથી",
         "કચરાના ઢગલા",
         "સફાઈ થતી નથી",
-        "ગંદકી"
+        "ગંદકી",
+        "કચરો",
+        "કચરાપેટી",
+        "કચરા પેટી",
+        "કચરા ગાડી",
+        "કચરો લેવા",
+        "ઉકરડા",
+        "ઉકરડો",
+        "ગંદવાડ",
+        "સફાઈ કામદાર",
+        "કચરા",
+        "કચરાના ઢગ",
+        "ઢગ"
       ],
       "roman": [
         "kachro upadato nathi",
         "kachra na dhagla",
         "safai thati nathi",
-        "gandaki"
+        "gandaki",
+        "kachro",
+        "kachra gadi",
+        "kachra peti",
+        "ukarda",
+        "gandvad",
+        "safai kamdar",
+        "kachra",
+        "kachra na dhag"
       ]
     },
     "san_drainage_block": {
@@ -265,13 +405,55 @@
         "ગટર જામ",
         "ગટર ઉભરાય",
         "ગટરનું પાણી બહાર",
-        "નાળું બંધ"
+        "નાળું બંધ",
+        "ગટર",
+        "ગટર ઉભરા",
+        "ગટર ભરા",
+        "ગટર ચોકઅપ",
+        "ગટર બ્લોક",
+        "ભૂગર્ભ ગટર",
+        "ગટર લાઇન",
+        "ગટરનું પાણી",
+        "ખાળકૂવો",
+        "ખાળ કૂવો",
+        "મેનહોલ",
+        "ગટરનું ઢાંકણ",
+        "ગટર ખુલ્લી",
+        "નાળું",
+        "નાળા",
+        "ગંદું પાણી",
+        "ગંદા પાણી",
+        "ગંદું પાણી ભરા",
+        "ગંદું પાણી વહે",
+        "ગંદું પાણી ફેલા",
+        "ગંદું પાણી રસ્તા",
+        "ગંદું પાણી શેરી",
+        "ગંદા પાણીનો નિકાલ",
+        "ગંદા પાણીનો ભરાવો",
+        "પાણીનો નિકાલ થતો નથી",
+        "વાસ મારે"
       ],
       "roman": [
         "gutter jam",
         "gatar ubhray",
         "gutter overflow",
-        "nalu band"
+        "nalu band",
+        "gatar",
+        "gutter",
+        "gatar bharai",
+        "gutter choke",
+        "gatar choke",
+        "bhugarbh gatar",
+        "khalkuvo",
+        "khal kuvo",
+        "manhole",
+        "gatar nu pani",
+        "gandu pani bharay",
+        "gandu pani fele",
+        "gandu pani rasta par",
+        "gandu pani sheri ma",
+        "ganda pani no nikal",
+        "gandu pani"
       ]
     },
     "san_sewage_near_school": {
@@ -310,13 +492,24 @@
         "વાયર તૂટીને પડ્યો",
         "વીજ વાયર પડ્યો",
         "લાઇટનો વાયર લટકે",
-        "કરંટ લાગે તેવો વાયર"
+        "કરંટ લાગે તેવો વાયર",
+        "તાર તૂટીને",
+        "વીજળીનો તાર",
+        "તાર પડ્યો",
+        "તાર જમીન પર",
+        "તાર લટકે",
+        "વાયર જમીન પર",
+        "વાયર લટકે"
       ],
       "roman": [
         "wire tutine padyo",
         "vij wire padyo",
         "wire latke",
-        "current lage"
+        "current lage",
+        "tar tutine",
+        "tar padyo",
+        "vijli no tar",
+        "tar latke"
       ]
     },
     "elec_streetlight": {
@@ -325,12 +518,24 @@
         "સ્ટ્રીટ લાઇટ બંધ",
         "શેરીની લાઇટ બંધ",
         "લાઇટ ચાલુ થતી નથી",
-        "થાંભલાની લાઇટ"
+        "થાંભલાની લાઇટ",
+        "બત્તી",
+        "બત્તી બંધ",
+        "થાંભલા પરની બત્તી",
+        "સ્ટ્રીટલાઇટ",
+        "રાત્રે અંધારું",
+        "અંધારું"
       ],
       "roman": [
         "street light band",
         "sheri ni light band",
-        "light chalu thati nathi"
+        "light chalu thati nathi",
+        "batti",
+        "batti band",
+        "street light",
+        "streetlight",
+        "andharu",
+        "thambhla ni light"
       ]
     },
     "elec_no_power": {
@@ -339,13 +544,25 @@
         "લાઇટ નથી",
         "વીજળી બંધ",
         "પાવર કટ",
-        "વીજ પુરવઠો બંધ"
+        "વીજ પુરવઠો બંધ",
+        "લાઇટ જાય",
+        "લાઇટ જતી રહે",
+        "વીજ કાપ",
+        "વીજકાપ",
+        "વીજળી નથી",
+        "વીજળી જાય",
+        "પાવર નથી"
       ],
       "roman": [
         "light nathi",
         "vijli band",
         "power cut",
-        "light band"
+        "light band",
+        "light jay",
+        "light jati rahe",
+        "vij kap",
+        "vijli nathi",
+        "power nathi"
       ]
     },
     "elec_transformer": {
@@ -353,12 +570,21 @@
       "gu": [
         "ટ્રાન્સફોર્મર બળી ગયું",
         "ટીસી ખરાબ",
-        "ટ્રાન્સફોર્મર ખરાબ"
+        "ટ્રાન્સફોર્મર ખરાબ",
+        "ડીપી",
+        "ડીપી બળી",
+        "ટીસી બળી",
+        "ટ્રાન્સફોર્મર",
+        "ટીસી"
       ],
       "roman": [
         "transformer bali gayu",
         "tc kharab",
-        "transformer kharab"
+        "transformer kharab",
+        "dp bali",
+        "tc bali",
+        "dp kharab",
+        "transformer"
       ]
     },
     "elec_new_connection": {
@@ -377,13 +603,25 @@
       "gu": [
         "વૃદ્ધ પેન્શન",
         "ઘડપણ પેન્શન નથી આવ્યું",
-        "પેન્શન બંધ"
+        "પેન્શન બંધ",
+        "પેન્શન",
+        "ઘરડા",
+        "વૃદ્ધ",
+        "ડોસીમા",
+        "દાદાનું પેન્શન",
+        "વૃદ્ધ સહાય",
+        "પેન્શન આવ્યું નથી",
+        "પેન્શન મળતું નથી"
       ],
       "roman": [
         "vrudh pension",
         "ghadpan pension",
         "pension nathi aavyu",
-        "pension band"
+        "pension band",
+        "pension",
+        "vrudh sahay",
+        "pension avyu nathi",
+        "pension maltu nathi"
       ]
     },
     "pen_widow": {
@@ -391,12 +629,18 @@
       "gu": [
         "વિધવા સહાય",
         "વિધવા પેન્શન નથી મળતું",
-        "ગંગા સ્વરૂપા સહાય"
+        "ગંગા સ્વરૂપા સહાય",
+        "વિધવા",
+        "વિધવા બહેન",
+        "ગંગાસ્વરૂપા",
+        "ગંગા સ્વરૂપ"
       ],
       "roman": [
         "vidhva sahay",
         "vidhva pension",
-        "widow pension"
+        "widow pension",
+        "vidhva",
+        "gangaswarupa"
       ]
     },
     "pen_divyang": {
@@ -432,13 +676,24 @@
         "આવાસ યોજના",
         "ઘરનો હપ્તો નથી આવ્યો",
         "આવાસનો લાભ બાકી",
-        "પ્રધાનમંત્રી આવાસ"
+        "પ્રધાનમંત્રી આવાસ",
+        "આવાસ",
+        "હપ્તો",
+        "આવાસનો હપ્તો",
+        "મકાન સહાય",
+        "ઘર સહાય",
+        "પીએમ આવાસ"
       ],
       "roman": [
         "awas yojana",
         "ghar no hapto",
         "awas no labh",
-        "pm awas"
+        "pm awas",
+        "awas",
+        "aavas",
+        "hapto",
+        "makan sahay",
+        "ghar sahay"
       ]
     },
     "sch_toilet": {
@@ -460,12 +715,23 @@
         "રેશન કાર્ડ",
         "બારકોડ રેશનકાર્ડ",
         "નામ ઉમેરવું",
-        "રાશન નથી મળતું"
+        "રાશન નથી મળતું",
+        "રેશન",
+        "રાશન",
+        "અનાજ",
+        "સસ્તા અનાજની દુકાન",
+        "રેશનની દુકાન",
+        "અનાજ નથી મળતું"
       ],
       "roman": [
         "ration card",
         "ration nathi maltu",
-        "nam umervu"
+        "nam umervu",
+        "ration",
+        "rashan",
+        "anaj",
+        "anaj nathi maltu",
+        "sasta anaj"
       ]
     },
     "sch_mgnrega": {
@@ -474,13 +740,21 @@
         "મનરેગા",
         "રોજગાર બાંહેધરી",
         "મજૂરી નથી મળી",
-        "કામ નથી મળતું"
+        "કામ નથી મળતું",
+        "નરેગા",
+        "વેતન બાકી",
+        "મજૂરી બાકી",
+        "જોબ કાર્ડ"
       ],
       "roman": [
         "manrega",
         "mgnrega",
         "majuri nathi mali",
-        "kam nathi maltu"
+        "kam nathi maltu",
+        "narega",
+        "vetan baki",
+        "majuri baki",
+        "job card"
       ]
     },
     "sch_agri": {
@@ -504,12 +778,23 @@
         "દવાખાનામાં ડોક્ટર નથી",
         "સ્ટાફ ગેરહાજર",
         "નર્સ આવતી નથી",
-        "આરોગ્ય કેન્દ્ર બંધ"
+        "આરોગ્ય કેન્દ્ર બંધ",
+        "પીએચસી",
+        "પ્રાથમિક આરોગ્ય કેન્દ્ર",
+        "ડૉક્ટર હાજર નથી",
+        "ડોક્ટર હાજર નથી",
+        "ડૉક્ટર નથી",
+        "ડોક્ટર નથી",
+        "દવાખાનું બંધ"
       ],
       "roman": [
         "davakhana ma doctor nathi",
         "staff gerhajar",
-        "nurse aavti nathi"
+        "nurse aavti nathi",
+        "phc",
+        "doctor hajar nathi",
+        "doctor nathi",
+        "davakhanu band"
       ]
     },
     "hea_medicine": {
@@ -517,12 +802,19 @@
       "gu": [
         "દવા નથી મળતી",
         "દવાનો જથ્થો નથી",
-        "દવાખાનામાં દવા નથી"
+        "દવાખાનામાં દવા નથી",
+        "દવાઓ ખૂટી",
+        "દવા ખૂટી",
+        "દવા નથી",
+        "દવાઓ નથી",
+        "દવાનો સ્ટોક"
       ],
       "roman": [
         "dava nathi malti",
         "medicine nathi",
-        "dava nathi"
+        "dava nathi",
+        "dava khuti",
+        "medicine stock"
       ]
     },
     "hea_ambulance": {
@@ -545,14 +837,24 @@
         "ડેન્ગ્યુ",
         "મેલેરિયા",
         "મચ્છરનો ઉપદ્રવ",
-        "ઝાડા ઉલટી"
+        "ઝાડા ઉલટી",
+        "તાવના કેસ",
+        "તાવ",
+        "મચ્છર",
+        "ચિકનગુનિયા",
+        "કમળો",
+        "ઝાડા"
       ],
       "roman": [
         "rogchalo",
         "dengue",
         "malaria",
         "machhar no upadrav",
-        "jada ulti"
+        "jada ulti",
+        "tav",
+        "machhar",
+        "chikungunya",
+        "kamlo"
       ]
     },
     "edu_teacher_absent": {
@@ -560,12 +862,20 @@
       "gu": [
         "શિક્ષક આવતા નથી",
         "શિક્ષક ગેરહાજર",
-        "શાળામાં શિક્ષક નથી"
+        "શાળામાં શિક્ષક નથી",
+        "શિક્ષક",
+        "સાહેબ સમયસર આવતા નથી",
+        "શાળામાં સાહેબ",
+        "માસ્તર"
       ],
       "roman": [
         "shikshak aavta nathi",
         "teacher gerhajar",
-        "shala ma shikshak nathi"
+        "shala ma shikshak nathi",
+        "shikshak",
+        "master aavta nathi",
+        "saheb aavta nathi",
+        "teacher"
       ]
     },
     "edu_midday_meal": {
@@ -573,12 +883,16 @@
       "gu": [
         "મધ્યાહન ભોજન",
         "જમવાનું બરાબર નથી",
-        "ભોજનની ગુણવત્તા"
+        "ભોજનની ગુણવત્તા",
+        "શાળામાં જમવાનું",
+        "જમવાનું સારું નથી",
+        "ભોજન સારું નથી"
       ],
       "roman": [
         "madhyahn bhojan",
         "mid day meal",
-        "jamvanu barabar nathi"
+        "jamvanu barabar nathi",
+        "jamvanu saru nathi"
       ]
     },
     "edu_school_building": {
@@ -587,12 +901,20 @@
         "શાળાનું મકાન",
         "ઓરડો જર્જરિત",
         "છત પડે છે",
-        "શાળા રિપેર"
+        "શાળા રિપેર",
+        "ઓરડાની છત",
+        "છતમાંથી પાણી",
+        "છત ટપકે",
+        "શાળાનો ઓરડો",
+        "જર્જરિત",
+        "શાળાની દીવાલ"
       ],
       "roman": [
         "shala nu makan",
         "ordo jarjarit",
-        "chhat pade chhe"
+        "chhat pade chhe",
+        "chhat tapke",
+        "jarjarit"
       ]
     },
     "edu_admission": {
@@ -629,12 +951,22 @@
       "gu": [
         "રખડતા ઢોર",
         "ઢોર રસ્તા પર",
-        "ગાય બળદ રખડે"
+        "ગાય બળદ રખડે",
+        "આખલા",
+        "આખલો",
+        "રખડતાં ઢોર",
+        "ઢોર",
+        "ખૂંટિયા",
+        "ખૂંટિયો"
       ],
       "roman": [
         "rakhadta dhor",
         "dhor rasta par",
-        "gay balad rakhde"
+        "gay balad rakhde",
+        "akhla",
+        "akhlo",
+        "dhor",
+        "khuntiya"
       ]
     },
     "oth_general": {

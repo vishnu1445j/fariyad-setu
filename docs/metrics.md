@@ -5,12 +5,12 @@ to `data/keywords.json`, `ai/prompts/analyze.md` or the classifier, and commit t
 
 ## Read this first
 
-- **Classifier measured:** `rules` (`rules:2026-11-12-sample`). With `LLM_PROVIDER=none` this is the
+- **Classifier measured:** `rules` (`rules:2026-11-14-sample`). With `LLM_PROVIDER=none` this is the
   keyword fallback, not an LLM.
-- **The data is small and team-written.** 15 labelled complaints (15 from seed_examples.jsonl). The same
+- **The data is small and team-written.** 85 labelled complaints (45 from everyday_words.jsonl, 25 from everyday_words_unseen.jsonl, 15 from seed_examples.jsonl). The same
   team wrote the keywords, so these numbers are an optimistic upper bound until real,
   anonymised complaints from the DDO office are labelled (open question 5.1).
-- **Held-out test set:** 3 complaints (20%, chosen by a hash of the id, never in the
+- **Held-out test set:** 13 complaints (20%, chosen by a hash of the id, never in the
   prompt). With so few, one mistake moves accuracy by a large step.
 - Targets from CLAUDE.md section 11: top-1 >= 85%, top-3 >= 95%, duplicate precision >= 90%.
 
@@ -18,41 +18,42 @@ to `data/keywords.json`, `ai/prompts/analyze.md` or the classifier, and commit t
 
 | Metric | Held-out test | All labelled | Target |
 |---|---|---|---|
-| Complaints | 3 | 15 | |
-| Top-1 accuracy (sub-category) | 100% | 93% | 85% |
+| Complaints | 13 | 85 | |
+| Top-1 accuracy (sub-category) | 100% | 98% | 85% |
 | Top-3 accuracy | 100% | 100% | 95% |
-| Routed to the right branch and level | 100% | 100% | |
+| Routed to the right branch and level | 100% | 99% | |
 | **Sent to the wrong desk with no human check** | **0** | **0** | 0 |
-| Macro-F1 | 1.00 | 0.92 | |
-| Auto-routed (confidence >= 0.75) | 100% | 87% | |
-| Accuracy of the auto-routed ones | 100% | 92% | |
-| Priority correct | 100% | 100% | |
-| Average processing time | 6.3 ms | 4.2 ms | |
+| Macro-F1 | 1.00 | 0.98 | |
+| Auto-routed (confidence >= 0.75) | 85% | 88% | |
+| Accuracy of the auto-routed ones | 100% | 99% | |
+| Priority correct | 100% | 99% | |
+| Average processing time | 3.8 ms | 3.6 ms | |
 
 "Auto-routed" matters as much as accuracy: a complaint below 0.75 is not wrong, it goes
 to a human in the triage queue with the top 3 suggestions. The number to watch is the
 one in bold - a complaint sent to the wrong desk that nobody looked at first.
 
-Styles in the data: spoken 6, formal 3, romanised 3, kathiawadi 2, mixed 1.
+Styles in the data: spoken 56, kathiawadi 10, romanised 10, formal 8, mixed 1.
 
 ### Category confusion matrix (all labelled; rows = truth, columns = prediction)
 
 | | education | electricity | health | other | pension | roads | sanitation | scheme | water |
 |---|---|---|---|---|---|---|---|---|---|
-| **education** | 1 | · | · | · | · | · | · | · | · |
-| **electricity** | · | 2 | · | · | · | · | · | · | · |
-| **health** | · | · | 1 | · | · | · | · | · | · |
-| **other** | · | · | · | 1 | · | · | · | · | · |
-| **pension** | · | · | · | · | 1 | · | · | · | · |
-| **roads** | · | · | · | · | · | 1 | · | · | · |
-| **sanitation** | · | · | · | · | · | · | 2 | · | · |
-| **scheme** | · | · | · | · | · | · | · | 1 | · |
-| **water** | · | · | · | · | · | · | · | · | 5 |
+| **education** | 5 | · | · | · | · | · | · | · | · |
+| **electricity** | · | 11 | · | · | · | · | · | · | · |
+| **health** | · | · | 6 | · | · | · | · | · | · |
+| **other** | · | · | · | 3 | · | · | · | · | · |
+| **pension** | · | · | · | · | 5 | · | · | · | · |
+| **roads** | · | · | · | · | · | 7 | · | · | · |
+| **sanitation** | · | · | 1 | · | · | · | 18 | · | · |
+| **scheme** | · | · | · | · | · | · | · | 6 | · |
+| **water** | · | · | · | · | · | · | · | · | 23 |
 
 ### Mistakes (all labelled)
 
 | Sample | Truth | Predicted | Confidence |
 |---|---|---|---|
+| vocab-024 | san_garbage | hea_ambulance | 0.46 |
 | seed-010 | road_damaged | road_potholes | 0.78 |
 
 ## Duplicate detection
@@ -61,13 +62,13 @@ Embedder: `hashing-char2-4-1024-v1`. Threshold: cosine >= 0.85 (CLAUDE.md sectio
 
 | | |
 |---|---|
-| Positive pairs (a complaint and a re-telling with a slip and an added word) | 15 |
-| Negative pairs (two different complaints, same sub-category) | 3 |
+| Positive pairs (a complaint and a re-telling with a slip and an added word) | 85 |
+| Negative pairs (two different complaints, same sub-category) | 186 |
 | **Precision** | **100%** (target 90%) |
-| Recall | 100% |
+| Recall | 98% |
 | False positives | 0 |
-| Lowest positive score | 0.931 |
-| Highest negative score | 0.463 |
+| Lowest positive score | 0.838 |
+| Highest negative score | 0.748 |
 
 The positive pairs are generated, so recall here is about spelling slips, not real
 paraphrase. The hashed n-gram embedder will NOT link "પાણી નથી આવતું" with "નળ બંધ છે";

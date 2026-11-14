@@ -9,6 +9,8 @@ How a complaint is scored:
     lower-cased original
   - a hit is worth the number of words in the keyword - a three-word phrase is much stronger
     evidence than one word - times how exactly it matched
+  - the more specific phrase wins: a hit that is only part of a longer phrase matched for
+    another sub-category does not count ("ગંદું પાણી" inside "નળમાંથી ગંદું પાણી આવે")
   - a sub-category's score is its best hit plus half of its other hits
   - confidence = margin x strength
         margin    how far the winner is ahead of its rivals. A rival in the SAME category
@@ -29,7 +31,7 @@ from dataclasses import dataclass
 from rapidfuzz import fuzz
 
 from .masters import Masters
-from .matching import gujarati_phrase_quality, word_count
+from .matching import WINDOW_QUALITY, gujarati_phrase_quality, word_count
 from .normalize import fold_gujarati
 
 # Words like "ફરિયાદ" appear in every complaint; they may pick "other" only when nothing
@@ -87,30 +89,57 @@ def classify(text_original: str, text_gu: str, masters: Masters) -> RulesResult:
     lowered = text_original.lower()
     has_latin = bool(re.search(r"[a-z]", lowered))
 
-    scored: list[tuple[str, str, float, tuple[str, ...]]] = []   # code, category, score, matched
+    # Pass 1: every keyword hit, per sub-category. Each hit keeps its comparable form (folded
+    # Gujarati, or lower-cased Roman) for pass 2.
+    found: dict[str, list[tuple[float, str, str, str, float]]] = {}   # code -> (points, keyword, script, form, quality)
 
-    for code, sub in masters.sub_categories.items():
-        hits: list[tuple[float, str]] = []
+    for code in masters.sub_categories:
+        hits: list[tuple[float, str, str, str, float]] = []
 
         for kw in masters.keywords_gu.get(code, ()):
             q = gujarati_phrase_quality(kw, folded, tokens)
             if q:
-                hits.append((word_count(kw) * q, kw))
+                hits.append((word_count(kw) * q, kw, "gu", fold_gujarati(kw), q))
 
         if has_latin:
             for kw in masters.keywords_roman.get(code, ()):
                 q = _roman_hit(kw, lowered, masters.roman_fuzzy_threshold)
                 if q:
-                    hits.append((word_count(kw) * q, kw))
+                    hits.append((word_count(kw) * q, kw, "roman", kw.lower(), q))
 
-        if not hits:
+        if hits:
+            found[code] = hits
+
+    # Pass 2: the more specific phrase wins. A hit that is part of a longer phrase matched for
+    # ANOTHER sub-category is dropped: in "નળમાંથી ગંદું પાણી આવે" the drainage keyword
+    # "ગંદું પાણી" is only part of the drinking-water phrase "ગંદું પાણી આવે", and in
+    # "વિધવા પેન્શન" the old-age keyword "પેન્શન" is only part of the widow phrase.
+    # Likewise a fuzzy hit (a near-miss spelling: neither exact nor a word-window match) does not
+    # count against another sub-category's exact phrase of at least as many words: "ગંદું
+    # પાણી વહે" (drainage) is one letter-swap from the exact "ગંદું પાણી આવે" (tap water).
+    def is_overruled(code: str, script: str, form: str, quality: float, words: int) -> bool:
+        for other, hits in found.items():
+            if other == code:
+                continue
+            for _, okw, sc, f, oq in hits:
+                if sc != script:
+                    continue
+                if len(f) > len(form) and form in f:
+                    return True
+                if quality not in (1.0, WINDOW_QUALITY) and oq == 1.0 and word_count(okw) >= words:
+                    return True
+        return False
+
+    scored: list[tuple[str, str, float, tuple[str, ...]]] = []   # code, category, score, matched
+    for code, hits in found.items():
+        kept = [(pts, kw) for pts, kw, sc, f, q in hits if not is_overruled(code, sc, f, q, word_count(kw))]
+        if not kept:
             continue
-
-        hits.sort(reverse=True)
-        score = hits[0][0] + 0.5 * sum(h[0] for h in hits[1:])
+        kept.sort(reverse=True)
+        score = kept[0][0] + 0.5 * sum(h[0] for h in kept[1:])
         if code in GENERIC_SUB_CATEGORIES:
             score *= GENERIC_WEIGHT
-        scored.append((code, sub.category_code, score, tuple(h[1] for h in hits)))
+        scored.append((code, masters.sub_categories[code].category_code, score, tuple(h[1] for h in kept)))
 
     if not scored:
         return RulesResult(())

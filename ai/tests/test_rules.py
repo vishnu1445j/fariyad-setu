@@ -96,3 +96,49 @@ def test_confidence_is_always_between_0_and_1(masters):
     for text in ["પાણી", "પાણી નથી આવતું પાણી નથી આવતું પાણી નથી આવતું", "x", "ગટર ગટર ગટર"]:
         r = classify(text, masters)
         assert 0.0 <= r.confidence <= 1.0
+
+
+# ------------------------------------------------------------------ everyday words (2026-11-14)
+# "ગંદું પાણી" on its own is sewage water in the street (drainage branch); with tap or
+# drinking context it is contaminated drinking water (water branch).
+
+@pytest.mark.parametrize("text, expected", [
+    ("અમારી શેરીમાં ગંદું પાણી ભરાઈ રહે છે", "san_drainage_block"),
+    ("ગંદુ પાણી રસ્તા પર ફેલાય છે", "san_drainage_block"),
+    ("ગંદું પાણી", "san_drainage_block"),
+    ("gandu pani sheri ma bharay che", "san_drainage_block"),
+    ("નળમાં ગંદું અને ડહોળું પાણી આવે છે", "water_contaminated"),
+    ("પીવાનું પાણી ગંદું આવે છે", "water_contaminated"),
+    ("પાણી ગંદું આવે છે, છોકરાં બીમાર પડે છે", "water_contaminated"),
+])
+def test_dirty_water_goes_to_drainage_unless_it_is_drinking_water(text, expected, masters):
+    r = classify(text, masters)
+    assert r.top is not None and r.top.sub_category == expected, r.suggestions
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("ડંકી બગડી ગઈ છે", "water_handpump_repair"),          # Kathiawadi for hand pump
+    ("ડીપી બળી ગઈ છે, ગામમાં વીજળી નથી", "elec_transformer"),
+    ("થાંભલા પરની બત્તી બંધ છે", "elec_streetlight"),
+    ("રોડ પર ગાબડાં પડી ગયાં છે", "road_potholes"),
+    ("ઉકરડા પડ્યા છે, બહુ ગંદવાડ છે", "san_garbage"),
+    ("ખાળકૂવો ભરાઈ ગયો છે", "san_drainage_block"),
+    ("રખડતા આખલાથી લોકો ઘાયલ થાય છે", "oth_stray_cattle"),
+])
+def test_everyday_and_kathiawadi_words(text, expected, masters):
+    r = classify(text, masters)
+    assert r.top is not None and r.top.sub_category == expected, r.suggestions
+
+
+def test_the_more_specific_phrase_wins(masters):
+    # "પેન્શન" alone is old-age pension, but inside "વિધવા પેન્શન" it is the widow scheme.
+    r = classify("વિધવા પેન્શન નથી મળતું", masters)
+    assert r.top.sub_category == "pen_widow"
+    assert all(s.sub_category != "pen_oldage" for s in r.suggestions)
+
+
+def test_a_lone_branch_word_suggests_the_branch_but_asks_a_human(masters):
+    # One word is a clue, not proof: the right branch comes first, and a person confirms it.
+    r = classify("ગટર", masters)
+    assert r.top.sub_category == "san_drainage_block"
+    assert r.confidence < rules.AUTO_ROUTE_THRESHOLD
