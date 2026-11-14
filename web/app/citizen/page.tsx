@@ -16,7 +16,7 @@ import { useOnline } from "@/components/citizen/CitizenFrame";
 import { InstallButton } from "@/components/citizen/PwaSetup";
 import { MicButton } from "@/components/citizen/Recorder";
 import {
-  citizenApi, citizenPost, citizenSession, isNetworkError, setCitizenSignedOutHandler,
+  citizenApi, citizenPost, citizenPut, citizenSession, isNetworkError, setCitizenSignedOutHandler,
   type AnalyzePreview, type CitizenMe, type CitizenSession, type CitizenTicket, type OtpRequestResult,
   type SavedVillage, type Transcript, type VillageOption, type FileResult,
 } from "@/lib/citizen";
@@ -37,10 +37,93 @@ export default function CitizenPage() {
   }, []);
 
   if (!ready) return null;
+  if (!me) return <SignIn onSignedIn={setMe} />;
+  // First sign-in: the sign-up details (team build spec section 5) - name, village, language.
+  if (!me.nameGu) return <Profile me={me} onSaved={setMe} />;
   // Sign-out also unsubscribes this phone, so it stops getting the previous citizen's news.
-  return me
-    ? <CitizenApp me={me} onSignOut={() => { void disablePush().finally(() => { citizenSession.clear(); setMe(null); }); }} />
-    : <SignIn onSignedIn={setMe} />;
+  return <CitizenApp me={me} onSignOut={() => { void disablePush().finally(() => { citizenSession.clear(); setMe(null); }); }} />;
+}
+
+// ------------------------------------------------------------------ sign-up details
+
+function Profile({ me, onSaved }: { me: CitizenMe; onSaved: (me: CitizenMe) => void }) {
+  const { t, lang, setLang, pick } = useI18n();
+  const villages = useQuery({
+    queryKey: ["villages"],
+    queryFn: () => citizenApi<VillageOption[]>("/api/masters/villages"),
+    staleTime: 60 * 60_000,
+  });
+  const [name, setName] = useState(me.nameGu ?? "");
+  const [taluka, setTaluka] = useState("");
+  const [village, setVillage] = useState(me.homeVillage?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const talukas = useMemo(() => {
+    const map = new Map<string, { code: string; gu: string; en: string }>();
+    for (const v of villages.data ?? []) {
+      const code = v.talukaCode ?? "?";
+      if (!map.has(code)) map.set(code, { code, gu: v.talukaNameGu ?? code, en: v.talukaNameEn ?? v.talukaNameGu ?? code });
+    }
+    return [...map.values()];
+  }, [villages.data]);
+  const inTaluka = (villages.data ?? []).filter((v) => v.talukaCode === taluka);
+
+  async function save() {
+    setBusy(true); setError(null);
+    try {
+      const updated = await citizenPut<CitizenMe>("/api/citizen/me", { nameGu: name.trim(), villageCode: village || null, preferredLanguage: lang });
+      const token = citizenSession.token();
+      if (token) citizenSession.save(token, updated);
+      const v = (villages.data ?? []).find((x) => x.code === village);
+      if (v) citizenSession.setVillage({ code: v.code, nameGu: v.nameGu, nameEn: v.nameEn, talukaNameGu: v.talukaNameGu, talukaNameEn: v.talukaNameEn });
+      onSaved(updated);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally { setBusy(false); }
+  }
+
+  const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg text-slate-900";
+  return (
+    <form className="flex flex-1 flex-col gap-4 p-5" onSubmit={(e) => { e.preventDefault(); if (name.trim().length >= 2 && village) void save(); }}>
+      <div className="pt-2">
+        <h1 className="text-2xl font-bold text-slate-900">{t("cs_title")}</h1>
+        <p className="mt-1 text-slate-700">{t("cs_intro")}</p>
+      </div>
+      <label className="block text-base font-medium text-slate-800">{t("cs_name")}
+        <input className={field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} required />
+      </label>
+      <label className="block text-base font-medium text-slate-800">{t("su_taluka_c")}
+        <select className={field} value={taluka} onChange={(e) => { setTaluka(e.target.value); setVillage(""); }}>
+          <option value="">{t("cs_choose")}</option>
+          {talukas.map((x) => <option key={x.code} value={x.code}>{pick(x.gu, x.en)}</option>)}
+        </select>
+      </label>
+      {taluka && (
+        <label className="block text-base font-medium text-slate-800">{t("c_village")}
+          <select className={field} value={village} onChange={(e) => setVillage(e.target.value)}>
+            <option value="">{t("cs_choose")}</option>
+            {inTaluka.map((v) => <option key={v.code} value={v.code}>{pick(v.nameGu, v.nameEn)}{v.isSample ? ` (${t("ao_sample")})` : ""}</option>)}
+          </select>
+        </label>
+      )}
+      <fieldset>
+        <legend className="text-base font-medium text-slate-800">{t("cs_language")}</legend>
+        <div className="mt-1 grid grid-cols-2 gap-2">
+          {(["gu", "en"] as const).map((l) => (
+            <button type="button" key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
+              className={`min-h-12 rounded-xl text-lg font-semibold ring-1 ${lang === l ? "bg-brand text-white ring-brand" : "bg-white text-slate-800 ring-slate-300"}`}>
+              {l === "gu" ? "ગુજરાતી" : "English"}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-900 ring-1 ring-red-200">{error}</p>}
+      <button className="mt-2 w-full rounded-xl bg-brand px-4 py-4 text-lg font-bold text-white disabled:opacity-50"
+        disabled={busy || name.trim().length < 2 || !village}>{busy ? "…" : t("cs_save")}</button>
+      <p className="text-center text-sm text-slate-600">{t("cs_noId")}</p>
+    </form>
+  );
 }
 
 // ------------------------------------------------------------------ sign-in
@@ -144,7 +227,10 @@ function CitizenApp({ me, onSignOut }: { me: CitizenMe; onSignOut: () => void })
 
   const refreshQueue = useCallback(async () => setQueued(await outbox.all()), []);
 
-  useEffect(() => { setVillage(citizenSession.village()); void refreshQueue(); }, [refreshQueue]);
+  useEffect(() => {
+    setVillage(citizenSession.village() ?? (me.homeVillage ? { ...me.homeVillage } : null));
+    void refreshQueue();
+  }, [refreshQueue, me.homeVillage]);
 
   // Send whatever was saved offline: on opening the app, and whenever the signal returns.
   useEffect(() => {

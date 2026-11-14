@@ -10,7 +10,13 @@ const TOKEN_KEY = "fs.citizen.token";
 const ME_KEY = "fs.citizen.me";
 const VILLAGE_KEY = "fs.citizen.village";
 
-export interface CitizenMe { mobileMasked: string; preferredLanguage: string }
+export interface CitizenMe {
+  mobileMasked: string;
+  preferredLanguage: string;
+  /** Null until the sign-up details are filled in (name, village, language). */
+  nameGu?: string | null;
+  homeVillage?: { code: string; nameGu: string; nameEn: string; talukaNameGu: string | null; talukaNameEn: string | null } | null;
+}
 
 export interface SavedVillage { code: string; nameGu: string; nameEn: string; talukaNameGu: string | null; talukaNameEn: string | null }
 
@@ -69,6 +75,9 @@ export async function citizenApi<T>(path: string, init: RequestInit = {}): Promi
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
+
+export const citizenPut = <T>(path: string, body: unknown) =>
+  citizenApi<T>(path, { method: "PUT", body: JSON.stringify(body) });
 
 export const citizenPost = <T>(path: string, body?: unknown) =>
   citizenApi<T>(path, { method: "POST", body: body instanceof FormData ? body : JSON.stringify(body ?? {}) });

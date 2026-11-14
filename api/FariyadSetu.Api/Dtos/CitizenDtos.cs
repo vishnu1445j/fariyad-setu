@@ -18,7 +18,17 @@ public record OtpVerifyDto([Required] string Mobile, [Required] string Otp);
 
 public record CitizenSessionDto(string Token, DateTimeOffset ExpiresAt, CitizenMeDto Citizen);
 
-public record CitizenMeDto(string MobileMasked, string PreferredLanguage);
+public record CitizenMeDto(string MobileMasked, string PreferredLanguage)
+{
+    /// <summary>Null until the citizen fills in the sign-up details (name, village, language).</summary>
+    public string? NameGu { get; init; }
+    public CitizenVillageDto? HomeVillage { get; init; }
+}
+
+public record CitizenVillageDto(string Code, string NameGu, string NameEn, string? TalukaNameGu, string? TalukaNameEn);
+
+/// <summary>The sign-up details (team build spec section 5): full name, village, preferred language. No ID numbers.</summary>
+public record CitizenProfileDto(string NameGu, string? VillageCode, string? PreferredLanguage);
 
 public record AnalyzePreviewDto([Required] string Text, string? VillageCode);
 

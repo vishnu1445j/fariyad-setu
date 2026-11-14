@@ -93,6 +93,7 @@ public class CitizenController : ControllerBase
         await _db.SaveChangesAsync(ct);
 
         var (token, expires) = _jwt.CreateCitizenToken(citizen);
+        await LoadHomeVillageAsync(citizen, ct);
         return Ok(new CitizenSessionDto(token, expires, Me(citizen)));
     }
 
@@ -102,7 +103,9 @@ public class CitizenController : ControllerBase
     public async Task<ActionResult<CitizenMeDto>> GetMe(CancellationToken ct)
     {
         var citizen = await CurrentAsync(ct);
-        return citizen is null ? Unauthorized() : Ok(Me(citizen));
+        if (citizen is null) return Unauthorized();
+        await LoadHomeVillageAsync(citizen, ct);
+        return Ok(Me(citizen));
     }
 
     // ------------------------------------------------------------------ filing
@@ -426,7 +429,60 @@ public class CitizenController : ControllerBase
 
     // ------------------------------------------------------------------ helpers
 
-    private CitizenMeDto Me(Citizen c) => new(_protector.MaskFromLast4(c.MobileLast4), c.PreferredLanguage);
+    private CitizenMeDto Me(Citizen c)
+    {
+        var v = c.HomeVillage;
+        // The taluka is two levels up: village -> Gram Panchayat -> taluka.
+        var taluka = v?.Parent?.Parent;
+        return new CitizenMeDto(_protector.MaskFromLast4(c.MobileLast4), c.PreferredLanguage)
+        {
+            NameGu = c.NameGu,
+            HomeVillage = v is null ? null : new CitizenVillageDto(v.Code, v.NameGu, v.NameEn, taluka?.NameGu, taluka?.NameEn),
+        };
+    }
+
+    private async Task LoadHomeVillageAsync(Citizen c, CancellationToken ct)
+    {
+        if (c.HomeVillageId is null) return;
+        c.HomeVillage = await _db.Jurisdictions.Include(j => j.Parent).ThenInclude(j => j!.Parent)
+            .FirstOrDefaultAsync(j => j.Id == c.HomeVillageId, ct);
+    }
+
+    /// <summary>
+    /// The sign-up details, asked once after the first OTP (team build spec section 5): full
+    /// name, village and preferred language. Never an Aadhaar or other ID number.
+    /// </summary>
+    [HttpPut("me")]
+    [Authorize(Policy = JwtTokenService.CitizenPolicy)]
+    [ProducesResponseType(typeof(CitizenMeDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CitizenMeDto>> UpdateMe(CitizenProfileDto dto, CancellationToken ct)
+    {
+        var citizen = await CurrentAsync(ct);
+        if (citizen is null) return Unauthorized();
+
+        var name = (dto.NameGu ?? "").Trim();
+        if (name.Length is < 2 or > 80) return BadRequest(new { error = "Write your name (2 to 80 letters)." });
+        if (name.Any(char.IsDigit)) return BadRequest(new { error = "A name has no numbers in it." });
+
+        if (!string.IsNullOrWhiteSpace(dto.VillageCode))
+        {
+            var village = await _db.Jurisdictions.FirstOrDefaultAsync(
+                j => j.Code == dto.VillageCode && j.Level == JurisdictionLevel.Village, ct);
+            if (village is null) return BadRequest(new { error = "Choose your village from the list." });
+            citizen.HomeVillageId = village.Id;
+        }
+        if (dto.PreferredLanguage is { } lang)
+        {
+            if (lang is not ("gu" or "en")) return BadRequest(new { error = "Language is gu or en." });
+            citizen.PreferredLanguage = lang;
+        }
+        citizen.NameGu = name;
+        await _db.SaveChangesAsync(ct);
+
+        await LoadHomeVillageAsync(citizen, ct);
+        return Ok(Me(citizen));
+    }
 
     private async Task<Citizen?> CurrentAsync(CancellationToken ct)
     {

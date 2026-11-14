@@ -134,6 +134,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.MobileLast4).HasMaxLength(4).IsRequired();
             e.Property(x => x.NameGu).HasMaxLength(200);
             e.Property(x => x.PreferredLanguage).HasMaxLength(5);
+            e.HasOne(x => x.HomeVillage).WithMany().HasForeignKey(x => x.HomeVillageId).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Ticket>(e =>

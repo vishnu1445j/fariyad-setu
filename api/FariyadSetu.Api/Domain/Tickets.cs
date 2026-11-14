@@ -18,6 +18,10 @@ public class Citizen
     public string PreferredLanguage { get; set; } = "gu";
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>The citizen's own village, chosen at sign-up (team build spec): the new-complaint screen starts there.</summary>
+    public Guid? HomeVillageId { get; set; }
+    public Jurisdiction? HomeVillage { get; set; }
+
     /// <summary>
     /// When this person last proved the number is theirs with an OTP (citizen app). Null for a
     /// number an operator typed in. Real SMS (android_gateway) only ever go to verified numbers,

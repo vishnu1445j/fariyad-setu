@@ -324,6 +324,10 @@ namespace FariyadSetu.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("HomeVillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("home_village_id");
+
                     b.Property<byte[]>("MobileEnc")
                         .IsRequired()
                         .HasColumnType("bytea")
@@ -357,6 +361,9 @@ namespace FariyadSetu.Api.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_citizen");
+
+                    b.HasIndex("HomeVillageId")
+                        .HasDatabaseName("ix_citizen_home_village_id");
 
                     b.HasIndex("MobileHash")
                         .IsUnique()
@@ -1431,6 +1438,17 @@ namespace FariyadSetu.Api.Migrations
                     b.Navigation("Citizen");
 
                     b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("FariyadSetu.Api.Domain.Citizen", b =>
+                {
+                    b.HasOne("FariyadSetu.Api.Domain.Jurisdiction", "HomeVillage")
+                        .WithMany()
+                        .HasForeignKey("HomeVillageId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_citizen_jurisdictions_home_village_id");
+
+                    b.Navigation("HomeVillage");
                 });
 
             modelBuilder.Entity("FariyadSetu.Api.Domain.Feedback", b =>

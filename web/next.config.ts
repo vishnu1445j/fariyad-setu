@@ -14,6 +14,20 @@ const nextConfig: NextConfig = {
   //  - the browser never needs CORS, and never learns where the API really is
   //  - a phone reaching this app through ONE tunnel (Step 7: cloudflared exposes only
   //    port 3000) reaches the API too
+  // The team build spec's URLs (section 3), mapped onto the screens that already exist. The
+  // citizen app signs up and signs in with the same mobile OTP, so both go to /citizen.
+  async redirects() {
+    return [
+      { source: "/citizen/login", destination: "/citizen", permanent: false },
+      { source: "/citizen/signup", destination: "/citizen", permanent: false },
+      { source: "/citizen/dashboard", destination: "/citizen", permanent: false },
+      { source: "/citizen/complaints/new", destination: "/citizen", permanent: false },
+      { source: "/citizen/complaints/:no", destination: "/citizen/t/:no", permanent: false },
+      { source: "/officer/login", destination: "/login", permanent: false },
+      { source: "/officer/complaints/:id", destination: "/officer/tickets/:id", permanent: false },
+      { source: "/admin/reports", destination: "/dashboard", permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${API_URL}/api/:path*` },

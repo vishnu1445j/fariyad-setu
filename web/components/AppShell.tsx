@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { homeFor, useAuth } from "@/lib/auth";
+import { citizenSession } from "@/lib/citizen";
 import { useI18n } from "@/lib/i18n";
 import type { Officer } from "@/lib/types";
 
@@ -26,7 +27,8 @@ export function AppShell({ children, roles }: {
   // Navigation is a side effect - it belongs in an effect, never in render.
   useEffect(() => {
     if (checking) return;
-    if (!officer) router.replace("/login");
+    // A citizen (signed in on this phone, no officer here) belongs in the citizen app.
+    if (!officer) router.replace(citizenSession.token() ? "/citizen" : "/login");
     else if (officer.mustChangePassword) router.replace("/change-password");
     else if (wrongRole) router.replace(homeFor(officer));
   }, [checking, officer, wrongRole, router]);
