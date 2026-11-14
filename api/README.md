@@ -56,6 +56,8 @@ Still to come: demo polish and metrics (Step 9).
 | Method | Route | Who |
 |---|---|---|
 | POST | `/api/auth/login` | anyone |
+| GET | `/api/auth/signup-options` | anyone (roles, jurisdictions, branches) |
+| POST | `/api/auth/signup` | anyone (officer sign-up, email + password) |
 | GET | `/api/auth/me` | officer |
 | POST | `/api/tickets` | anyone (the citizen app and the operator console) |
 | POST | `/api/tickets/voice` | anyone — multipart: `audio`, `mobile`, `villageCode`, optional `subCategoryCode` |

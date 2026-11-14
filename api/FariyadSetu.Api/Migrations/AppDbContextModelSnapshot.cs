@@ -705,7 +705,9 @@ namespace FariyadSetu.Api.Migrations
                         .HasDatabaseName("ix_officer_code");
 
                     b.HasIndex("Email")
-                        .HasDatabaseName("ix_officer_email");
+                        .IsUnique()
+                        .HasDatabaseName("ix_officer_email")
+                        .HasFilter("email IS NOT NULL");
 
                     b.HasIndex("JurisdictionId", "BranchId")
                         .HasDatabaseName("ix_officer_jurisdiction_id_branch_id");

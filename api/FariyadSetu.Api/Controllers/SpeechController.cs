@@ -38,11 +38,7 @@ public class SpeechController : ControllerBase
     public ActionResult<AppConfigDto> Config()
     {
         var demo = _config["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
-        var password = _config["DEMO_OFFICER_PASSWORD"];
-        return Ok(new AppConfigDto(demo, typeof(Program).Assembly.GetName().Version?.ToString() ?? "1.0")
-        {
-            OneClickDemoLogin = demo && (string.IsNullOrWhiteSpace(password) || password == "demo1234")
-        });
+        return Ok(new AppConfigDto(demo, typeof(Program).Assembly.GetName().Version?.ToString() ?? "1.0"));
     }
 
     /// <summary>

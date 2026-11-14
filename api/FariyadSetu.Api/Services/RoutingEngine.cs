@@ -155,13 +155,14 @@ public class RoutingEngine : IRoutingEngine
     private async Task<Officer?> FindOfficerAsync(
         Jurisdiction jurisdiction, Guid branchId, RoutingLevel level, CancellationToken ct)
     {
-        var exact = await _db.Officers.FirstOrDefaultAsync(
+        // A real officer (signed up, IsSample = false) takes the desk over from the sample one.
+        var exact = await _db.Officers.OrderBy(o => o.IsSample).FirstOrDefaultAsync(
             o => o.JurisdictionId == jurisdiction.Id && o.BranchId == branchId && o.IsActive, ct);
         if (exact is not null) return exact;
 
         if (level == RoutingLevel.GramPanchayat)
         {
-            var talati = await _db.Officers.FirstOrDefaultAsync(
+            var talati = await _db.Officers.OrderBy(o => o.IsSample).FirstOrDefaultAsync(
                 o => o.JurisdictionId == jurisdiction.Id && o.Role == OfficerRole.Talati && o.IsActive, ct);
             if (talati is not null) return talati;
         }
@@ -176,7 +177,7 @@ public class RoutingEngine : IRoutingEngine
 
         if (head is not null)
         {
-            return await _db.Officers.FirstOrDefaultAsync(
+            return await _db.Officers.OrderBy(o => o.IsSample).FirstOrDefaultAsync(
                 o => o.JurisdictionId == jurisdiction.Id && o.Role == head.Value && o.IsActive, ct);
         }
 

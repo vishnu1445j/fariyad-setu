@@ -113,8 +113,10 @@ powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1
 
 ### 8. Look around
 
-Open **http://localhost:3000**. The sign-in page has one-click demo users (password
-`demo1234`, all sample officers):
+Open **http://localhost:3000**. Officers sign in with **email + password**; a new officer
+creates an account at **/signup** (name, email, password, role, area - it works at once, no
+approval). The seeded sample officers below also work: type the code as the username, with the
+password `demo1234` (the sign-in page no longer shows them):
 
 | User | Sees |
 |---|---|

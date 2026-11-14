@@ -191,8 +191,14 @@ export interface FastForwardResult {
 export interface AppConfig {
   demoMode: boolean;
   version: string;
-  /** False on a public server with its own officer password: the buttons fill the username only. */
-  oneClickDemoLogin: boolean;
+}
+
+/** GET /api/auth/signup-options */
+export interface SignupOptions {
+  roles: { code: string; nameGu: string; nameEn: string; levels: string[]; needsBranch: boolean }[];
+  jurisdictions: { code: string; level: string; nameGu: string; nameEn: string; parentCode: string | null; isSample: boolean }[];
+  branches: { code: string; nameGu: string; nameEn: string; levels: string[] }[];
+  minPasswordLength: number;
 }
 
 export interface TicketPing {

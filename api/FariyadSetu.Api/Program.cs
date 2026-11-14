@@ -48,6 +48,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IFieldProtector>(_ => new FieldProtector(encryptionKey));
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddScoped<IOfficerSignupService, OfficerSignupService>();
 builder.Services.AddSingleton<IJwtTokenService>(_ => new JwtTokenService(jwtSecret));
 
 // The in-process event bus that stands in for Redis. Singleton: one bus for the whole API.

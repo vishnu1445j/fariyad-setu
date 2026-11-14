@@ -208,8 +208,12 @@ cd /opt/fariyad-setu && bash infra/linux/gen-secrets.sh
 This creates `infra/.env` (mode 600) and fills `DB_PASSWORD`, `JWT_SECRET`,
 `ENCRYPTION_KEY`, the VAPID push keys, and a **private `DEMO_OFFICER_PASSWORD`**. On a
 public server, the sample officers must not keep `demo1234`, or anyone could sign in as the
-DDO and press Reset in the middle of the demo. With a private password, the sign-in page's demo
-buttons only fill in the username.
+DDO and press Reset in the middle of the demo. The sign-in page does not show the sample
+officers or any password; real officers create their own account at `/signup`.
+
+**Officer sign-up has no approval step** (decided 2026-11-14): on a public URL, anyone who
+finds `/signup` can make themselves a TDO or DDO and see that area's complaints. Keep the URL
+to the team during the demo, and see open question 2.8 before real use.
 
 Edit three values (`nano infra/.env`):
 

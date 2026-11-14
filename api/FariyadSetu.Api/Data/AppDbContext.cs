@@ -77,7 +77,8 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Jurisdiction).WithMany().HasForeignKey(x => x.JurisdictionId).OnDelete(DeleteBehavior.Restrict);
             // The routing engine asks exactly this question: who holds this branch here?
             e.HasIndex(x => new { x.JurisdictionId, x.BranchId });
-            e.HasIndex(x => x.Email);
+            // One account per email: officers sign in with it (sign-up stores it lower-cased).
+            e.HasIndex(x => x.Email).IsUnique().HasFilter("email IS NOT NULL");
         });
 
         b.Entity<Category>(e =>

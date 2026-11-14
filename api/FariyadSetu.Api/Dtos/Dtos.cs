@@ -7,6 +7,17 @@ namespace FariyadSetu.Api.Dtos;
 
 public record LoginRequest(string Username, string Password);
 
+/// <summary>What the sign-up page offers: roles, the jurisdictions each role can hold, and branches.</summary>
+public record SignupOptionsDto(
+    IReadOnlyList<SignupRoleDto> Roles,
+    IReadOnlyList<SignupJurisdictionDto> Jurisdictions,
+    IReadOnlyList<SignupBranchDto> Branches,
+    int MinPasswordLength);
+
+public record SignupRoleDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels, bool NeedsBranch);
+public record SignupJurisdictionDto(string Code, string Level, string NameGu, string NameEn, string? ParentCode, bool IsSample);
+public record SignupBranchDto(string Code, string NameGu, string NameEn, IReadOnlyList<string> Levels);
+
 public record LoginResponse(
     string Token,
     DateTimeOffset ExpiresAt,
@@ -172,15 +183,7 @@ public record GeoPointDto(double Lat, double Lng, double? AccuracyM);
 public record AttachmentDto(Guid Id, string Kind, string FileName, string ContentType, long SizeBytes, DateTimeOffset CreatedAt);
 
 /// <summary>What the web app needs to know before anyone signs in.</summary>
-public record AppConfigDto(bool DemoMode, string Version)
-{
-    /// <summary>
-    /// True when the sample officers still use the published default password, so the sign-in
-    /// page may offer one-click demo logins. False on a public server with its own
-    /// DEMO_OFFICER_PASSWORD: the buttons then only fill in the username (Step 10).
-    /// </summary>
-    public bool OneClickDemoLogin { get; init; }
-}
+public record AppConfigDto(bool DemoMode, string Version);
 
 public record AiPredictionDto(
     string Engine,

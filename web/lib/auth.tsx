@@ -13,6 +13,8 @@ interface Auth {
   /** True until the first /api/auth/me check has answered. */
   checking: boolean;
   signIn: (username: string, password: string) => Promise<Officer>;
+  /** Officer sign-up (POST /api/auth/signup); signs the new officer in. */
+  signUp: (form: Record<string, string | null>) => Promise<Officer>;
   signOut: () => void;
 }
 
@@ -52,7 +54,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.officer;
   }, []);
 
-  const value = useMemo(() => ({ officer, checking, signIn, signOut }), [officer, checking, signIn, signOut]);
+  const signUp = useCallback(async (form: Record<string, string | null>) => {
+    const res = await post<LoginResponse>("/api/auth/signup", form);
+    setToken(res.token);
+    setOfficer(res.officer);
+    return res.officer;
+  }, []);
+
+  const value = useMemo(() => ({ officer, checking, signIn, signUp, signOut }), [officer, checking, signIn, signUp, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
