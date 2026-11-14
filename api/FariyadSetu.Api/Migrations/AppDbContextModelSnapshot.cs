@@ -1130,6 +1130,194 @@ namespace FariyadSetu.Api.Migrations
                     b.ToTable("ticket_event");
                 });
 
+            modelBuilder.Entity("FariyadSetu.Api.Domain.TicketFact", b =>
+                {
+                    b.Property<double?>("AiConfidence")
+                        .HasColumnType("double precision")
+                        .HasColumnName("ai_confidence");
+
+                    b.Property<string>("AiEngine")
+                        .HasColumnType("text")
+                        .HasColumnName("ai_engine");
+
+                    b.Property<string>("AssignedJurisdictionNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("assigned_jurisdiction_name_gu");
+
+                    b.Property<string>("BranchCode")
+                        .HasColumnType("text")
+                        .HasColumnName("branch_code");
+
+                    b.Property<string>("BranchNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("branch_name_en");
+
+                    b.Property<string>("BranchNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("branch_name_gu");
+
+                    b.Property<string>("CategoryCode")
+                        .HasColumnType("text")
+                        .HasColumnName("category_code");
+
+                    b.Property<string>("CategoryNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("category_name_en");
+
+                    b.Property<string>("CategoryNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("category_name_gu");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DisposedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("disposed_at");
+
+                    b.Property<DateTimeOffset?>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<int>("EscalationLevel")
+                        .HasColumnType("integer")
+                        .HasColumnName("escalation_level");
+
+                    b.Property<bool>("IsDisposed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_disposed");
+
+                    b.Property<bool>("IsDuplicate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_duplicate");
+
+                    b.Property<bool?>("IsSatisfied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_satisfied");
+
+                    b.Property<double?>("Lat")
+                        .HasColumnType("double precision")
+                        .HasColumnName("lat");
+
+                    b.Property<double?>("Lng")
+                        .HasColumnType("double precision")
+                        .HasColumnName("lng");
+
+                    b.Property<string>("OfficerCode")
+                        .HasColumnType("text")
+                        .HasColumnName("officer_code");
+
+                    b.Property<Guid?>("OfficerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("officer_id");
+
+                    b.Property<string>("OfficerNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("officer_name_en");
+
+                    b.Property<string>("OfficerNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("officer_name_gu");
+
+                    b.Property<DateTimeOffset?>("PausedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTimeOffset>("RefreshedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refreshed_at");
+
+                    b.Property<int>("ReopenCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("reopen_count");
+
+                    b.Property<string>("SafetyOverrideCode")
+                        .HasColumnType("text")
+                        .HasColumnName("safety_override_code");
+
+                    b.Property<int?>("SlaDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("sla_days");
+
+                    b.Property<string>("SlaStage")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sla_stage");
+
+                    b.Property<DateTimeOffset?>("SlaStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubCategoryCode")
+                        .HasColumnType("text")
+                        .HasColumnName("sub_category_code");
+
+                    b.Property<string>("SubCategoryNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("sub_category_name_en");
+
+                    b.Property<string>("SubCategoryNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("sub_category_name_gu");
+
+                    b.Property<string>("TalukaCode")
+                        .HasColumnType("text")
+                        .HasColumnName("taluka_code");
+
+                    b.Property<string>("TalukaNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("taluka_name_en");
+
+                    b.Property<string>("TalukaNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("taluka_name_gu");
+
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.Property<string>("TicketNo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ticket_no");
+
+                    b.Property<string>("VillageCode")
+                        .HasColumnType("text")
+                        .HasColumnName("village_code");
+
+                    b.Property<Guid?>("VillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("village_id");
+
+                    b.Property<string>("VillageNameEn")
+                        .HasColumnType("text")
+                        .HasColumnName("village_name_en");
+
+                    b.Property<string>("VillageNameGu")
+                        .HasColumnType("text")
+                        .HasColumnName("village_name_gu");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("mv_ticket_facts", (string)null);
+                });
+
             modelBuilder.Entity("FariyadSetu.Api.Domain.TicketSequence", b =>
                 {
                     b.Property<int>("Year")

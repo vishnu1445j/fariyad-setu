@@ -99,6 +99,8 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | 6.4 | **Retention**: how long are complaints and attachments kept? | Nothing is deleted today. | ⬜ |
 | 6.5 | Who may see the **public status page**, and what may it show? | Currently: timeline only, no personal data. | ⬜ |
 | 6.6 | Is there an existing **grievance number series** we must match, instead of `BTD-YY-NNNNN`? | Ticket numbering is in Step 2. | ⬜ |
+| 6.8 | Which **dashboard numbers** does the DDO report upward, and how are they defined there? We use "% within SLA" = disposed on time + pending still in time, of all complaints with a deadline (`api/README.md`). If the state portal defines it differently, we should match it. | Headline KPI in Step 6. | ⬜ |
+| 6.9 | Does the weekly report have a **fixed format** (a CM-dashboard or SWAGAT review sheet) the office must submit? | The PDF layout is our own. | ⬜ |
 | 6.7 | For production messaging: does the office have a **DLT-registered SMS sender ID**, or an approved WhatsApp Business account? | The demo uses an Android phone gateway; production needs one of these. | ⬜ |
 
 ---
@@ -113,3 +115,5 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | **Sample village names are visibly fake** ("નમૂના ગામ બોટાદ-૧"). | CLAUDE.md forbids presenting invented villages as real data. Replacing them is question 1.1. |
 | **Officer phone numbers are fake** (`99999xxxxx`) and emails use `example.com`. | No real contact details in the repo. |
 | **Festival holidays are omitted rather than guessed.** | A wrong holiday silently shifts every SLA due date. See 4.1. |
+| **PDF via QuestPDF (Community licence), Excel via ClosedXML (MIT).** | Both free and native .NET. QuestPDF's Community licence is free for organisations under USD 1M annual revenue - a government office using it in production should confirm it qualifies, or switch library. |
+| **Map tiles from the public OpenStreetMap server.** | Free and no key; fine for a demo. Production traffic should use a self-hosted or paid tile source, per OSM's tile usage policy. |

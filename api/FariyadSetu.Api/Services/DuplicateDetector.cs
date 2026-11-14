@@ -64,6 +64,10 @@ public class DuplicateDetector : IDuplicateDetector
                         && t.VillageId == ticket.VillageId
                         && t.SubCategoryId == ticket.SubCategoryId
                         && t.CreatedAt >= since
+                        // Only an EARLIER complaint can be the original. Without this, a ticket
+                        // filed with a past date (sample data, a SWAGAT import) could be linked
+                        // to one that did not exist yet when it was filed.
+                        && t.CreatedAt <= ticket.CreatedAt
                         && t.DuplicateOfId == null                 // link to the original, not to a copy
                         && t.Status != TicketStatus.Resolved
                         && t.Status != TicketStatus.Closed)

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useAuth } from "@/lib/auth";
+import { homeFor, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import type { Officer } from "@/lib/types";
 
@@ -27,7 +27,7 @@ export function AppShell({ children, roles }: {
   useEffect(() => {
     if (checking) return;
     if (!officer) router.replace("/login");
-    else if (wrongRole) router.replace(officer.role === "Operator" ? "/operator" : "/officer");
+    else if (wrongRole) router.replace(homeFor(officer));
   }, [checking, officer, wrongRole, router]);
 
   if (checking || !officer || wrongRole) {
@@ -35,7 +35,9 @@ export function AppShell({ children, roles }: {
   }
 
   const canOperate = ["Operator", "Admin", "Tdo", "Ddo"].includes(officer.role);
+  const seesDashboard = ["Ddo", "Tdo", "Admin"].includes(officer.role);
   const nav = [
+    { href: "/dashboard", label: t("navDashboard"), show: seesDashboard },
     { href: "/officer", label: t("navQueue"), show: officer.role !== "Operator" },
     { href: "/operator", label: t("navOperator"), show: canOperate },
   ].filter((n) => n.show);

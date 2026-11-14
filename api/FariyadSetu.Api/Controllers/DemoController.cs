@@ -19,13 +19,15 @@ public class DemoController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IDemoService _demo;
+    private readonly SampleTicketSeeder _sample;
     private readonly TimeProvider _time;
     private readonly bool _demoMode;
 
-    public DemoController(AppDbContext db, IDemoService demo, TimeProvider time, IConfiguration config)
+    public DemoController(AppDbContext db, IDemoService demo, SampleTicketSeeder sample, TimeProvider time, IConfiguration config)
     {
         _db = db;
         _demo = demo;
+        _sample = sample;
         _time = time;
         _demoMode = config["DEMO_MODE"]?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
     }
@@ -83,20 +85,37 @@ public class DemoController : ControllerBase
     }
 
     /// <summary>
-    /// Back to a clean, rehearsable state: every ticket, citizen and message is deleted,
-    /// numbering restarts at 00001 and the masters are re-seeded from /data.
+    /// Back to a clean, rehearsable state: every ticket, citizen and message is deleted, the
+    /// masters are re-seeded from /data, and - unless sampleTickets is 0 - the dashboard's
+    /// 60 days of SAMPLE history is generated again, so every rehearsal starts the same.
     /// </summary>
     [HttpPost("reset")]
     [ProducesResponseType(typeof(DemoResetResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<DemoResetResultDto>> Reset(CancellationToken ct)
+    public async Task<ActionResult<DemoResetResultDto>> Reset([FromQuery] int sampleTickets = 300, CancellationToken ct = default)
     {
         if (!_demoMode) return NotFound();
+        if (sampleTickets is < 0 or > 2000) return BadRequest(new { error = "sampleTickets must be between 0 and 2000." });
 
         var result = await _demo.ResetAsync(ct);
+        var sample = sampleTickets > 0 ? await _sample.SeedAsync(sampleTickets, ct) : null;
 
         return Ok(new DemoResetResultDto(
             result.Tickets, result.Citizens, result.Events,
-            "Demo data cleared and masters re-seeded. The next complaint will be number 00001."));
+            sample is null
+                ? "Demo data cleared and masters re-seeded. The next complaint will be number 00001."
+                : $"Demo data cleared; {sample.Created} SAMPLE complaints regenerated over 60 days ({sample.Seconds}s, " +
+                  $"{sample.Failed} failed steps, classified by {sample.Engine}). " +
+                  $"The next complaint will be number {sample.Created + 1:D5}."));
+    }
+
+    /// <summary>Adds SAMPLE history without clearing anything. For filling an empty database.</summary>
+    [HttpPost("seed-sample")]
+    [ProducesResponseType(typeof(SampleSeedResult), StatusCodes.Status200OK)]
+    public async Task<ActionResult<SampleSeedResult>> SeedSample([FromQuery] int count = 300, CancellationToken ct = default)
+    {
+        if (!_demoMode) return NotFound();
+        if (count is < 1 or > 2000) return BadRequest(new { error = "count must be between 1 and 2000." });
+        return Ok(await _sample.SeedAsync(count, ct));
     }
 }

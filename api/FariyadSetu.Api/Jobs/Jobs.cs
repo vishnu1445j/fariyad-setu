@@ -126,6 +126,25 @@ public class PendencyDigestJob
 }
 
 /// <summary>
+/// Rebuilds the dashboard's materialised view every 10 minutes (PROMPTS.md Step 6). The
+/// dashboard also has a "refresh now" button, and the demo controls refresh after they act,
+/// so a jury never waits ten minutes to see a change.
+/// </summary>
+public class DashboardRefreshJob
+{
+    public const string Id = "dashboard-refresh";
+    public const string Cron = "*/10 * * * *";
+
+    private readonly IDashboardService _dashboard;
+
+    public DashboardRefreshJob(IDashboardService dashboard) => _dashboard = dashboard;
+
+    [DisableConcurrentExecution(timeoutInSeconds: 120)]
+    [AutomaticRetry(Attempts = 0)]
+    public Task RunAsync() => _dashboard.RefreshAsync();
+}
+
+/// <summary>
 /// Who may open /hangfire.
 ///
 /// A signed-in Admin always can. A browser cannot attach a bearer token to a plain page

@@ -92,3 +92,28 @@ export async function fetchObjectUrl(path: string): Promise<string> {
   if (!res.ok) throw await readError(res);
   return URL.createObjectURL(await res.blob());
 }
+
+/**
+ * Downloads a protected file (the weekly PDF, an Excel export). A plain <a href> cannot send
+ * the bearer token, so the file is fetched here and handed to the browser as a download.
+ */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw await readError(res);
+
+  // Use the server's file name (it carries the period), else ours.
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+  const name = match ? decodeURIComponent(match[1]) : fallbackName;
+
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // Give the browser a moment to start the download before the URL goes away.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

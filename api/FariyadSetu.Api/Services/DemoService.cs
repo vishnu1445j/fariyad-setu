@@ -30,18 +30,21 @@ public class DemoService : IDemoService
     private readonly IWorkingDayCalculator _workingDays;
     private readonly IEscalationService _escalation;
     private readonly DataSeeder _seeder;
+    private readonly IDashboardService _dashboard;
     private readonly TimeProvider _time;
     private readonly ILogger<DemoService> _log;
 
     public DemoService(
         AppDbContext db, ISlaClock clock, IWorkingDayCalculator workingDays,
-        IEscalationService escalation, DataSeeder seeder, TimeProvider time, ILogger<DemoService> log)
+        IEscalationService escalation, DataSeeder seeder, IDashboardService dashboard,
+        TimeProvider time, ILogger<DemoService> log)
     {
         _db = db;
         _clock = clock;
         _workingDays = workingDays;
         _escalation = escalation;
         _seeder = seeder;
+        _dashboard = dashboard;
         _time = time;
         _log = log;
     }
@@ -148,6 +151,9 @@ public class DemoService : IDemoService
         // The real check, not a simulation of one.
         var steps = await _escalation.CheckTicketAsync(ticket.Id, ct);
 
+        // So the dashboard shows the change now, not at the next 10-minute refresh.
+        await _dashboard.RefreshAsync(ct);
+
         return new FastForwardResult(ticket, steps, now.AddMilliseconds(-10));
     }
 
@@ -204,6 +210,7 @@ public class DemoService : IDemoService
 
         // Masters back to what /data says, in case a rehearsal edited a rule or an officer.
         await _seeder.SeedAsync(ct);
+        await _dashboard.RefreshAsync(ct);
 
         return new ResetResult(tickets, citizens, events);
     }

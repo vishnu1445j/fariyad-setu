@@ -13,7 +13,7 @@ Tests: `dotnet test` (186 tests).
 
 ---
 
-## What exists now (Steps 2 to 5)
+## What exists now (Steps 2 to 6)
 
 | | |
 |---|---|
@@ -35,7 +35,11 @@ Tests: `dotnet test` (186 tests).
 | **Live updates** | SignalR hub at `/hubs/tickets`, fed by the event bus; sends ids only |
 | **Attachments** | Voice notes, scans, photos and proof-of-work photos, stored under `uploads/`, served only to officers who may see the ticket |
 
-Still to come: dashboard endpoints (Step 6), chat and notifications (Steps 7–8).
+| **Dashboard** | One materialised view `mv_ticket_facts` (one row per ticket, joined to every master), refreshed every 10 min by Hangfire, after each demo action and by `POST /api/dashboard/refresh`; all widgets computed from one snapshot in `DashboardCalculator` |
+| **Reports** | Weekly PDF (QuestPDF, Community licence) and an Excel export of every list (ClosedXML). No citizen data in either |
+| **Sample history** | `POST /demo/reset` regenerates 300 SAMPLE complaints over 60 days through the real pipeline (routing, SLA, escalation, duplicates), incl. a drinking-water cluster in two sample Gadhada villages |
+
+Still to come: chat and notifications (Steps 7–8).
 
 ## Endpoints
 
@@ -60,6 +64,12 @@ Still to come: dashboard endpoints (Step 6), chat and notifications (Steps 7–8
 | GET | `/api/masters/sub-categories`, `/villages`, `/branches` | anyone |
 | POST | `/demo/fast-forward` | officer, `DEMO_MODE` only (404 otherwise) |
 | POST | `/demo/reset` | officer, `DEMO_MODE` only (404 otherwise) |
+| GET | `/api/dashboard` | DDO, Admin, TDO (TDO always held to own taluka) — every widget in one answer |
+| GET | `/api/dashboard/kpis`, `/ageing`, `/matrix`, `/heatmap`, `/pendency?by=officer\|branch`, `/hotspots`, `/ai-health`, `/options` | same — one widget each |
+| POST | `/api/dashboard/refresh` | DDO, Admin — rebuild the view now |
+| GET | `/api/dashboard/report.pdf` | DDO, Admin, TDO — weekly report; last 7 days unless `from`/`to` given |
+| GET | `/api/dashboard/export.xlsx?list=` | same — `pendency-officer`, `pendency-branch`, `hotspots`, `matrix`, `villages`, `ageing`, `tickets` |
+| POST | `/demo/seed-sample?count=300` | officer, `DEMO_MODE` only — add SAMPLE history without clearing |
 | GET | `/hangfire` | Admin; in `DEMO_MODE` also this laptop itself (loopback only) |
 | GET | `/health` | anyone |
 
@@ -142,6 +152,29 @@ as if the complaint had been filed earlier, then runs the real escalation check.
 moves a ticket backwards, and it writes a `ડેમો: ઘડિયાળ આગળ વધારી` row to the timeline so a
 demo-aged ticket can never be mistaken for a real one. `POST /demo/reset` deletes every
 ticket and citizen, restarts numbering at 00001 and re-seeds the masters.
+
+## The dashboard's numbers
+
+Filters on every dashboard route: `from`, `to` (IST dates, on the day the complaint was
+**received**; default the last 30 days), `taluka`, `branch`, `category` (codes from `/options`).
+
+| Number | Definition |
+|---|---|
+| **% within SLA** (headline) | (disposed by their deadline + pending and not yet past it) ÷ all complaints with a deadline. A paused clock is judged where it stopped. Triage tickets (no deadline yet) are left out |
+| Disposed on time | Of the disposed only, how many by their deadline |
+| Pending / Disposed / Overdue | Duplicates are counted as *received* but not as separate work: they share the original's desk and deadline |
+| Avg days | Received → resolved, calendar days, disposed only |
+| Reopened % | Ever reopened ÷ ever resolved |
+| Satisfied % | 👍 ÷ (👍 + 👎), latest feedback per ticket |
+| Ageing buckets | Pending work by share of SLA used: < 50%, 50–80%, 80–100%, overdue (L1), 3+ working days late (L2), paused, triage — the escalation ladder's own thresholds |
+| Hotspot | The same sub-category in the same village 3+ times in the period (copies included - they *are* complaints) |
+| Auto-routed % | AI answer (rules or LLM) at confidence ≥ 0.75 ÷ all analysed |
+
+The PDF uses the Gujarati fonts Windows ships (Nirmala UI, Shruti). QuestPDF 2026.9+ does not
+use system fonts by default, so `DashboardReports` turns them on. On a server without a
+Gujarati font (e.g. a Linux VM), drop `NotoSansGujarati-*.ttf` next to the API binary —
+QuestPDF picks up font files in the app folder — or the report fails with "missing glyphs"
+rather than printing empty boxes.
 
 ## How it is put together
 

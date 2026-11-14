@@ -195,7 +195,8 @@ public sealed class TestWorld : IDisposable
     /// Fast-forward, which is what the tests exercise, never touches it.
     /// </summary>
     public DemoService Demo() =>
-        new(Db, Sla(), WorkingDays(), Escalation(), seeder: null!, Clock, NullLogger<DemoService>.Instance);
+        new(Db, Sla(), WorkingDays(), Escalation(), seeder: null!,
+            new DashboardService(Db, Clock, NullLogger<DashboardService>.Instance), Clock, NullLogger<DemoService>.Instance);
 
     /// <summary>A water complaint from the sample village: Gram Panchayat level, 2 working days, P1.</summary>
     public Task<Ticket> FileWaterComplaintAsync(string mobile = "9876543210") =>

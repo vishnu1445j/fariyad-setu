@@ -29,6 +29,9 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
+    /// <summary>The dashboard's read-only materialised view (mv_ticket_facts).</summary>
+    public DbSet<TicketFact> TicketFacts => Set<TicketFact>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
@@ -235,8 +238,23 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.Endpoint).IsUnique();
         });
 
+        // The dashboard view. EF never creates or migrates it - migration DashboardFacts
+        // does that in SQL - it only reads from it.
+        b.Entity<TicketFact>(e =>
+        {
+            e.HasNoKey();
+            e.ToTable((string?)null);   // a view only - never a table
+            e.ToView(TicketFactsView);
+            e.Property(x => x.Channel).HasConversion<string>();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.Property(x => x.Priority).HasConversion<string>();
+            e.Property(x => x.SlaStage).HasConversion<string>();
+        });
+
         ApplySnakeCaseNames(b);
     }
+
+    public const string TicketFactsView = "mv_ticket_facts";
 
     /// <summary>
     /// CLAUDE.md section 5 requires snake_case table and column names. EF Core has no built-in
@@ -246,9 +264,13 @@ public class AppDbContext : DbContext
     {
         foreach (IMutableEntityType entity in b.Model.GetEntityTypes())
         {
+            // Views (the dashboard facts) keep no table name at all - giving one here would
+            // make EF create a real table with that name in the next migration.
+            var isView = entity.GetViewName() is not null;
+
             // Use the CLR type name, not the DbSet name, so tables are singular and match
             // CLAUDE.md section 5 exactly: SubCategory -> sub_category, Ticket -> ticket.
-            if (entity.GetTableName() is not null)
+            if (!isView && entity.GetTableName() is not null)
             {
                 entity.SetTableName(ToSnakeCase(entity.ClrType.Name));
             }

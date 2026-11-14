@@ -19,7 +19,7 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · TanStack Quer
 | `/officer` | officers | The queue — colour-coded deadlines, filters, **live** updates | 5 ✅ |
 | `/officer/tickets/[id]` | officers | One ticket — voice note, transcript, AI prediction and confidence, routing, timeline, the actions the status machine allows, resolve with proof photo | 5 ✅ |
 | `/operator` | operators, TDO, DDO, admin | Quick entry for paper / phone / SWAGAT, scan-to-text, the triage queue with the AI's top 3 | 5 ✅ |
-| `/dashboard` | DDO | KPIs, SLA ageing, taluka × category, village heat map | 6 |
+| `/dashboard` | DDO, TDO (own taluka), admin | One filter row (period, taluka, branch, category) for: % within SLA headline + KPI strip, SLA ageing (Recharts), taluka × category matrix, village heat map (Leaflet + OSM), pendency worst first by officer / branch, recurring hotspots, AI health. Weekly PDF and an Excel button on every list | 6 ✅ |
 | `/citizen` | citizens | Installable chat-style PWA, voice complaints | 7 |
 | `/status` | public | Ticket number → timeline, no personal data | 7 |
 
@@ -60,9 +60,10 @@ outline, light theme only — the green / amber / red code was chosen for contra
 ## Files
 
 ```
-app/                 routes (login, officer, officer/tickets/[id], operator)
+app/                 routes (login, officer, officer/tickets/[id], operator, dashboard)
 app/providers.tsx    TanStack Query, language, auth, the live connection
 components/          AppShell (header + sign-in guard), badges, DemoPanel, AuthedMedia
+components/dashboard/ VillageMap (Leaflet, client-only) and viz.ts (every chart colour, one place)
 lib/api.ts           the one fetch wrapper; token handling; ApiError
 lib/auth.tsx         who is signed in
 lib/live.tsx         the shared SignalR connection
@@ -72,6 +73,12 @@ lib/format.ts        IST dates, category icons, the colour code
 ```
 
 ## Known
+
+- The village map's tiles come from OpenStreetMap's public tile server and **need internet**.
+  Offline the circles and tooltips still draw, on a grey background. Village positions are
+  sample data (approximate), like the villages themselves.
+- Leaflet is used directly, not through react-leaflet: under React 19's dev StrictMode,
+  react-leaflet's `MapContainer` broke on a full page load ("Map container is being reused").
 
 - `npm audit` reports two advisories, both in the PostCSS that Next.js bundles for
   **build-time** CSS processing. They need attacker-controlled CSS; the only CSS here is ours.

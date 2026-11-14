@@ -198,3 +198,70 @@ export interface TicketPing {
   escalationLevel: number;
   at: string;
 }
+
+// ---------------------------------------------------------------- DDO dashboard (Step 6)
+
+export interface DashboardFilter {
+  from: string; to: string;
+  taluka: string | null; branch: string | null; category: string | null;
+  /** A TDO only ever sees their own taluka, whatever they pick. */
+  scopedToOwnTaluka: boolean;
+}
+
+export interface Kpis {
+  received: number; duplicates: number; pending: number; disposed: number;
+  overdueNow: number; pendingP1: number;
+  withinSlaPct: number | null; disposedOnTimePct: number | null;
+  avgDaysToDispose: number | null; reopenedPct: number | null;
+  satisfactionPct: number | null; feedbackCount: number;
+}
+
+export interface AgeingBucket { key: string; labelGu: string; labelEn: string; count: number }
+export interface Axis { code: string; nameGu: string; nameEn: string }
+export interface MatrixCell { talukaCode: string; categoryCode: string; total: number; pending: number; overdue: number }
+
+export interface HeatmapPoint {
+  villageCode: string; nameGu: string; nameEn: string; talukaNameGu: string | null;
+  lat: number; lng: number; total: number; pending: number; overdue: number; duplicates: number;
+  topCategoryCode: string | null; isSample: boolean;
+}
+
+export interface PendencyRow {
+  key: string; nameGu: string; nameEn: string;
+  branchNameGu: string | null; jurisdictionNameGu: string | null;
+  pending: number; overdue: number; dueToday: number; avgPercentUsed: number;
+  oldestCreatedAt: string | null;
+}
+
+export interface Hotspot {
+  villageCode: string; villageNameGu: string; villageNameEn: string; talukaNameGu: string | null;
+  subCategoryCode: string; subCategoryNameGu: string; subCategoryNameEn: string; categoryCode: string | null;
+  complaints: number; pending: number; duplicates: number; p1: number;
+  firstAt: string; lastAt: string;
+}
+
+export interface AiEngineState { engine?: string; engines?: string[]; state?: string; note?: string | null }
+
+export interface AiHealth {
+  analysed: number;
+  engines: { engine: string; count: number }[];
+  autoRoutePct: number | null; avgConfidence: number | null;
+  triageBacklog: number; safetyOverrides: number;
+  /** What the AI service reports right now; null when it is not answering. */
+  service: { status?: string; classifier?: AiEngineState; embeddings?: AiEngineState; asr?: AiEngineState; ocr?: AiEngineState } | null;
+}
+
+export interface Dashboard {
+  filter: DashboardFilter;
+  dataAsOf: string | null;
+  kpis: Kpis;
+  ageing: AgeingBucket[];
+  matrix: { talukas: Axis[]; categories: Axis[]; cells: MatrixCell[] };
+  heatmap: HeatmapPoint[];
+  pendencyByOfficer: PendencyRow[];
+  pendencyByBranch: PendencyRow[];
+  hotspots: Hotspot[];
+  ai: AiHealth;
+}
+
+export interface DashboardOptions { talukas: Axis[]; branches: Axis[]; categories: Axis[] }

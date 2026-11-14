@@ -64,5 +64,7 @@ export function useAuth(): Auth {
 
 /** Where each role starts. */
 export function homeFor(officer: Officer): string {
+  // The DDO's (and TDO's) first question is "how is the district doing", not "what is on my desk".
+  if (officer.role === "Ddo" || officer.role === "Tdo") return "/dashboard";
   return officer.role === "Operator" ? "/operator" : "/officer";
 }

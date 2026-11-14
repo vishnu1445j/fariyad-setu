@@ -64,6 +64,9 @@ builder.Services.AddScoped<IEscalationService, EscalationService>();
 builder.Services.AddScoped<IDemoService, DemoService>();
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddScoped<ITicketDetailLoader, TicketDetailLoader>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<DashboardRefreshJob>();
+builder.Services.AddScoped<SampleTicketSeeder>();
 builder.Services.AddScoped<EscalationJob>();
 builder.Services.AddScoped<PendencyDigestJob>();
 builder.Services.AddScoped<IRoutingEngine, RoutingEngine>();
@@ -288,6 +291,10 @@ var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
 
 recurring.AddOrUpdate<EscalationJob>(
     EscalationJob.Id, job => job.RunAsync(), EscalationJob.Cron,
+    new RecurringJobOptions { TimeZone = india });
+
+recurring.AddOrUpdate<DashboardRefreshJob>(
+    DashboardRefreshJob.Id, job => job.RunAsync(), DashboardRefreshJob.Cron,
     new RecurringJobOptions { TimeZone = india });
 
 recurring.AddOrUpdate<PendencyDigestJob>(
