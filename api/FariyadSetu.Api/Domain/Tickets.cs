@@ -17,6 +17,13 @@ public class Citizen
 
     public string PreferredLanguage { get; set; } = "gu";
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// When this person last proved the number is theirs with an OTP (citizen app). Null for a
+    /// number an operator typed in. Real SMS (android_gateway) only ever go to verified numbers,
+    /// so a typo at the counter never texts a stranger.
+    /// </summary>
+    public DateTimeOffset? MobileVerifiedAt { get; set; }
 }
 
 public class Ticket
@@ -281,6 +288,16 @@ public class Notification
     public string? ToMasked { get; set; }
 
     public NotificationStatus Status { get; set; } = NotificationStatus.Pending;
+
+    /// <summary>
+    /// Who carried it: "chat", "webpush", "log", "android_gateway", or "log (not sent: ...)"
+    /// when a real SMS was deliberately held back. Shown in the demo panel.
+    /// </summary>
+    public string? Provider { get; set; }
+
+    /// <summary>For a push row, the push_subscription id; for an SMS, the gateway's message id.</summary>
+    public string? ProviderRef { get; set; }
+
     public int Attempt { get; set; }
     public string? Error { get; set; }
 

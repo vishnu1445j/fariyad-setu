@@ -31,13 +31,15 @@ public class CitizenController : ControllerBase
     private readonly IComplaintAnalyzer _analyzer;
     private readonly IAttachmentService _attachments;
     private readonly ICitizenChatWriter _chat;
+    private readonly IPushSender _push;
     private readonly TimeProvider _time;
 
     public CitizenController(
         AppDbContext db, IOtpService otp, IJwtTokenService jwt, IFieldProtector protector,
         ITicketService tickets, IComplaintAnalyzer analyzer, IAttachmentService attachments,
-        ICitizenChatWriter chat, TimeProvider time)
+        ICitizenChatWriter chat, IPushSender push, TimeProvider time)
     {
+        _push = push;
         _db = db;
         _otp = otp;
         _jwt = jwt;
@@ -56,9 +58,9 @@ public class CitizenController : ControllerBase
     [AllowAnonymous]
     [ProducesResponseType(typeof(OtpRequestResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(OtpRequestResultDto), StatusCodes.Status429TooManyRequests)]
-    public ActionResult<OtpRequestResultDto> RequestOtp(OtpRequestDto dto)
+    public async Task<ActionResult<OtpRequestResultDto>> RequestOtp(OtpRequestDto dto, CancellationToken ct)
     {
-        var r = _otp.Request(dto.Mobile);
+        var r = await _otp.RequestAsync(dto.Mobile, ct);
         var body = new OtpRequestResultDto(r.Sent, r.RetryAfterSeconds, r.DemoOtp, r.Error);
         if (r.Sent) return Ok(body);
         return r.RetryAfterSeconds > 0 ? StatusCode(StatusCodes.Status429TooManyRequests, body) : BadRequest(body);
@@ -85,6 +87,10 @@ public class CitizenController : ControllerBase
             _db.Citizens.Add(citizen);
             await _db.SaveChangesAsync(ct);
         }
+
+        // They have just proved the number is theirs: real SMS may go to it from now on.
+        citizen.MobileVerifiedAt = _time.GetUtcNow();
+        await _db.SaveChangesAsync(ct);
 
         var (token, expires) = _jwt.CreateCitizenToken(citizen);
         return Ok(new CitizenSessionDto(token, expires, Me(citizen)));
@@ -345,6 +351,64 @@ public class CitizenController : ControllerBase
         if (owner != citizenId) return NotFound();
 
         return PhysicalFile(found.Value.FullPath, found.Value.Attachment.ContentType, enableRangeProcessing: true);
+    }
+
+    // ------------------------------------------------------------------ Web Push (Step 8)
+
+    /// <summary>The VAPID public key the browser subscribes with. Null when push is not configured.</summary>
+    [HttpGet("push/key")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(PushKeyDto), StatusCodes.Status200OK)]
+    public ActionResult<PushKeyDto> PushKey() => Ok(new PushKeyDto(_push.Enabled ? _push.PublicKey : null));
+
+    /// <summary>
+    /// Saves this browser's push subscription for the signed-in citizen. The same endpoint
+    /// again (the app re-sends it on every start) just refreshes it - or moves it to whoever is
+    /// signed in now, if the phone changed hands.
+    /// </summary>
+    [HttpPost("push/subscribe")]
+    [Authorize(Policy = JwtTokenService.CitizenPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Subscribe(PushSubscribeDto dto, CancellationToken ct)
+    {
+        var citizen = await CurrentAsync(ct);
+        if (citizen is null) return Unauthorized();
+        if (!Uri.TryCreate(dto.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != "https")
+        {
+            return BadRequest(new { error = "Not a push endpoint." });
+        }
+
+        var sub = await _db.PushSubscriptions.FirstOrDefaultAsync(s => s.Endpoint == dto.Endpoint, ct);
+        if (sub is null)
+        {
+            sub = new PushSubscription { Endpoint = dto.Endpoint, CreatedAt = _time.GetUtcNow() };
+            _db.PushSubscriptions.Add(sub);
+        }
+        sub.CitizenId = citizen.Id;
+        sub.P256dh = dto.Keys.P256dh;
+        sub.Auth = dto.Keys.Auth;
+        sub.IsActive = true;
+
+        // Push and SMS are written in the language the app is set to.
+        if (dto.Lang is "gu" or "en") citizen.PreferredLanguage = dto.Lang;
+
+        await _db.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    [HttpPost("push/unsubscribe")]
+    [Authorize(Policy = JwtTokenService.CitizenPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Unsubscribe(PushUnsubscribeDto dto, CancellationToken ct)
+    {
+        var citizenId = User.CitizenId();
+        var sub = await _db.PushSubscriptions.FirstOrDefaultAsync(s => s.Endpoint == dto.Endpoint && s.CitizenId == citizenId, ct);
+        if (sub is not null)
+        {
+            sub.IsActive = false;
+            await _db.SaveChangesAsync(ct);
+        }
+        return NoContent();
     }
 
     // ------------------------------------------------------------------ helpers

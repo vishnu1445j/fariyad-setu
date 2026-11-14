@@ -13,7 +13,7 @@ Tests: `dotnet test` (186 tests).
 
 ---
 
-## What exists now (Steps 2 to 7)
+## What exists now (Steps 2 to 8)
 
 | | |
 |---|---|
@@ -45,7 +45,11 @@ Tests: `dotnet test` (186 tests).
 | **Offline resends** | The app sends a `clientRef` with each complaint; `(citizen_id, client_ref)` is unique, so a complaint resent from the phone's offline queue is recognised, not filed twice |
 | **GPS** | Optional `gps_lat` / `gps_lng` / `gps_accuracy_m` on the ticket, shown to the officer as an OpenStreetMap link |
 
-Still to come: Web Push and SMS (Step 8).
+| **Notifications** | `CitizenChatService` listens on the event bus; `NotificationService` plans Web Push (to every live subscription of the citizen) and SMS (for the key events in `data/templates.json`, or when push cannot reach the citizen), and officer SMS (assignment, 80% warning, L1 to the TDO, L2 to the DDO). Hangfire delivers each row; a failure is retried as a new row (30 s, 2 min), then a push falls back to SMS. A 404/410 from the push service switches the subscription off. Every attempt is a row in `notification` |
+| **SMS** | `ISmsProvider`: `log` (default) or `android_gateway` (docs/sms-gateway-setup.md). Real SMS only to citizens who verified their number by OTP; officer numbers are samples and go to the log. OTP codes go by SMS outside DEMO_MODE, masked in the log |
+| **Production stubs** | `DltSmsProvider`, `IChatChannel` with `WhatsAppChatChannel` / `TelegramChatChannel`, each `NotImplementedException` (docs/production-channels.md) |
+
+Still to come: demo polish and metrics (Step 9).
 
 ## Endpoints
 
@@ -84,6 +88,9 @@ Still to come: Web Push and SMS (Step 8).
 | POST | `/api/citizen/tickets/{no}/messages` | citizen — a reply; if the officer asked a question, this resumes the clock |
 | POST | `/api/citizen/tickets/{no}/feedback` | citizen — 👍 / 👎 once per resolution; 👎 within 7 days reopens |
 | GET | `/api/citizen/attachments/{id}` | citizen — their own recording / photo, or the officer's proof photo |
+| GET | `/api/citizen/push/key` | anyone - the VAPID public key, or null when push is off |
+| POST | `/api/citizen/push/subscribe`, `/api/citizen/push/unsubscribe` | citizen - the browser's PushSubscription JSON |
+| GET | `/demo/notifications?take=40` | officer, `DEMO_MODE` only - the demo panel's SMS and push log |
 | GET | `/hangfire` | Admin; in `DEMO_MODE` also this laptop itself (loopback only) |
 | GET | `/health` | anyone |
 

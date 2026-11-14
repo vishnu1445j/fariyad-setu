@@ -82,6 +82,26 @@ builder.Services.AddSingleton<IMessageTemplates>(sp =>
         ?? throw new InvalidOperationException("DataDir is not configured - is infra/.env present?")));
 builder.Services.AddScoped<ICitizenChatWriter, CitizenChatWriter>();
 builder.Services.AddHostedService<CitizenChatService>();
+
+// Notifications (Step 8): Web Push + SMS, delivered and retried by Hangfire.
+builder.Services.AddSingleton<IPushSender, WebPushSender>();
+var smsProvider = (builder.Configuration["SMS_PROVIDER"] ?? "log").Trim().ToLowerInvariant();
+if (smsProvider == AndroidGatewaySmsProvider.ProviderName && !string.IsNullOrWhiteSpace(builder.Configuration["SMS_GATEWAY_URL"]))
+{
+    builder.Services.AddHttpClient<AndroidGatewaySmsProvider>();
+    builder.Services.AddSingleton<ISmsProvider>(sp => sp.GetRequiredService<AndroidGatewaySmsProvider>());
+}
+else
+{
+    if (smsProvider != LogSmsProvider.ProviderName)
+    {
+        Log.Warning("SMS_PROVIDER={Provider} needs SMS_GATEWAY_URL; using the log provider instead", smsProvider);
+    }
+    builder.Services.AddSingleton<ISmsProvider, LogSmsProvider>();
+}
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<INotificationQueue, HangfireNotificationQueue>();
+builder.Services.AddScoped<NotificationDeliveryJob>();
 builder.Services.AddScoped<DataSeeder>();
 
 // The Python AI service (CLAUDE.md section 6). Internal only, on AI_URL. Every caller has a

@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, post } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import type { AppConfig, FastForwardResult, TicketListItem } from "@/lib/types";
+import { formatDateTime } from "@/lib/format";
+import type { AppConfig, DemoNotification, FastForwardResult, TicketListItem } from "@/lib/types";
 
 type Step = { label: "ff50" | "ff80" | "ff100" | "ffL2"; percent: number; days: number };
 const STEPS: Step[] = [
@@ -38,6 +39,15 @@ export function DemoPanel({ ticketNo, tickets }: {
     try { window.localStorage.setItem("fs.demoPanel", next ? "open" : "closed"); } catch { /* not remembered */ }
   };
   const [chosen, setChosen] = useState<string>("");
+  const [wide, setWide] = useState(false);
+
+  // The live "SMS & push log": every message sent or tried, so the jury sees it happen.
+  const log = useQuery({
+    queryKey: ["demo-notifications"],
+    queryFn: () => api<DemoNotification[]>("/demo/notifications?take=30"),
+    enabled: open && !!config.data?.demoMode,
+    refetchInterval: 3000,
+  });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -80,7 +90,7 @@ export function DemoPanel({ ticketNo, tickets }: {
   return (
     <aside
       aria-label={t("demoPanel")}
-      className="fixed bottom-4 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl bg-slate-900 text-white shadow-2xl"
+      className={`fixed bottom-4 right-4 z-30 ${wide ? "w-[34rem]" : "w-80"} max-w-[calc(100vw-2rem)] rounded-xl bg-slate-900 text-white shadow-2xl`}
     >
       <button
         onClick={() => setOpen(!open)}
@@ -127,9 +137,50 @@ export function DemoPanel({ ticketNo, tickets }: {
           </button>
 
           {message && <p role="status" className="rounded bg-white/10 p-2 text-xs">{message}</p>}
+
+          <div className="border-t border-white/10 pt-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm font-semibold">📨 {t("demoLog")}</span>
+              <button onClick={() => setWide(!wide)} className="text-xs text-white/70 underline">
+                {wide ? t("demoLogNarrow") : t("demoLogWide")}
+              </button>
+            </div>
+            <ul className={`space-y-2 overflow-y-auto pr-1 ${wide ? "max-h-[28rem]" : "max-h-64"}`} aria-live="polite">
+              {(log.data ?? []).length === 0 && <li className="text-xs text-white/60">{t("demoLogEmpty")}</li>}
+              {(log.data ?? []).map((n) => <LogRow key={n.id} n={n} />)}
+            </ul>
+          </div>
           <p className="text-[11px] text-white/50">{t("demoOnly")}</p>
         </div>
       )}
     </aside>
+  );
+}
+
+const statusTone: Record<DemoNotification["status"], string> = {
+  Sent: "bg-green-600", Failed: "bg-red-600", Skipped: "bg-slate-500", Pending: "bg-amber-500 text-slate-950",
+};
+
+function LogRow({ n }: { n: DemoNotification }) {
+  const { t, lang, pick } = useI18n();
+  const icon = n.channel === "Sms" ? "📱 SMS" : n.channel === "Push" ? "🔔 Push" : "💬 Chat";
+  return (
+    <li className="rounded-md bg-white/5 p-2 text-xs ring-1 ring-white/10">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-semibold">{icon}</span>
+        <span className="text-white/70">→ {n.audience === "officer" ? "👮" : "🙂"} {n.toMasked ?? ""}</span>
+        <span className={`rounded px-1.5 py-0.5 font-semibold ${statusTone[n.status]}`}>{n.status}</span>
+        {n.attempt > 1 && <span className="text-white/70">#{n.attempt}</span>}
+        <span className="ml-auto text-white/50">{formatDateTime(n.createdAt, lang)}</span>
+      </div>
+      <p className="mt-1 whitespace-pre-wrap text-[0.8rem] leading-snug text-white">{pick(n.bodyGu, n.bodyEn)}</p>
+      <div className="mt-1 flex flex-wrap gap-x-2 text-white/50">
+        <span>{n.templateKey}</span>
+        {n.ticketNo && <span>{n.ticketNo}</span>}
+        {n.provider && <span>via {n.provider}</span>}
+        {n.smsSegments != null && <span>{n.smsSegments} {t("demoLogSegments")}</span>}
+      </div>
+      {n.error && <p className="mt-1 text-amber-300">{n.error}</p>}
+    </li>
   );
 }

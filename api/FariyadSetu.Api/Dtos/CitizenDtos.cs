@@ -88,3 +88,15 @@ public record CitizenFileResultDto(
 public record CitizenReplyDto([Required] string Text);
 
 public record CitizenFeedbackDto(bool IsSatisfied, string? Comment);
+
+// ---------------------------------------------------------------- Web Push (Step 8)
+
+/// <summary>Null PublicKey: push is not configured (no VAPID keys) - the app then does not ask.</summary>
+public record PushKeyDto(string? PublicKey);
+
+public record PushKeysDto([Required] string P256dh, [Required] string Auth);
+
+/// <summary>Exactly what the browser's PushSubscription.toJSON() gives, plus the app language.</summary>
+public record PushSubscribeDto([Required] string Endpoint, [Required] PushKeysDto Keys, string? Lang);
+
+public record PushUnsubscribeDto([Required] string Endpoint);

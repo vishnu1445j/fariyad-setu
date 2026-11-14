@@ -228,6 +228,8 @@ public class AppDbContext : DbContext
             e.Property(x => x.TemplateKey).HasMaxLength(60);
             e.Property(x => x.ToMasked).HasMaxLength(20);
             e.Property(x => x.Error).HasMaxLength(1000);
+            e.Property(x => x.Provider).HasMaxLength(80);
+            e.Property(x => x.ProviderRef).HasMaxLength(100);
             e.HasOne(x => x.Ticket).WithMany().HasForeignKey(x => x.TicketId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => new { x.Status, x.CreatedAt });
         });

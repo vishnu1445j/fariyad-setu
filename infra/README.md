@@ -7,6 +7,7 @@ a Windows service and each application service runs in its own terminal.
 
 | Script | What it does |
 |---|---|
+| `gen-vapid.ps1` | Generates the VAPID key pair for Web Push into `infra/.env` (never replaces existing keys without `-Force`). |
 | `gen-secrets.ps1` | Creates `infra/.env` from `.env.example` and fills the blank `DB_PASSWORD`, `JWT_SECRET` and `ENCRYPTION_KEY`. Never overwrites a value that is already set. |
 | `db-setup.ps1` | Creates the `fariyad` role and database in the local PostgreSQL, then proves the login works. Safe to re-run. |
 | `run-all.ps1` | Checks PostgreSQL, then starts api / ai / web in separate windows. Skips services that have not been built yet. `-Only api,ai` starts a subset. `-LanHttps` serves the web app over HTTPS on the Wi-Fi (after `lan-https.ps1`). `-Prod` builds and serves the production web app - use it with `tunnel.ps1`. |

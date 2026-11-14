@@ -18,12 +18,19 @@ public interface IMessageTemplates
 
     bool Has(string templateKey, string field);
 
+    /// <summary>The template's "channels" list (chat, push, sms); empty if unknown.</summary>
+    IReadOnlyList<string> Channels(string templateKey);
+
+    /// <summary>The template's "audience": citizen, officer, tdo or ddo; null if unknown.</summary>
+    string? Audience(string templateKey);
+
     string Version { get; }
 }
 
 public partial class MessageTemplates : IMessageTemplates
 {
     private readonly Dictionary<string, Dictionary<string, string>> _events = new();
+    private readonly Dictionary<string, IReadOnlyList<string>> _channels = new();
 
     public string Version { get; } = "unknown";
 
@@ -38,12 +45,22 @@ public partial class MessageTemplates : IMessageTemplates
             foreach (var f in ev.Value.EnumerateObject())
             {
                 if (f.Value.ValueKind == JsonValueKind.String) fields[f.Name] = f.Value.GetString()!;
+                if (f.Name == "channels" && f.Value.ValueKind == JsonValueKind.Array)
+                {
+                    _channels[ev.Name] = f.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToList();
+                }
             }
             _events[ev.Name] = fields;
         }
     }
 
     public static MessageTemplates FromDataDir(string dataDir) => new(Path.Combine(dataDir, "templates.json"));
+
+    public IReadOnlyList<string> Channels(string templateKey) =>
+        _channels.TryGetValue(templateKey, out var c) ? c : Array.Empty<string>();
+
+    public string? Audience(string templateKey) =>
+        _events.TryGetValue(templateKey, out var f) && f.TryGetValue("audience", out var a) ? a : null;
 
     public bool Has(string templateKey, string field) =>
         _events.TryGetValue(templateKey, out var f) && f.ContainsKey(field);

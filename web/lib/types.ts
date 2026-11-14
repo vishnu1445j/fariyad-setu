@@ -267,3 +267,13 @@ export interface Dashboard {
 }
 
 export interface DashboardOptions { talukas: Axis[]; branches: Axis[]; categories: Axis[] }
+
+/** One row of the demo panel's "SMS & push log" (GET /demo/notifications). */
+export interface DemoNotification {
+  id: string; createdAt: string; sentAt: string | null;
+  channel: "Push" | "Sms" | "Chat"; templateKey: string;
+  bodyGu: string | null; bodyEn: string | null; toMasked: string | null;
+  provider: string | null; status: "Pending" | "Sent" | "Failed" | "Skipped";
+  attempt: number; error: string | null; ticketNo: string | null;
+  audience: "citizen" | "officer"; smsSegments: number | null;
+}

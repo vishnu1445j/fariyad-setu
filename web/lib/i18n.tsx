@@ -27,6 +27,13 @@ const dict = {
   navOperator: { gu: "ઓપરેટર કન્સોલ", en: "Operator console" },
   navDashboard: { gu: "ડેશબોર્ડ", en: "Dashboard" },
 
+  // demo panel: SMS and push log (Step 8)
+  demoLog: { gu: "SMS અને પુશ લોગ", en: "SMS & push log" },
+  demoLogEmpty: { gu: "હજી કોઈ સંદેશ નથી", en: "No messages yet" },
+  demoLogWide: { gu: "મોટું કરો", en: "Wider" },
+  demoLogNarrow: { gu: "નાનું કરો", en: "Narrower" },
+  demoLogSegments: { gu: "ભાગ", en: "part(s)" },
+
   // DDO dashboard
   dashTitle: { gu: "જિલ્લા ડેશબોર્ડ", en: "District dashboard" },
   dashPeriod: { gu: "સમયગાળો", en: "Period" },
@@ -190,6 +197,12 @@ const dict = {
   c_duplicateOf: { gu: "આ જ વિષયની ફરિયાદ સાથે જોડાઈ", en: "Linked to the same complaint" },
   c_back: { gu: "← પાછા", en: "← Back" },
   c_install: { gu: "📲 એપ ફોનમાં ઉમેરો", en: "📲 Add the app to your phone" },
+  c_pushAsk: { gu: "ફરિયાદની દરેક પ્રગતિની સૂચના ફોન પર મેળવો - એપ બંધ હોય ત્યારે પણ.", en: "Get a notification for every step of your complaint - even when the app is closed." },
+  c_pushOn: { gu: "🔔 સૂચનાઓ ચાલુ કરો", en: "🔔 Turn on notifications" },
+  c_pushEnabled: { gu: "🔔 સૂચનાઓ ચાલુ છે", en: "🔔 Notifications are on" },
+  c_pushDenied: { gu: "સૂચનાઓ બંધ છે. ચાલુ કરવા: Chrome ⋮ → સેટિંગ → સાઇટ સેટિંગ → સૂચનાઓ. SMS તો આવશે જ.", en: "Notifications are blocked. To allow: Chrome ⋮ → Settings → Site settings → Notifications. You will still get SMS." },
+  c_pushLater: { gu: "પછી", en: "Later" },
+  c_pushIphone: { gu: "iPhone પર: પહેલાં Share → Add to Home Screen, પછી ત્યાંથી એપ ખોલો.", en: "On iPhone: first Share → Add to Home Screen, then open the app from there." },
   c_writeReply: { gu: "જવાબ લખો…", en: "Write a reply…" },
   c_you: { gu: "તમે", en: "You" },
   c_bot: { gu: "ફરિયાદ સેતુ", en: "Fariyad Setu" },

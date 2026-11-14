@@ -109,6 +109,38 @@ public class DemoController : ControllerBase
                   $"The next complaint will be number {sample.Created + 1:D5}."));
     }
 
+    /// <summary>
+    /// The live "SMS and push log" of the demo panel (CLAUDE.md section 8, screen 8): every
+    /// message the system sent or tried to send, newest first. Numbers are masked; OTP codes
+    /// were masked before they were ever stored.
+    /// </summary>
+    [HttpGet("notifications")]
+    [ProducesResponseType(typeof(IReadOnlyList<DemoNotificationDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<DemoNotificationDto>>> Notifications(
+        [FromQuery] int take = 40, [FromQuery] bool includeChat = false, CancellationToken ct = default)
+    {
+        if (!_demoMode) return NotFound();
+        take = Math.Clamp(take, 1, 200);
+
+        var rows = await _db.Notifications.AsNoTracking()
+            .Where(n => includeChat || n.Channel != Domain.NotificationChannel.Chat)
+            .OrderByDescending(n => n.CreatedAt)
+            .Take(take)
+            .Select(n => new
+            {
+                n.Id, n.CreatedAt, n.SentAt, n.Channel, n.TemplateKey, n.BodyGu, n.BodyEn, n.ToMasked,
+                n.Provider, n.Status, n.Attempt, n.Error, n.OfficerId,
+                TicketNo = n.Ticket != null ? n.Ticket.TicketNo : null
+            })
+            .ToListAsync(ct);
+
+        return Ok(rows.Select(n => new DemoNotificationDto(
+            n.Id, n.CreatedAt, n.SentAt, n.Channel.ToString(), n.TemplateKey, n.BodyGu, n.BodyEn, n.ToMasked,
+            n.Provider, n.Status.ToString(), n.Attempt, n.Error, n.TicketNo,
+            n.OfficerId is null ? "citizen" : "officer",
+            n.Channel == Domain.NotificationChannel.Sms ? NotificationService.SmsSegments(n.BodyGu ?? n.BodyEn ?? "") : null)).ToList());
+    }
+
     /// <summary>Adds SAMPLE history without clearing anything. For filling an empty database.</summary>
     [HttpPost("seed-sample")]
     [ProducesResponseType(typeof(SampleSeedResult), StatusCodes.Status200OK)]

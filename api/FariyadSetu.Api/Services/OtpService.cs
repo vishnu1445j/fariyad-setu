@@ -13,13 +13,14 @@ public record OtpRequestResult(bool Sent, int RetryAfterSeconds, string? DemoOtp
 /// harmless - the citizen asks for a new one. Only a hash of each code is kept, so a memory
 /// dump does not hand out sign-ins.
 ///
-/// DEMO_MODE: the code is always 123456 and nothing is sent. Otherwise a random code is made,
-/// and it goes out as an SMS once Step 8 adds the SMS provider; until then the citizen cannot
-/// sign in outside demo mode, and the answer says so instead of pretending it was sent.
+/// DEMO_MODE: the code is always 123456 and nothing is sent. Otherwise a random code goes out
+/// by SMS through the SMS provider (Step 8), and the attempt is logged in the notification
+/// table with the code masked. With SMS_PROVIDER=log outside demo mode a code could never
+/// reach anyone, so the request is refused honestly instead of pretending it was sent.
 /// </summary>
 public interface IOtpService
 {
-    OtpRequestResult Request(string mobile);
+    Task<OtpRequestResult> RequestAsync(string mobile, CancellationToken ct = default);
     bool Verify(string mobile, string code);
 }
 
@@ -32,6 +33,9 @@ public class OtpService : IOtpService
     public const int MaxPerHour = 5;
 
     private readonly IMemoryCache _cache;
+    private readonly ISmsProvider _sms;
+    private readonly IMessageTemplates _templates;
+    private readonly IServiceScopeFactory? _scopes;
     private readonly IFieldProtector _protector;
     private readonly TimeProvider _time;
     private readonly ILogger<OtpService> _log;
@@ -49,9 +53,14 @@ public class OtpService : IOtpService
         public readonly List<DateTimeOffset> SentAt = new();
     }
 
-    public OtpService(IMemoryCache cache, IFieldProtector protector, TimeProvider time, IConfiguration config, ILogger<OtpService> log)
+    public OtpService(
+        IMemoryCache cache, IFieldProtector protector, TimeProvider time, IConfiguration config, ILogger<OtpService> log,
+        ISmsProvider sms, IMessageTemplates templates, IServiceScopeFactory? scopes = null)
     {
         _cache = cache;
+        _sms = sms;
+        _templates = templates;
+        _scopes = scopes;
         _protector = protector;
         _time = time;
         _log = log;
@@ -66,7 +75,7 @@ public class OtpService : IOtpService
         return digits.Length == 10 && digits[0] is >= '6' and <= '9';
     }
 
-    public OtpRequestResult Request(string mobile)
+    public async Task<OtpRequestResult> RequestAsync(string mobile, CancellationToken ct = default)
     {
         if (!IsValidMobile(mobile))
         {
@@ -96,11 +105,10 @@ public class OtpService : IOtpService
                 return new OtpRequestResult(false, 3600, null, "Too many codes for this number. Try again in an hour.");
             }
 
-            if (!_demoMode)
+            if (!_demoMode && _sms is LogSmsProvider)
             {
-                // No SMS provider yet (Step 8). Refuse honestly rather than "send" into the void.
-                _log.LogWarning("OTP requested for {Mobile} but no SMS provider is configured (Step 8)",
-                    _protector.Mask(mobile));
+                // SMS_PROVIDER=log: a code would only ever reach the log. Refuse honestly.
+                _log.LogWarning("OTP requested for {Mobile} but SMS_PROVIDER=log cannot deliver it", _protector.Mask(mobile));
                 return new OtpRequestResult(false, 0, null,
                     "Sign-in by SMS code is not switched on yet. Ask at the Gram Panchayat office.");
             }
@@ -109,12 +117,49 @@ public class OtpService : IOtpService
         }
 
         var code = _demoMode ? DemoOtp : RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+
+        if (!_demoMode)
+        {
+            var text = _templates.Render("otp", "sms_gu", new Dictionary<string, string?> { ["otp"] = code })
+                       ?? $"Fariyad Setu OTP: {code}";
+            var sent = await _sms.SendAsync(mobile, text, ct);
+            await LogAsync(mobile, text.Replace(code, "******"), sent, ct);
+            if (!sent.Success)
+            {
+                return new OtpRequestResult(false, 0, null, "The SMS could not be sent just now. Please try again in a minute.");
+            }
+        }
+
         _cache.Set($"otp:{key}", new Pending { CodeHash = HashCode(key, code), ExpiresAt = now + Lifetime }, Lifetime);
 
         // The number is masked and the code is never logged.
         _log.LogInformation("OTP issued for {Mobile}{Demo}", _protector.Mask(mobile), _demoMode ? " (DEMO_MODE fixed code)" : "");
 
         return new OtpRequestResult(true, (int)ResendAfter.TotalSeconds, _demoMode ? DemoOtp : null, null);
+    }
+
+    /// <summary>The OTP SMS in the notification table - with the code masked, never in clear.</summary>
+    private async Task LogAsync(string mobile, string maskedText, SmsResult result, CancellationToken ct)
+    {
+        if (_scopes is null) return;
+        using var scope = _scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FariyadSetu.Api.Data.AppDbContext>();
+        var now = _time.GetUtcNow();
+        db.Notifications.Add(new FariyadSetu.Api.Domain.Notification
+        {
+            Channel = FariyadSetu.Api.Domain.NotificationChannel.Sms,
+            TemplateKey = "otp",
+            BodyGu = maskedText,
+            ToMasked = _protector.Mask(mobile),
+            Provider = _sms.Name,
+            ProviderRef = result.ProviderRef,
+            Status = result.Success ? FariyadSetu.Api.Domain.NotificationStatus.Sent : FariyadSetu.Api.Domain.NotificationStatus.Failed,
+            Error = result.Error,
+            Attempt = 1,
+            CreatedAt = now,
+            SentAt = result.Success ? now : null
+        });
+        await db.SaveChangesAsync(ct);
     }
 
     public bool Verify(string mobile, string code)

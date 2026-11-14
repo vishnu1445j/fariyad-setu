@@ -273,3 +273,22 @@ public record DemoResetResultDto(
     int CitizensDeleted,
     int EventsDeleted,
     string Message);
+
+/// <summary>One row of the demo panel's "SMS and push log".</summary>
+public record DemoNotificationDto(
+    Guid Id,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? SentAt,
+    string Channel,
+    string TemplateKey,
+    string? BodyGu,
+    string? BodyEn,
+    string? ToMasked,
+    string? Provider,
+    string Status,
+    int Attempt,
+    string? Error,
+    string? TicketNo,
+    string Audience,
+    // Gujarati SMS is Unicode: 70 characters per segment.
+    int? SmsSegments);

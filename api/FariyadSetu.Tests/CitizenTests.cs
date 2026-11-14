@@ -14,20 +14,20 @@ namespace FariyadSetu.Tests;
 /// <summary>The citizen app's sign-in, chat bubbles and replies (Step 7).</summary>
 public class CitizenTests
 {
-    private static OtpService Otp(TestWorld world, bool demo = true) =>
+    internal static OtpService Otp(TestWorld world, bool demo = true, ISmsProvider? sms = null) =>
         new(new MemoryCache(new MemoryCacheOptions()), world.Protector, world.Clock,
             new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["DEMO_MODE"] = demo ? "true" : "false" }).Build(),
-            NullLogger<OtpService>.Instance);
+            NullLogger<OtpService>.Instance, sms ?? new LogSmsProvider(), MessageTemplates.FromDataDir(DataDir()));
 
     // ---------------------------------------------------------------- OTP
 
     [Fact]
-    public void Demo_mode_signs_in_with_the_fixed_code_once()
+    public async Task Demo_mode_signs_in_with_the_fixed_code_once()
     {
         using var world = new TestWorld();
         var otp = Otp(world);
 
-        var sent = otp.Request("98765 43210");
+        var sent = await otp.RequestAsync("98765 43210");
         Assert.True(sent.Sent);
         Assert.Equal("123456", sent.DemoOtp);
 
@@ -36,11 +36,11 @@ public class CitizenTests
     }
 
     [Fact]
-    public void A_wrong_code_five_times_burns_the_code()
+    public async Task A_wrong_code_five_times_burns_the_code()
     {
         using var world = new TestWorld();
         var otp = Otp(world);
-        otp.Request("9876543210");
+        await otp.RequestAsync("9876543210");
 
         for (var i = 0; i < OtpService.MaxTries; i++) Assert.False(otp.Verify("9876543210", "000000"));
 
@@ -48,11 +48,11 @@ public class CitizenTests
     }
 
     [Fact]
-    public void A_code_expires_after_five_minutes()
+    public async Task A_code_expires_after_five_minutes()
     {
         using var world = new TestWorld();
         var otp = Otp(world);
-        otp.Request("9876543210");
+        await otp.RequestAsync("9876543210");
 
         world.Clock.Advance(OtpService.Lifetime + TimeSpan.FromSeconds(1));
 
@@ -60,36 +60,36 @@ public class CitizenTests
     }
 
     [Fact]
-    public void Codes_cannot_be_asked_for_in_a_burst()
+    public async Task Codes_cannot_be_asked_for_in_a_burst()
     {
         using var world = new TestWorld();
         var otp = Otp(world);
 
-        Assert.True(otp.Request("9876543210").Sent);
-        var again = otp.Request("9876543210");
+        Assert.True((await otp.RequestAsync("9876543210")).Sent);
+        var again = await otp.RequestAsync("9876543210");
         Assert.False(again.Sent);
         Assert.InRange(again.RetryAfterSeconds, 1, 30);
 
         world.Clock.Advance(OtpService.ResendAfter);
-        Assert.True(otp.Request("9876543210").Sent);
+        Assert.True((await otp.RequestAsync("9876543210")).Sent);
     }
 
     [Theory]
     [InlineData("12345")]
     [InlineData("5876543210")]      // Indian mobiles start 6-9
     [InlineData("")]
-    public void Only_indian_mobile_numbers_are_accepted(string mobile)
+    public async Task Only_indian_mobile_numbers_are_accepted(string mobile)
     {
         using var world = new TestWorld();
-        Assert.False(Otp(world).Request(mobile).Sent);
+        Assert.False((await Otp(world).RequestAsync(mobile)).Sent);
     }
 
     [Fact]
-    public void Outside_demo_mode_no_code_is_pretended_to_be_sent()
+    public async Task Outside_demo_mode_no_code_is_pretended_to_be_sent()
     {
-        // Until Step 8 there is no SMS provider. Saying "sent" would strand the citizen.
+        // With SMS_PROVIDER=log a code can never reach the citizen. Saying "sent" would strand them.
         using var world = new TestWorld();
-        var r = Otp(world, demo: false).Request("9876543210");
+        var r = await Otp(world, demo: false).RequestAsync("9876543210");
 
         Assert.False(r.Sent);
         Assert.Null(r.DemoOtp);
@@ -129,7 +129,7 @@ public class CitizenTests
 
     // ---------------------------------------------------------------- templates and chat
 
-    private static string DataDir()
+    internal static string DataDir()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "data", "templates.json"))) dir = dir.Parent;

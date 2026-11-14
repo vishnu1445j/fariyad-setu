@@ -73,6 +73,7 @@ lib/types.ts         the API's DTOs as TypeScript - keep in step with api/.../Dt
 lib/format.ts        IST dates, category icons, the colour code
 lib/citizen.ts       the citizen app's API wrapper and token (localStorage, not sessionStorage - an installed app must remember you)
 lib/outbox.ts        the offline queue (IndexedDB) and its resend logic
+lib/push.ts          Web Push: permission, subscribe with the VAPID key, re-sync on start, unsubscribe on sign-out
 components/citizen/  CitizenFrame (phone frame, offline banner), Recorder (🎤), Chat (bubbles, TTS), PwaSetup (service worker, install button)
 public/sw.js         the service worker: network first, cache as fallback, never caches /api
 public/manifest.webmanifest, public/icons/   the installable app

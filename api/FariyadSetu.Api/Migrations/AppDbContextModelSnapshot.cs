@@ -340,6 +340,10 @@ namespace FariyadSetu.Api.Migrations
                         .HasColumnType("character varying(4)")
                         .HasColumnName("mobile_last4");
 
+                    b.Property<DateTimeOffset?>("MobileVerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("mobile_verified_at");
+
                     b.Property<string>("NameGu")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
@@ -564,6 +568,16 @@ namespace FariyadSetu.Api.Migrations
                     b.Property<Guid?>("OfficerId")
                         .HasColumnType("uuid")
                         .HasColumnName("officer_id");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("provider_ref");
 
                     b.Property<DateTimeOffset?>("SentAt")
                         .HasColumnType("timestamp with time zone")

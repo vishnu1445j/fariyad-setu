@@ -102,7 +102,8 @@ if ($SetPublicUrl) {
         if ($_ -match '^\s*PUBLIC_BASE_URL\s*=') { $found = $true; "PUBLIC_BASE_URL=$url" } else { $_ }
     }
     if (-not $found) { $lines += "PUBLIC_BASE_URL=$url" }
-    Set-Content -Path $envFile -Value $lines -Encoding utf8
+    # No byte-order mark: PowerShell 5.1's "-Encoding utf8" writes one, and .env readers choke on it.
+    [System.IO.File]::WriteAllLines($envFile, [string[]]$lines, (New-Object System.Text.UTF8Encoding $false))
     Write-Ok "PUBLIC_BASE_URL in infra\.env is now $url - restart the API for SMS links to use it."
 }
 

@@ -23,6 +23,7 @@ import {
 import { categoryIcon, formatDate } from "@/lib/format";
 import { tk, useI18n } from "@/lib/i18n";
 import { flushOutbox, newClientRef, outbox, sendOne, type OutboxItem } from "@/lib/outbox";
+import { disablePush, enablePush, pushState, syncPush, type PushState } from "@/lib/push";
 
 export default function CitizenPage() {
   const [me, setMe] = useState<CitizenMe | null>(null);
@@ -36,7 +37,10 @@ export default function CitizenPage() {
   }, []);
 
   if (!ready) return null;
-  return me ? <CitizenApp me={me} onSignOut={() => { citizenSession.clear(); setMe(null); }} /> : <SignIn onSignedIn={setMe} />;
+  // Sign-out also unsubscribes this phone, so it stops getting the previous citizen's news.
+  return me
+    ? <CitizenApp me={me} onSignOut={() => { void disablePush().finally(() => { citizenSession.clear(); setMe(null); }); }} />
+    : <SignIn onSignedIn={setMe} />;
 }
 
 // ------------------------------------------------------------------ sign-in
@@ -169,6 +173,8 @@ function CitizenApp({ me, onSignOut }: { me: CitizenMe; onSignOut: () => void })
         </button>
       </nav>
 
+      <PushCard />
+
       {notice && (
         <button onClick={() => setNotice(null)} className="bg-green-100 px-4 py-2 text-left text-sm text-green-900">{notice}</button>
       )}
@@ -180,6 +186,46 @@ function CitizenApp({ me, onSignOut }: { me: CitizenMe; onSignOut: () => void })
       ) : (
         <MyComplaints queued={queued} me={me} onSignOut={onSignOut} />
       )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ notifications (Step 8)
+
+function PushCard() {
+  const { t, lang } = useI18n();
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [later, setLater] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void pushState().then((s) => { if (!cancelled) setState(s); });
+    void syncPush(lang);
+    return () => { cancelled = true; };
+  }, [lang]);
+
+  if (!state || state === "not-configured" || later) return null;
+
+  // iPhone Safari only offers push to an app added to the home screen.
+  if (state === "unsupported") {
+    const ios = /iPhone|iPad/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches;
+    return ios ? <p className="bg-sky-50 px-4 py-2 text-sm text-sky-900">{t("c_pushIphone")}</p> : null;
+  }
+  if (state === "on") return null;
+  if (state === "denied") return <p className="bg-slate-100 px-4 py-2 text-xs text-slate-700">{t("c_pushDenied")}</p>;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 bg-sky-50 px-4 py-3 ring-1 ring-sky-200">
+      <p className="w-full text-sm text-sky-950">{t("c_pushAsk")}</p>
+      <button
+        disabled={busy}
+        onClick={async () => { setBusy(true); try { setState(await enablePush(lang)); } catch { setState("default"); } finally { setBusy(false); } }}
+        className="min-h-11 rounded-full bg-brand px-4 text-base font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? "…" : t("c_pushOn")}
+      </button>
+      <button onClick={() => setLater(true)} className="min-h-11 px-3 text-sm text-slate-700">{t("c_pushLater")}</button>
     </div>
   );
 }
