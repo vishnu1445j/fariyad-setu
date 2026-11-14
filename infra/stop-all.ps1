@@ -16,15 +16,14 @@ $pidFile = "$PSScriptRoot\.run-pids.json"
 $stopped = 0
 
 if (Test-Path $pidFile) {
-    $entries = @(Get-Content $pidFile -Raw | ConvertFrom-Json)
+    $entries = Read-RunPids -Path $pidFile
     foreach ($e in $entries) {
         $proc = Get-Process -Id $e.pid -ErrorAction SilentlyContinue
         if (-not $proc) { continue }
         Write-Step "Stopping $($e.name) (PID $($e.pid)) ..."
-        # The recorded PID is the terminal window; dotnet / uvicorn / node are its children.
-        Get-CimInstance Win32_Process -Filter "ParentProcessId = $($e.pid)" -ErrorAction SilentlyContinue |
-            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-        Stop-Process -Id $e.pid -Force -ErrorAction SilentlyContinue
+        # The recorded PID is the terminal window. The server is its grandchild
+        # (window -> dotnet run -> FariyadSetu.Api.exe), so the whole tree has to go.
+        Stop-ProcessTree -ProcessId $e.pid
         $stopped++
     }
     Remove-Item $pidFile -ErrorAction SilentlyContinue
@@ -41,7 +40,7 @@ foreach ($port in @(5080, 8000, 3000)) {
             continue
         }
         Write-Step "Killing $($proc.ProcessName) (PID $($proc.Id)) on port $port ..."
-        Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+        Stop-ProcessTree -ProcessId $proc.Id
         $stopped++
     }
 }

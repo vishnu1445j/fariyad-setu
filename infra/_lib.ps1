@@ -105,6 +105,30 @@ function Get-ListenerPid {
     return @($pids | Where-Object { $_ -gt 0 } | Select-Object -Unique)
 }
 
+# Reads infra\.run-pids.json as a flat list of { name, pid, port, title }.
+# Windows PowerShell 5.1's ConvertFrom-Json emits a JSON array as ONE object, so
+# @(... | ConvertFrom-Json) would give a one-element list holding the whole array.
+# Piping through ForEach-Object enumerates it properly.
+function Read-RunPids {
+    param([string]$Path = (Join-Path $PSScriptRoot ".run-pids.json"))
+    if (-not (Test-Path $Path)) { return @() }
+    try { $parsed = Get-Content $Path -Raw | ConvertFrom-Json } catch { return @() }
+    return @($parsed | ForEach-Object { $_ })
+}
+
+# Stops a process and everything it started, children first.
+# A run-all window is a chain - powershell -> "dotnet run" -> FariyadSetu.Api.exe, or
+# powershell -> npm -> node - so stopping the window alone leaves the real server running.
+function Stop-ProcessTree {
+    param([int]$ProcessId)
+
+    $children = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $ProcessId" -ErrorAction SilentlyContinue)
+    foreach ($child in $children) {
+        Stop-ProcessTree -ProcessId $child.ProcessId
+    }
+    Stop-Process -Id $ProcessId -Force -ErrorAction SilentlyContinue
+}
+
 # True if something is listening on the Postgres port.
 function Test-PostgresReachable {
     param([string]$DbHost = "localhost", [int]$Port = 5432)

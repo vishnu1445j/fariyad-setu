@@ -85,7 +85,15 @@ foreach ($s in $services) {
 }
 
 if ($started.Count -gt 0) {
-    $started | ConvertTo-Json -Depth 3 | Set-Content -Path "$PSScriptRoot\.run-pids.json" -Encoding UTF8
+    # Add to the record rather than replace it: "-Only api" must not make stop-all forget the
+    # ai and web windows an earlier run started. Entries whose process has gone are dropped.
+    $pidFile = "$PSScriptRoot\.run-pids.json"
+    $known = Read-RunPids -Path $pidFile
+    $startedNames = @($started | ForEach-Object { $_.name })
+    $kept = @($known | Where-Object {
+        $_.name -notin $startedNames -and (Get-Process -Id $_.pid -ErrorAction SilentlyContinue)
+    })
+    @($kept + $started) | ConvertTo-Json -Depth 3 | Set-Content -Path $pidFile -Encoding UTF8
     Write-Host ""
     Write-Host "Stop everything with:  powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1" -ForegroundColor Gray
 } else {
