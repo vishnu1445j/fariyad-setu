@@ -11,6 +11,9 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1
   powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -Only api,ai
+  powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -Prod
+    (web as a production build - use this with infra\tunnel.ps1: the development build's
+     scripts are ~10 MB and take minutes to reach a phone through the tunnel)
   powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -LanHttps
     (web over HTTPS on the Wi-Fi, for a phone with no internet - run infra\lan-https.ps1 once
      first; see docs\phone-access.md)
@@ -23,7 +26,12 @@ param(
 
     # Serve the web app over HTTPS on all interfaces with the mkcert certificate made by
     # infra\lan-https.ps1, so a phone on the same Wi-Fi gets the microphone (secure context).
-    [switch]$LanHttps
+    [switch]$LanHttps,
+
+    # Build the web app and serve the production build (next build + next start) instead of
+    # the development server. Minified scripts are ~20x smaller, which is what makes the
+    # Cloudflare tunnel usable from a phone. A code change then needs a restart to show up.
+    [switch]$Prod
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +70,14 @@ if ($LanHttps) {
     # -H 0.0.0.0: listen on the Wi-Fi, not only on localhost. Only port 3000 is exposed; the
     # API (5080) and AI (8000) stay on this laptop and are reached through Next's proxy.
     $webCommand = "if (-not (Test-Path node_modules)) { npm install }; `$env:FS_LAN_HOST = '$lanHost'; npx next dev -H 0.0.0.0 --experimental-https --experimental-https-key '$key' --experimental-https-cert '$cert'"
+}
+
+if ($Prod -and $LanHttps) {
+    Write-Err "-Prod and -LanHttps cannot be combined (next start has no HTTPS option). On the LAN the development server is fast enough."
+    exit 1
+}
+if ($Prod) {
+    $webCommand = "if (-not (Test-Path node_modules)) { npm install }; npm run build; if (`$LASTEXITCODE -eq 0) { npm run start -- -p 3000 } else { Write-Host 'BUILD FAILED - see above' -ForegroundColor Red }"
 }
 
 $services = @(

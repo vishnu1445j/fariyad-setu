@@ -39,7 +39,20 @@ One-time install on the laptop (free, from Cloudflare):
 winget install --id Cloudflare.cloudflared
 ```
 
-Then, with the app running (`infra\run-all.ps1`), open a new terminal:
+Start the app with the **production build** of the web app. The development server's scripts
+are about 10 MB (unminified) and take minutes to reach a phone through the tunnel, so the page
+appears but nothing responds. The production build is about 135 KB and loads in under a second:
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\infra\stop-all.ps1
+```
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -Prod
+```
+
+(`-Prod` runs `next build` first, about a minute; code changes then need a restart to show up.)
+Then open a new terminal:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File .\infra\tunnel.ps1
@@ -151,5 +164,6 @@ officer to hear.
 | Certificate warning on the phone | The `.crt` isn't installed or trusted (iPhone: Certificate Trust Settings), or the IP changed. Re-run `lan-https.ps1` |
 | Phone can't connect at all (option B) | Firewall rule missing, the Wi-Fi is marked Public, or the phone is on mobile data instead of the same Wi-Fi |
 | "Microphone permission was refused" | Chrome → ⋮ → Settings → Site settings → Microphone → allow the site |
+| Page appears on the phone but buttons do nothing (tunnel) | The web app is in development mode. Restart with `run-all.ps1 -Prod` |
 | Tunnel prints no address | No internet on the laptop, or a firewall blocking outbound QUIC/HTTPS. Use option B |
 | "Install app" not offered | Only over HTTPS; on iPhone use Share → Add to Home Screen |
