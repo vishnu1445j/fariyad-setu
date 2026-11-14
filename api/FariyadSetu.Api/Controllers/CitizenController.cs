@@ -151,6 +151,7 @@ public class CitizenController : ControllerBase
         [FromForm] double? lat,
         [FromForm] double? lng,
         [FromForm] double? accuracy,
+        [FromForm] bool? needsReview,
         IFormFile? audio,
         IFormFile? photo,
         CancellationToken ct)
@@ -182,7 +183,8 @@ public class CitizenController : ControllerBase
         var mobile = _protector.Unprotect(citizen.MobileEnc);
 
         var ticket = await _tickets.CreateAsync(new CreateTicketRequest(
-            text.Trim(), mobile, null, villageCode, null, null, TicketChannel.CitizenApp, null, location, clientRef), ct);
+            text.Trim(), mobile, null, villageCode, null, null, TicketChannel.CitizenApp, null, location, clientRef,
+            CitizenAskedReview: needsReview == true), ct);
 
         Attachment? audioAtt = null;
         if (audio is { Length: > 0 })
@@ -210,6 +212,17 @@ public class CitizenController : ControllerBase
             {
                 TicketId = ticket.Id, CitizenId = citizen.Id, Direction = ChatDirection.Inbound,
                 Kind = ChatMessageKind.Image, AttachmentId = photoAtt.Id, CreatedAt = startedAt.AddMilliseconds(1)
+            });
+        }
+        // "🙋 send to a person": say plainly what happens next, in the chat history itself.
+        if (needsReview == true)
+        {
+            _db.ChatMessages.Add(new ChatMessage
+            {
+                TicketId = ticket.Id, CitizenId = citizen.Id, Direction = ChatDirection.Outbound,
+                BodyGu = "બરાબર. AI નો વિષય બાજુએ મૂકીને એક અધિકારી તમારી ફરિયાદ વાંચશે અને તેને સાચા વિભાગમાં મોકલશે.",
+                BodyEn = "All right. An officer will read your complaint, ignoring the AI's subject, and send it to the right branch.",
+                CreatedAt = startedAt.AddMilliseconds(2)
             });
         }
         await _db.SaveChangesAsync(ct);

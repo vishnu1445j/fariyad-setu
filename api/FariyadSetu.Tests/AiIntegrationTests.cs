@@ -50,6 +50,25 @@ public class AiIntegrationTests
     }
 
     [Fact]
+    public async Task A_citizen_who_says_the_subject_is_wrong_goes_to_a_human_however_sure_the_AI_is()
+    {
+        using var w = new TestWorld(Now);
+        w.Ai.Analyze = _ => FakeAiClient.Answer("water_no_supply", 0.95, "P1");
+
+        var t = await w.Tickets(w.AiAnalyzer()).CreateAsync(Typed(w, Demo) with { CitizenAskedReview = true });
+
+        Assert.Equal(TicketStatus.Triage, t.Status);
+        Assert.True(t.CitizenAskedReview);
+        Assert.Null(t.AssignedOfficerId);
+        var e = await w.Db.TicketEvents.Where(x => x.TicketId == t.Id && x.ToStatus == TicketStatus.Triage).SingleAsync();
+        Assert.Contains("નાગરિકે", e.Note);
+
+        // The AI's guess is still kept, so the operator sees it among the suggestions.
+        var p = await w.Db.AiPredictions.SingleAsync(x => x.TicketId == t.Id);
+        Assert.Equal("water_no_supply", TicketMapper.SuggestionsFrom(p.RawJson).First().SubCategoryCode);
+    }
+
+    [Fact]
     public async Task A_safety_priority_from_the_AI_beats_a_relaxed_routing_rule()
     {
         using var w = new TestWorld(Now);

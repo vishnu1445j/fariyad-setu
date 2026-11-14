@@ -105,6 +105,13 @@ public class Ticket
     public Guid? DuplicateOfId { get; set; }
     public Ticket? DuplicateOf { get; set; }
 
+    /// <summary>
+    /// The citizen tapped "🙋 the subject is wrong - send to a person" in the app: the AI's
+    /// subject is ignored and an operator reads the complaint and picks the right branch
+    /// (triage queue), however confident the AI was.
+    /// </summary>
+    public bool CitizenAskedReview { get; set; }
+
     public string? SwagatRef { get; set; }
 
     /// <summary>Where the citizen's phone was when they filed - only if they chose to share it.</summary>

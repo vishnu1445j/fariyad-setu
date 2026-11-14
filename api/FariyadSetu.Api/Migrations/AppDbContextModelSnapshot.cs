@@ -896,6 +896,10 @@ namespace FariyadSetu.Api.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("channel");
 
+                    b.Property<bool>("CitizenAskedReview")
+                        .HasColumnType("boolean")
+                        .HasColumnName("citizen_asked_review");
+
                     b.Property<Guid>("CitizenId")
                         .HasColumnType("uuid")
                         .HasColumnName("citizen_id");

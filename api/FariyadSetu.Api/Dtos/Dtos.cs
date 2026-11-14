@@ -98,6 +98,9 @@ public record TicketListItemDto(
 
     /// <summary>Filled only by the triage queue: what the analyser would have chosen.</summary>
     public IReadOnlyList<SuggestionDto>? Suggestions { get; init; }
+
+    /// <summary>The citizen said the AI's subject was wrong and asked for a person to decide.</summary>
+    public bool CitizenAskedReview { get; init; }
 }
 
 /// <summary>The English side of every Gujarati name on a ticket, plus the category code.</summary>

@@ -17,7 +17,9 @@ public record CreateTicketRequest(
     // Citizen app only: where the phone was (if shared), and the app's own id for this
     // complaint so a resend from the offline queue is recognised (Ticket.ClientRef).
     GeoPoint? Location = null,
-    string? ClientRef = null);
+    string? ClientRef = null,
+    // Citizen app only: the citizen said the AI's subject is wrong - a person must decide.
+    bool CitizenAskedReview = false);
 
 public record GeoPoint(double Lat, double Lng, double? AccuracyM);
 
@@ -136,6 +138,7 @@ public class TicketService : ITicketService
             GpsLng = request.Location?.Lng,
             GpsAccuracyM = request.Location?.AccuracyM,
             ClientRef = string.IsNullOrWhiteSpace(request.ClientRef) ? null : request.ClientRef.Trim(),
+            CitizenAskedReview = request.CitizenAskedReview,
             Status = TicketStatus.New,
             CreatedAt = now
         };
@@ -175,10 +178,12 @@ public class TicketService : ITicketService
             CreatedAt = now
         });
 
-        // The confidence rule: sure enough to route, or a human decides.
+        // The confidence rule: sure enough to route, or a human decides. The citizen saying
+        // "the subject is wrong" also sends it to a human, however sure the AI was.
         var canRoute = subCategory is not null
                        && village is not null
-                       && analysis.Confidence >= ManualComplaintAnalyzer.AutoRouteThreshold;
+                       && analysis.Confidence >= ManualComplaintAnalyzer.AutoRouteThreshold
+                       && !request.CitizenAskedReview;
 
         if (canRoute)
         {
@@ -192,9 +197,11 @@ public class TicketService : ITicketService
         else
         {
             MoveTo(ticket, TicketStatus.Triage, ActorKind.System, null,
-                village is null
-                    ? "ગામ નક્કી થઈ શક્યું નથી - ઓપરેટર ચકાસે"
-                    : $"વિશ્વાસ ઓછો ({analysis.Confidence:0.00}) - ઓપરેટર ચકાસે");
+                request.CitizenAskedReview
+                    ? "નાગરિકે કહ્યું AI નો વિષય ખોટો છે - ઓપરેટર સાચો વિભાગ નક્કી કરે"
+                    : village is null
+                        ? "ગામ નક્કી થઈ શક્યું નથી - ઓપરેટર ચકાસે"
+                        : $"વિશ્વાસ ઓછો ({analysis.Confidence:0.00}) - ઓપરેટર ચકાસે");
         }
 
         await SaveAndPublishAsync(ct);

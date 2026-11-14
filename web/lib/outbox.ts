@@ -21,6 +21,8 @@ export interface OutboxItem {
   lat: number | null;
   lng: number | null;
   accuracy: number | null;
+  /** The citizen said the AI's subject is wrong: an officer picks the branch (triage). */
+  askPerson?: boolean;
   /** Set when the server refused it for a reason a retry will not fix. */
   error: string | null;
 }
@@ -82,6 +84,7 @@ export function toForm(item: OutboxItem, text: string): FormData {
     form.set("lng", String(item.lng));
     if (item.accuracy != null) form.set("accuracy", String(item.accuracy));
   }
+  if (item.askPerson) form.set("needsReview", "true");
   if (item.audio) form.set("audio", item.audio, `voice.${extensionFor(item.audio.type)}`);
   if (item.photo) form.set("photo", item.photo, `photo.${item.photo.type.includes("png") ? "png" : "jpg"}`);
   return form;

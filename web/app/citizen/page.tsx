@@ -296,9 +296,11 @@ interface Draft {
   photo: Blob | null;
   photoUrl: string | null;
   location: { lat: number; lng: number; accuracy: number } | null;
+  /** "🙋 Wrong subject - send to an officer": a person picks the branch, not the AI. */
+  askPerson: boolean;
 }
 
-const EMPTY: Draft = { text: "", audio: null, audioUrl: null, transcript: null, preview: null, photo: null, photoUrl: null, location: null };
+const EMPTY: Draft = { text: "", audio: null, audioUrl: null, transcript: null, preview: null, photo: null, photoUrl: null, location: null, askPerson: false };
 
 /** Phone photos are 3-5 MB; a 1600 px JPEG is plenty for an officer and kind to a slow line. */
 async function shrinkPhoto(file: File): Promise<Blob> {
@@ -418,6 +420,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
       lat: draft.location?.lat ?? null,
       lng: draft.location?.lng ?? null,
       accuracy: draft.location?.accuracy ?? null,
+      askPerson: draft.askPerson,
       error: null,
     };
 
@@ -485,8 +488,9 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
             )}
             {step === "confirm" && (
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className={`${action} bg-green-600 text-white`} onClick={() => setStep("extras")}>{t("c_correct")}</button>
+                <button className={`${action} bg-green-600 text-white`} onClick={() => { setDraft((d) => ({ ...d, askPerson: false })); setStep("extras"); }}>{t("c_correct")}</button>
                 <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`} onClick={again}>{t("c_again")}</button>
+                <button className={`${action} bg-amber-100 text-amber-950 ring-1 ring-amber-300`} onClick={() => { setDraft((d) => ({ ...d, askPerson: true })); setStep("extras"); }}>{t("c_askPerson")}</button>
                 {canSpeak() && (
                   <button className={`${action} bg-white text-slate-900 ring-1 ring-slate-300`}
                     onClick={() => speak(`${draft.text}. ${subject ?? t("c_notSure")}`, lang)}>{t("c_readAloud")}</button>
@@ -502,7 +506,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
         )}
 
         {step !== "compose" && step !== "confirm" && step !== "transcribing" && step !== "analyzing" && draft.text && (
-          <Bubble from="me">{t("c_correct")}</Bubble>
+          <Bubble from="me">{draft.askPerson ? t("c_askPerson") : t("c_correct")}</Bubble>
         )}
 
         {draft.photoUrl && (

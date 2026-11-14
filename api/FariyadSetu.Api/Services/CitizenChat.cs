@@ -44,8 +44,9 @@ public static class TemplateValues
         return new Dictionary<string, string?>
         {
             ["ticket_no"] = shownNo,
-            ["category_gu"] = t.SubCategory?.Category?.NameGu,
-            ["sub_category_gu"] = t.SubCategory?.NameGu,
+            // No subject yet (waiting in the triage queue): say so instead of "- -".
+            ["category_gu"] = t.SubCategory?.Category?.NameGu ?? "ચકાસણી બાકી",
+            ["sub_category_gu"] = t.SubCategory?.NameGu ?? "અધિકારી નક્કી કરશે",
             ["village_gu"] = t.Village?.NameGu,
             ["branch_gu"] = t.AssignedBranch?.NameGu,
             ["external_org_gu"] = t.AssignedBranch?.NameGu,

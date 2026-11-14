@@ -64,6 +64,8 @@ export interface TicketListItem {
   percentUsed: number;
   labels: Labels;
   suggestions?: Suggestion[] | null;
+  /** The citizen tapped "🙋 wrong subject - send to an officer". */
+  citizenAskedReview?: boolean;
 }
 
 export interface TicketEvent {

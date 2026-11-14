@@ -70,7 +70,7 @@ public static class TicketMapper
             protector.MaskFromLast4(t.Citizen?.MobileLast4),
             t.SlaStage.ToString(),
             PercentUsed(t, now))
-        { Labels = LabelsOf(t) };
+        { Labels = LabelsOf(t), CitizenAskedReview = t.CitizenAskedReview };
 
     public static TicketDetailDto ToDetail(
         Ticket t, IEnumerable<TicketEvent> events, AiPrediction? prediction,

@@ -252,6 +252,9 @@ function TriageQueue() {
               <PriorityBadge priority={x.priority} />
               <span className="text-sm text-slate-600">{pick(x.villageNameGu, x.labels.villageNameEn)} · {formatDateTime(x.createdAt, lang)}</span>
             </div>
+            {x.citizenAskedReview && (
+              <p className="mt-2 rounded-md bg-amber-50 px-2 py-1 text-sm font-medium text-amber-950 ring-1 ring-amber-200">{t("tq_citizenFlag")}</p>
+            )}
             <TriageText id={x.id} />
 
             <div className="mt-2 flex flex-wrap gap-2">
