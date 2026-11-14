@@ -16,9 +16,16 @@ namespace FariyadSetu.Api.Services;
 public interface IJwtTokenService
 {
     (string Token, DateTimeOffset ExpiresAt) CreateToken(Officer officer);
+
+    /// <summary>
+    /// A citizen's token, after the mobile OTP. It carries no officer claims, and the default
+    /// [Authorize] policy demands officer_id (Program.cs), so it can only ever open the
+    /// citizen endpoints - never an officer's queue.
+    /// </summary>
+    (string Token, DateTimeOffset ExpiresAt) CreateCitizenToken(Citizen citizen);
 }
 
-public class JwtTokenService : IJwtTokenService
+public partial class JwtTokenService : IJwtTokenService
 {
     public const string Issuer = "fariyad-setu";
     public const string Audience = "fariyad-setu";
@@ -26,6 +33,17 @@ public class JwtTokenService : IJwtTokenService
     public const string ClaimOfficerId = "officer_id";
     public const string ClaimBranchId = "branch_id";
     public const string ClaimJurisdictionId = "jurisdiction_id";
+    public const string ClaimCitizenId = "citizen_id";
+
+    /// <summary>Policy name for the citizen app's endpoints.</summary>
+    public const string CitizenPolicy = "citizen";
+
+    /// <summary>Policy name for endpoints both officers and citizens use (speech-to-text).</summary>
+    public const string AnyUserPolicy = "any-user";
+
+    // A citizen opens the app now and then over weeks; making them sign in again each time
+    // would push them back to the office counter. 30 days, renewed on every sign-in.
+    private readonly TimeSpan _citizenLifetime = TimeSpan.FromDays(30);
 
     private readonly SymmetricSecurityKey _key;
     private readonly TimeSpan _lifetime = TimeSpan.FromHours(12);
@@ -83,9 +101,37 @@ public class JwtTokenService : IJwtTokenService
     }
 }
 
+public partial class JwtTokenService
+{
+    public (string Token, DateTimeOffset ExpiresAt) CreateCitizenToken(Citizen citizen)
+    {
+        var expires = DateTimeOffset.UtcNow.Add(_citizenLifetime);
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, citizen.Id.ToString()),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(ClaimTypes.Role, "Citizen"),
+            new(ClaimCitizenId, citizen.Id.ToString())
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: Issuer,
+            audience: Audience,
+            claims: claims,
+            notBefore: DateTime.UtcNow,
+            expires: expires.UtcDateTime,
+            signingCredentials: new SigningCredentials(_key, SecurityAlgorithms.HmacSha256));
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expires);
+    }
+}
+
 /// <summary>Reads the officer claims back off the current request.</summary>
 public static class ClaimsPrincipalExtensions
 {
+    public static Guid? CitizenId(this ClaimsPrincipal user) =>
+        Guid.TryParse(user.FindFirst(JwtTokenService.ClaimCitizenId)?.Value, out var id) ? id : null;
+
     public static Guid? OfficerId(this ClaimsPrincipal user) =>
         Guid.TryParse(user.FindFirst(JwtTokenService.ClaimOfficerId)?.Value, out var id) ? id : null;
 

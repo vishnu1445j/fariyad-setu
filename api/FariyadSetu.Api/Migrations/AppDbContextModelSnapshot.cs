@@ -886,6 +886,11 @@ namespace FariyadSetu.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("citizen_id");
 
+                    b.Property<string>("ClientRef")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("client_ref");
+
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
@@ -905,6 +910,18 @@ namespace FariyadSetu.Api.Migrations
                     b.Property<int>("EscalationLevel")
                         .HasColumnType("integer")
                         .HasColumnName("escalation_level");
+
+                    b.Property<double?>("GpsAccuracyM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("gps_accuracy_m");
+
+                    b.Property<double?>("GpsLat")
+                        .HasColumnType("double precision")
+                        .HasColumnName("gps_lat");
+
+                    b.Property<double?>("GpsLng")
+                        .HasColumnType("double precision")
+                        .HasColumnName("gps_lng");
 
                     b.Property<DateTimeOffset?>("NextCheckAt")
                         .HasColumnType("timestamp with time zone")
@@ -1010,9 +1027,6 @@ namespace FariyadSetu.Api.Migrations
                     b.HasIndex("AssignedJurisdictionId")
                         .HasDatabaseName("ix_ticket_assigned_jurisdiction_id");
 
-                    b.HasIndex("CitizenId")
-                        .HasDatabaseName("ix_ticket_citizen_id");
-
                     b.HasIndex("DuplicateOfId")
                         .HasDatabaseName("ix_ticket_duplicate_of_id");
 
@@ -1028,6 +1042,11 @@ namespace FariyadSetu.Api.Migrations
 
                     b.HasIndex("AssignedOfficerId", "Status")
                         .HasDatabaseName("ix_ticket_assigned_officer_id_status");
+
+                    b.HasIndex("CitizenId", "ClientRef")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ticket_citizen_id_client_ref")
+                        .HasFilter("client_ref IS NOT NULL");
 
                     b.HasIndex("Status", "DueAt")
                         .HasDatabaseName("ix_ticket_status_due_at");

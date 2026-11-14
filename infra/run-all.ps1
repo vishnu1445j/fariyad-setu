@@ -11,12 +11,19 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1
   powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -Only api,ai
+  powershell -ExecutionPolicy Bypass -File .\infra\run-all.ps1 -LanHttps
+    (web over HTTPS on the Wi-Fi, for a phone with no internet - run infra\lan-https.ps1 once
+     first; see docs\phone-access.md)
 #>
 [CmdletBinding()]
 param(
     # No ValidateSet: run through "powershell -File", "-Only api,ai" arrives as ONE string,
     # which a ValidateSet rejects. It is split on commas below and checked by hand instead.
-    [string[]]$Only = @("api", "ai", "web")
+    [string[]]$Only = @("api", "ai", "web"),
+
+    # Serve the web app over HTTPS on all interfaces with the mkcert certificate made by
+    # infra\lan-https.ps1, so a phone on the same Wi-Fi gets the microphone (secure context).
+    [switch]$LanHttps
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,6 +50,20 @@ if (-not (Test-PostgresReachable -DbHost $dbHost -Port $dbPort)) {
 Write-Ok "PostgreSQL is up."
 
 # name, folder, port, the step that creates it, a check that it exists, how to start it
+$webCommand = "if (-not (Test-Path node_modules)) { npm install }; npm run dev"
+if ($LanHttps) {
+    $cert = Join-Path $root "infra\certs\lan.pem"
+    $key = Join-Path $root "infra\certs\lan-key.pem"
+    if (-not ((Test-Path $cert) -and (Test-Path $key))) {
+        Write-Err "No LAN certificate yet. Run: powershell -ExecutionPolicy Bypass -File .\infra\lan-https.ps1"
+        exit 1
+    }
+    $lanHost = (Get-Content (Join-Path $root "infra\certs\lan-host.txt") -ErrorAction SilentlyContinue | Select-Object -First 1)
+    # -H 0.0.0.0: listen on the Wi-Fi, not only on localhost. Only port 3000 is exposed; the
+    # API (5080) and AI (8000) stay on this laptop and are reached through Next's proxy.
+    $webCommand = "if (-not (Test-Path node_modules)) { npm install }; `$env:FS_LAN_HOST = '$lanHost'; npx next dev -H 0.0.0.0 --experimental-https --experimental-https-key '$key' --experimental-https-cert '$cert'"
+}
+
 $services = @(
     @{ Name = "api"; Dir = "$root\api"; Port = 5080; Step = "Step 2";
        Marker = { Test-Path "$root\api\FariyadSetu.Api\FariyadSetu.Api.csproj" };
@@ -56,7 +77,7 @@ $services = @(
     @{ Name = "web"; Dir = "$root\web"; Port = 3000; Step = "Step 5";
        Marker = { if (Test-Path "$root\web\package.json") { $true } else { $null } };
        # First run on a fresh clone: install the packages, then start.
-       Command = "if (-not (Test-Path node_modules)) { npm install }; npm run dev" }
+       Command = $webCommand }
 )
 
 $started = @()

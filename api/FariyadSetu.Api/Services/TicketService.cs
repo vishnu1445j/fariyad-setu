@@ -13,7 +13,13 @@ public record CreateTicketRequest(
     Guid? VillageId,
     string? SubCategoryCode,
     TicketChannel Channel,
-    string? SwagatRef);
+    string? SwagatRef,
+    // Citizen app only: where the phone was (if shared), and the app's own id for this
+    // complaint so a resend from the offline queue is recognised (Ticket.ClientRef).
+    GeoPoint? Location = null,
+    string? ClientRef = null);
+
+public record GeoPoint(double Lat, double Lng, double? AccuracyM);
 
 public record TicketActionRequest(
     string Action,
@@ -28,6 +34,12 @@ public interface ITicketService
     Task<Ticket> ApplyActionAsync(Guid ticketId, Officer actor, TicketActionRequest request, CancellationToken ct = default);
     Task<Ticket> TriageAsync(Guid ticketId, string subCategoryCode, Officer actor, CancellationToken ct = default);
     Task<Ticket> AddFeedbackAsync(Guid ticketId, bool isSatisfied, int? rating, string? comment, CancellationToken ct = default);
+
+    /// <summary>
+    /// The citizen wrote or spoke in a ticket's chat. If the office was waiting for them, this
+    /// is their answer: the ticket goes back to InProgress and the SLA clock restarts.
+    /// </summary>
+    Task<Ticket> CitizenReplyAsync(Guid ticketId, string text, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -105,6 +117,10 @@ public class TicketService : ITicketService
             SummaryEn = analysis.SummaryEn,
             VillageId = village?.Id,
             SwagatRef = request.SwagatRef,
+            GpsLat = request.Location?.Lat,
+            GpsLng = request.Location?.Lng,
+            GpsAccuracyM = request.Location?.AccuracyM,
+            ClientRef = string.IsNullOrWhiteSpace(request.ClientRef) ? null : request.ClientRef.Trim(),
             Status = TicketStatus.New,
             CreatedAt = now
         };
@@ -237,19 +253,9 @@ public class TicketService : ITicketService
                 break;
 
             case "citizen_replied":
-            {
-                var pausedAt = ticket.PausedAt;
-                MoveTo(ticket, TicketStatus.InProgress, ActorKind.Citizen, null,
-                    request.Note ?? "નાગરિકે જવાબ આપ્યો");
-                AddEvent(ticket, TicketEventType.CitizenReplied, null, null, ActorKind.Citizen, null, request.Note);
-
-                await _sla.ResumeAsync(ticket, now, ct);
-                var waited = pausedAt is null ? TimeSpan.Zero : now - pausedAt.Value;
-                AddEvent(ticket, TicketEventType.ClockResumed, null, null, ActorKind.System, null,
-                    $"ઘડિયાળ ફરી શરૂ - નવી છેલ્લી તારીખ {FormatDate(ticket.DueAt)}",
-                    new { waitedHours = Math.Round(waited.TotalHours, 1) });
+                // An officer recording an answer the citizen gave by phone or in person.
+                await ResumeFromCitizenAsync(ticket, request.Note, now, ct);
                 break;
-            }
 
             case "forward":
                 MoveTo(ticket, TicketStatus.Forwarded, ActorKind.Officer, actor.Id,
@@ -298,6 +304,42 @@ public class TicketService : ITicketService
 
         await SaveAndPublishAsync(ct);
         return ticket;
+    }
+
+    public async Task<Ticket> CitizenReplyAsync(Guid ticketId, string text, CancellationToken ct = default)
+    {
+        var ticket = await LoadAsync(ticketId, ct);
+        var now = _time.GetUtcNow();
+        var note = text.Length > 500 ? text[..500] + "…" : text;
+
+        if (ticket.Status == TicketStatus.WaitingForCitizen)
+        {
+            await ResumeFromCitizenAsync(ticket, note, now, ct);
+        }
+        else
+        {
+            // Not an answer to a question - still part of the record the officer should see.
+            AddEvent(ticket, TicketEventType.RemarkAdded, null, null, ActorKind.Citizen, null, $"નાગરિકનો સંદેશ: {note}");
+            Queue(ticket, "citizen_message", ticket.Status, ticket.Status, null,
+                ticket.AssignedOfficerId is { } officerId ? new[] { officerId } : Array.Empty<Guid>(),
+                notifyCitizen: false, null);
+        }
+
+        await SaveAndPublishAsync(ct);
+        return ticket;
+    }
+
+    private async Task ResumeFromCitizenAsync(Ticket ticket, string? note, DateTimeOffset now, CancellationToken ct)
+    {
+        var pausedAt = ticket.PausedAt;
+        MoveTo(ticket, TicketStatus.InProgress, ActorKind.Citizen, null, note ?? "નાગરિકે જવાબ આપ્યો");
+        AddEvent(ticket, TicketEventType.CitizenReplied, null, null, ActorKind.Citizen, null, note);
+
+        await _sla.ResumeAsync(ticket, now, ct);
+        var waited = pausedAt is null ? TimeSpan.Zero : now - pausedAt.Value;
+        AddEvent(ticket, TicketEventType.ClockResumed, null, null, ActorKind.System, null,
+            $"ઘડિયાળ ફરી શરૂ - નવી છેલ્લી તારીખ {FormatDate(ticket.DueAt)}",
+            new { waitedHours = Math.Round(waited.TotalHours, 1) });
     }
 
     public async Task<Ticket> AddFeedbackAsync(
@@ -587,7 +629,7 @@ public class TicketService : ITicketService
 
     /// <summary>Deadlines are shown as the Indian calendar date, whatever zone the server is in.</summary>
     private static string FormatDate(DateTimeOffset? instant) =>
-        instant is null ? "-" : IndiaTime.ToIst(instant.Value).ToString("dd/MM/yyyy");
+        instant is null ? "-" : IndiaTime.ToIst(instant.Value).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
     private async Task<Ticket> LoadAsync(Guid id, CancellationToken ct) =>
         await _db.Tickets.FirstOrDefaultAsync(t => t.Id == id, ct)

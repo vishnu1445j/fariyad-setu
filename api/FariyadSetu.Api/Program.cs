@@ -6,6 +6,7 @@ using FariyadSetu.Api.Services;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -72,6 +73,15 @@ builder.Services.AddScoped<PendencyDigestJob>();
 builder.Services.AddScoped<IRoutingEngine, RoutingEngine>();
 builder.Services.AddScoped<IJurisdictionScope, JurisdictionScope>();
 builder.Services.AddScoped<ITicketService, TicketService>();
+
+// Citizen app (Step 7): OTP sign-in, and the bot's chat bubbles written off the event bus.
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<IOtpService, OtpService>();
+builder.Services.AddSingleton<IMessageTemplates>(sp =>
+    MessageTemplates.FromDataDir(sp.GetRequiredService<IConfiguration>()["DataDir"]
+        ?? throw new InvalidOperationException("DataDir is not configured - is infra/.env present?")));
+builder.Services.AddScoped<ICitizenChatWriter, CitizenChatWriter>();
+builder.Services.AddHostedService<CitizenChatService>();
 builder.Services.AddScoped<DataSeeder>();
 
 // The Python AI service (CLAUDE.md section 6). Internal only, on AI_URL. Every caller has a
@@ -125,7 +135,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(AuthPolicies.Configure);
 
 builder.Services.AddControllers()
     // Enums travel as their names ("CitizenApp", "P1", "Assigned"), not as integers, so the

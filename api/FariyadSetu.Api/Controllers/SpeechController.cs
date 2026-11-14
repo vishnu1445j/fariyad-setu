@@ -48,7 +48,7 @@ public class SpeechController : ControllerBase
     /// <param name="hint">DEMO_MODE only: which sample transcript to use, e.g. demo-fallen-wire.</param>
     /// <param name="ct">Cancellation token.</param>
     [HttpPost("api/speech/transcribe")]
-    [AllowAnonymous]
+    [Authorize(Policy = JwtTokenService.AnyUserPolicy)]
     [RequestSizeLimit(AttachmentService.MaxAudioBytes)]
     [ProducesResponseType(typeof(AiTranscript), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -97,7 +97,7 @@ public class SpeechController : ControllerBase
     /// can listen to it.
     /// </summary>
     [HttpPost("api/tickets/voice")]
-    [AllowAnonymous]
+    [Authorize]
     [RequestSizeLimit(AttachmentService.MaxAudioBytes)]
     [ProducesResponseType(typeof(VoiceTicketDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]

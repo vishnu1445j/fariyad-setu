@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -103,6 +104,12 @@ export default function LoginPage() {
           </div>
         </section>
       )}
+
+      {/* The citizen side of the demo, one tap away on the same laptop. */}
+      <nav className="mt-6 flex justify-center gap-6 text-sm">
+        <Link href="/citizen" className="font-medium text-brand underline">📱 {t("c_tabNew")} ({t("c_title")})</Link>
+        <Link href="/status" className="font-medium text-brand underline">{t("s_title")}</Link>
+      </nav>
     </main>
   );
 }

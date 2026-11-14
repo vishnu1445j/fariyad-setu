@@ -13,7 +13,7 @@ Tests: `dotnet test` (186 tests).
 
 ---
 
-## What exists now (Steps 2 to 6)
+## What exists now (Steps 2 to 7)
 
 | | |
 |---|---|
@@ -39,7 +39,13 @@ Tests: `dotnet test` (186 tests).
 | **Reports** | Weekly PDF (QuestPDF, Community licence) and an Excel export of every list (ClosedXML). No citizen data in either |
 | **Sample history** | `POST /demo/reset` regenerates 300 SAMPLE complaints over 60 days through the real pipeline (routing, SLA, escalation, duplicates), incl. a drinking-water cluster in two sample Gadhada villages |
 
-Still to come: chat and notifications (Steps 7–8).
+| **Citizen sign-in** | Mobile + OTP (`OtpService`: 5 min, 5 tries, one use, 30 s between sends, codes kept hashed in memory). DEMO_MODE: always `123456`. Outside demo mode it refuses honestly until Step 8 adds SMS. A 30-day citizen token |
+| **Who may call what** | `AuthPolicies`: a plain `[Authorize]` means an officer (needs `officer_id`), so a citizen token is refused by every officer endpoint. The citizen endpoints need `citizen_id`. Filing via `/api/tickets` and `/api/tickets/voice` is now officer-only |
+| **Citizen chat** | `CitizenChatService` listens on the event bus and writes a Gujarati bot bubble (`chat_message`) for every status change, the duplicate link and a breach, from `data/templates.json`. Status links in bubbles are relative (`/status/BTD-…`) so they work on any address the app is opened on |
+| **Offline resends** | The app sends a `clientRef` with each complaint; `(citizen_id, client_ref)` is unique, so a complaint resent from the phone's offline queue is recognised, not filed twice |
+| **GPS** | Optional `gps_lat` / `gps_lng` / `gps_accuracy_m` on the ticket, shown to the officer as an OpenStreetMap link |
+
+Still to come: Web Push and SMS (Step 8).
 
 ## Endpoints
 
@@ -70,6 +76,14 @@ Still to come: chat and notifications (Steps 7–8).
 | GET | `/api/dashboard/report.pdf` | DDO, Admin, TDO — weekly report; last 7 days unless `from`/`to` given |
 | GET | `/api/dashboard/export.xlsx?list=` | same — `pendency-officer`, `pendency-branch`, `hotspots`, `matrix`, `villages`, `ageing`, `tickets` |
 | POST | `/demo/seed-sample?count=300` | officer, `DEMO_MODE` only — add SAMPLE history without clearing |
+| POST | `/api/citizen/otp/request`, `/api/citizen/otp/verify` | anyone — mobile → code → citizen token |
+| GET | `/api/citizen/me` | citizen |
+| POST | `/api/citizen/analyze` | citizen — what the AI makes of the text, before filing (nothing stored) |
+| POST | `/api/citizen/tickets` | citizen — multipart: `text`, `villageCode`, `clientRef`, optional `audio`, `photo`, `lat`/`lng`/`accuracy` |
+| GET | `/api/citizen/tickets`, `/api/citizen/tickets/{no}`, `/api/citizen/tickets/{no}/messages` | citizen — their own only; anyone else's number answers 404 |
+| POST | `/api/citizen/tickets/{no}/messages` | citizen — a reply; if the officer asked a question, this resumes the clock |
+| POST | `/api/citizen/tickets/{no}/feedback` | citizen — 👍 / 👎 once per resolution; 👎 within 7 days reopens |
+| GET | `/api/citizen/attachments/{id}` | citizen — their own recording / photo, or the officer's proof photo |
 | GET | `/hangfire` | Admin; in `DEMO_MODE` also this laptop itself (loopback only) |
 | GET | `/health` | anyone |
 

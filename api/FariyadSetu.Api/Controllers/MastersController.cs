@@ -79,11 +79,19 @@ public class MastersController : ControllerBase
 
         return Ok(villages
             .OrderBy(v => v.Code)
-            .Select(v => new VillageDto(
-                v.Id, v.Code, v.NameGu, v.NameEn,
-                Ancestor(v, JurisdictionLevel.GramPanchayat)?.NameGu,
-                Ancestor(v, JurisdictionLevel.Taluka)?.NameGu,
-                v.IsSample))
+            .Select(v =>
+            {
+                var taluka = Ancestor(v, JurisdictionLevel.Taluka);
+                return new VillageDto(
+                    v.Id, v.Code, v.NameGu, v.NameEn,
+                    Ancestor(v, JurisdictionLevel.GramPanchayat)?.NameGu,
+                    taluka?.NameGu,
+                    v.IsSample)
+                {
+                    TalukaCode = taluka?.Code,
+                    TalukaNameEn = taluka?.NameEn
+                };
+            })
             .ToList());
     }
 

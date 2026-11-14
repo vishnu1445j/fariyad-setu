@@ -159,7 +159,12 @@ public record TicketDetailDto(
     public IReadOnlyList<AttachmentDto> Attachments { get; init; } = Array.Empty<AttachmentDto>();
 
     public LabelsDto Labels { get; init; } = LabelsDto.Empty;
+
+    /// <summary>Where the citizen's phone was when they filed, if they chose to share it (Step 7).</summary>
+    public GeoPointDto? Location { get; init; }
 }
+
+public record GeoPointDto(double Lat, double Lng, double? AccuracyM);
 
 public record AttachmentDto(Guid Id, string Kind, string FileName, string ContentType, long SizeBytes, DateTimeOffset CreatedAt);
 
@@ -225,7 +230,13 @@ public record VillageDto(
     string NameEn,
     string? GramPanchayatNameGu,
     string? TalukaNameGu,
-    bool IsSample);
+    bool IsSample)
+{
+    // Added for the citizen app's village picker (English toggle). Init-only, so existing
+    // positional uses of this record are unchanged.
+    public string? TalukaCode { get; init; }
+    public string? TalukaNameEn { get; init; }
+}
 
 // ---------------------------------------------------------------- demo (DEMO_MODE only)
 

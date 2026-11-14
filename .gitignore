@@ -5,6 +5,8 @@ infra/.env
 *.pem
 *.key
 *.pfx
+# mkcert certificates for the LAN HTTPS option (infra/lan-https.ps1)
+infra/certs/
 
 # ---- .NET ----
 [Bb]in/

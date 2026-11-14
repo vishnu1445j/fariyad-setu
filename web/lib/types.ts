@@ -108,6 +108,8 @@ export interface TicketDetail {
   subCategoryNameGu: string | null;
   villageNameGu: string | null;
   villageCode: string | null;
+  /** Where the citizen's phone was when they filed - only if they shared it (Step 7). */
+  location?: { lat: number; lng: number; accuracyM: number | null } | null;
   branchNameGu: string | null;
   assignedOfficerNameGu: string | null;
   routingLevel: string | null;

@@ -77,6 +77,17 @@ function Ticket({ id }: { id: string }) {
             <p className="text-lg leading-relaxed">{d.textOriginal}</p>
             <p className="mt-2 text-sm text-slate-600">
               {tk(t, `ch_${d.channel}`, d.channel)} · {pick(d.villageNameGu, d.labels.villageNameEn)} · {d.citizenMobileMasked} · {formatDateTime(d.createdAt, lang)}
+              {d.location && (
+                <>
+                  {" · "}
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${d.location.lat}&mlon=${d.location.lng}#map=17/${d.location.lat}/${d.location.lng}`}
+                    target="_blank" rel="noreferrer" className="underline"
+                  >
+                    📍 {d.location.lat.toFixed(5)}, {d.location.lng.toFixed(5)}{d.location.accuracyM ? ` (±${Math.round(d.location.accuracyM)} m)` : ""}
+                  </a>
+                </>
+              )}
             </p>
             {audio.length > 0 && (
               <div className="mt-4">

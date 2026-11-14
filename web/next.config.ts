@@ -6,6 +6,10 @@ import type { NextConfig } from "next";
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:5080";
 
 const nextConfig: NextConfig = {
+  // A phone opening the dev server through a Cloudflare quick tunnel or the laptop's LAN IP
+  // (docs/phone-access.md) is a "cross-origin" visitor to `next dev`; allow those, so its
+  // scripts and hot reload are not blocked. FS_LAN_HOST is set by run-all.ps1 -LanHttps.
+  allowedDevOrigins: ["*.trycloudflare.com", ...(process.env.FS_LAN_HOST ? [process.env.FS_LAN_HOST] : [])],
   // Every API call goes through this app's own origin and is proxied on to port 5080.
   //  - the browser never needs CORS, and never learns where the API really is
   //  - a phone reaching this app through ONE tunnel (Step 7: cloudflared exposes only

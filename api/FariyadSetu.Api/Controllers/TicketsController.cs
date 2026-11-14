@@ -32,8 +32,10 @@ public class TicketsController : ControllerBase
     /// straight away; leave it out and the AI service classifies it - routed at confidence
     /// 0.75 or above, otherwise into the operator triage queue.
     /// </summary>
+    // Officers only (the operator console). Citizens file through /api/citizen/tickets, signed
+    // in by OTP - an open endpoint here would let anyone file in anyone's mobile number.
     [HttpPost]
-    [AllowAnonymous]
+    [Authorize]
     [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TicketDetailDto>> Create(CreateTicketDto dto, CancellationToken ct)
@@ -122,8 +124,10 @@ public class TicketsController : ControllerBase
     /// Citizen feedback after the work is reported done. A thumbs down inside the 7-day
     /// window reopens the ticket with the same SLA.
     /// </summary>
+    // An officer recording feedback the citizen gave by phone. The citizen's own 👍 / 👎 goes
+    // through /api/citizen/tickets/{no}/feedback, which checks the ticket is theirs.
     [HttpPost("{id:guid}/feedback")]
-    [AllowAnonymous]
+    [Authorize]
     [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<TicketDetailDto>> Feedback(Guid id, FeedbackDto dto, CancellationToken ct)
     {

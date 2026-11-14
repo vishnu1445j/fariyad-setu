@@ -193,7 +193,7 @@ public class EscalationService : IEscalationService
 
     private static (TicketEventType Type, string Kind, string Template, string Note) Describe(SlaStage rung, Ticket ticket)
     {
-        var due = ticket.DueAt is { } d ? IndiaTime.ToIst(d).ToString("dd/MM/yyyy") : "-";
+        var due = ticket.DueAt is { } d ? IndiaTime.ToIst(d).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture) : "-";
 
         return rung switch
         {

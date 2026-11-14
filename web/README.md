@@ -20,8 +20,9 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · TanStack Quer
 | `/officer/tickets/[id]` | officers | One ticket — voice note, transcript, AI prediction and confidence, routing, timeline, the actions the status machine allows, resolve with proof photo | 5 ✅ |
 | `/operator` | operators, TDO, DDO, admin | Quick entry for paper / phone / SWAGAT, scan-to-text, the triage queue with the AI's top 3 | 5 ✅ |
 | `/dashboard` | DDO, TDO (own taluka), admin | One filter row (period, taluka, branch, category) for: % within SLA headline + KPI strip, SLA ageing (Recharts), taluka × category matrix, village heat map (Leaflet + OSM), pendency worst first by officer / branch, recurring hotspots, AI health. Weekly PDF and an Excel button on every list | 6 ✅ |
-| `/citizen` | citizens | Installable chat-style PWA, voice complaints | 7 |
-| `/status` | public | Ticket number → timeline, no personal data | 7 |
+| `/citizen` | citizens | Installable PWA (manifest, icons, service worker). Mobile + OTP; village picker (taps only); hold-to-record 🎤 (or tap to start / tap to stop, 2-minute limit) or type → transcript → "પાણી પુરવઠો → પીવાનું પાણી આવતું નથી, P1" with ✅ / ✏️ / 🔊 → optional photo + GPS → ticket number bubble. "My complaints" with status and due date. Offline: complaints wait in IndexedDB and send on reconnect | 7 ✅ |
+| `/citizen/t/[no]` | citizens | One complaint's chat: every status change as a bot bubble, replies (typed or spoken), proof photo, 👍 / 👎 after resolution, full history | 7 ✅ |
+| `/status`, `/status/[no]` | public | Ticket number → timeline, no personal data | 7 ✅ |
 
 The **demo panel** (bottom right, collapsed until opened) appears whenever the API reports
 `DEMO_MODE=true`: fast-forward a ticket to 50% / 80% / breach / breach + 3 days, and reset.
@@ -70,9 +71,23 @@ lib/live.tsx         the shared SignalR connection
 lib/i18n.tsx         every label, both languages
 lib/types.ts         the API's DTOs as TypeScript - keep in step with api/.../Dtos.cs
 lib/format.ts        IST dates, category icons, the colour code
+lib/citizen.ts       the citizen app's API wrapper and token (localStorage, not sessionStorage - an installed app must remember you)
+lib/outbox.ts        the offline queue (IndexedDB) and its resend logic
+components/citizen/  CitizenFrame (phone frame, offline banner), Recorder (🎤), Chat (bubbles, TTS), PwaSetup (service worker, install button)
+public/sw.js         the service worker: network first, cache as fallback, never caches /api
+public/manifest.webmanifest, public/icons/   the installable app
 ```
 
 ## Known
+
+- The microphone, the service worker and (Step 8) push only work in a **secure context**:
+  `https://` or the device's own `localhost`. A phone opening `http://<laptop-ip>:3000` gets
+  the "needs HTTPS" note and can only type. See `docs/phone-access.md` for the two fixes
+  (Cloudflare tunnel, or mkcert on the LAN).
+- The Claude desktop app's built-in browser pane cannot register service workers ("unknown
+  error when fetching the script"). Chrome/Edge register it fine; that's how it was tested.
+- With no speech key, `/api/speech/transcribe` returns the sample transcript and says so
+  (`isDemo`). The app shows that note so nobody thinks the voice was understood.
 
 - The village map's tiles come from OpenStreetMap's public tile server and **need internet**.
   Offline the circles and tooltips still draw, on a grey background. Village positions are

@@ -159,6 +159,9 @@ public class AppDbContext : DbContext
             e.HasIndex(x => new { x.Status, x.DueAt });
             e.HasIndex(x => x.NextCheckAt);
             e.HasIndex(x => new { x.VillageId, x.SubCategoryId, x.CreatedAt });
+            // A resent offline complaint is found by (citizen, client ref) - see Ticket.ClientRef.
+            e.Property(x => x.ClientRef).HasMaxLength(64);
+            e.HasIndex(x => new { x.CitizenId, x.ClientRef }).IsUnique().HasFilter("client_ref IS NOT NULL");
         });
 
         b.Entity<TicketEvent>(e =>

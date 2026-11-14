@@ -101,6 +101,7 @@ Botad 22.169/71.666 · Barwala 22.165/71.896 · Gadhada 21.966/71.575 · Ranpur 
 | 6.6 | Is there an existing **grievance number series** we must match, instead of `BTD-YY-NNNNN`? | Ticket numbering is in Step 2. | ⬜ |
 | 6.8 | Which **dashboard numbers** does the DDO report upward, and how are they defined there? We use "% within SLA" = disposed on time + pending still in time, of all complaints with a deadline (`api/README.md`). If the state portal defines it differently, we should match it. | Headline KPI in Step 6. | ⬜ |
 | 6.9 | Does the weekly report have a **fixed format** (a CM-dashboard or SWAGAT review sheet) the office must submit? | The PDF layout is our own. | ⬜ |
+| 6.10 | **Citizen sign-in outside the demo**: is an SMS OTP acceptable to the office (cost per SMS on the government DLT gateway), or should citizens also be able to file at the GP office without a phone? | Step 7 uses OTP; DEMO_MODE uses the fixed code 123456. | ⬜ |
 | 6.7 | For production messaging: does the office have a **DLT-registered SMS sender ID**, or an approved WhatsApp Business account? | The demo uses an Android phone gateway; production needs one of these. | ⬜ |
 
 ---

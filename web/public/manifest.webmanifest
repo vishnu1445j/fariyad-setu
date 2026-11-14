@@ -1,0 +1,20 @@
+{
+  "id": "/citizen",
+  "name": "ફરિયાદ સેતુ - Fariyad Setu",
+  "short_name": "ફરિયાદ સેતુ",
+  "description": "તમારી ફરિયાદ બોલો અથવા લખો - જિલ્લા પંચાયત, બોટાદ. Speak or write your complaint - District Panchayat, Botad.",
+  "lang": "gu",
+  "dir": "ltr",
+  "start_url": "/citizen?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0b5394",
+  "categories": ["government", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

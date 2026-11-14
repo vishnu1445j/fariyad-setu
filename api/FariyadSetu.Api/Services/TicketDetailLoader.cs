@@ -66,6 +66,11 @@ public class TicketDetailLoader : ITicketDetailLoader
         }
 
         var dto = TicketMapper.ToDetail(ticket, events, prediction, duplicateOf, _time.GetUtcNow(), _protector);
-        return dto with { Attachments = attachments, Labels = TicketMapper.LabelsOf(ticket) };
+        return dto with
+        {
+            Attachments = attachments,
+            Labels = TicketMapper.LabelsOf(ticket),
+            Location = ticket.GpsLat is { } lat && ticket.GpsLng is { } lng ? new GeoPointDto(lat, lng, ticket.GpsAccuracyM) : null
+        };
     }
 }

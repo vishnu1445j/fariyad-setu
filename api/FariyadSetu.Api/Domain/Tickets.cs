@@ -100,6 +100,18 @@ public class Ticket
 
     public string? SwagatRef { get; set; }
 
+    /// <summary>Where the citizen's phone was when they filed - only if they chose to share it.</summary>
+    public double? GpsLat { get; set; }
+    public double? GpsLng { get; set; }
+    public double? GpsAccuracyM { get; set; }
+
+    /// <summary>
+    /// An id the citizen app makes up for each complaint before sending it. A complaint sent
+    /// again from the offline queue (because the first answer never arrived) carries the same
+    /// id, so it is recognised instead of being filed twice. Unique per citizen.
+    /// </summary>
+    public string? ClientRef { get; set; }
+
     public string? ResolutionRemark { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
