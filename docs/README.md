@@ -14,6 +14,7 @@ Project documentation. Most of these files arrive with the step that needs them.
 | [production-channels.md](production-channels.md) | What WhatsApp, Telegram and a DLT government SMS gateway would take, and what they cost | Step 8 |
 | [demo-script.md](demo-script.md) | The click-by-click 5-minute jury demo, with what to say at each step; `infra/demo_rehearsal.py` runs and checks it unattended | **Step 9 - exists** |
 | [deploy.md](deploy.md) | Azure for Students VM, without Docker: install, systemd, nginx + Let's Encrypt, backups, CI, the monthly credit burn and how to stop the VM | **Step 10 - exists** |
+| [free-hosting.md](free-hosting.md) | Free options without Azure: laptop + Cloudflare quick tunnel (default), Tailscale Funnel for a fixed address, Oracle Cloud Always Free VM | **Step 10 - exists** |
 
 A recorded backup video of the demo also belongs in this folder, in case the live run fails
 in front of the jury.

@@ -17,6 +17,9 @@ localhost only.
 Files used: `infra/linux/*.service`, `infra/linux/gen-secrets.sh`, `infra/linux/deploy.sh`,
 `infra/linux/backup.sh`, `infra/nginx/fariyad-setu.conf`.
 
+**Not using Azure?** [free-hosting.md](free-hosting.md) covers free options: the laptop with a
+Cloudflare or Tailscale tunnel, or an Oracle Cloud Always Free VM.
+
 ---
 
 ## Cost: staying inside the $100 student credit
