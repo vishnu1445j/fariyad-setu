@@ -8,12 +8,19 @@
 @theme {
   --font-sans: "Noto Sans Gujarati", "Nirmala UI", "Gujarati Sangam MN", "Shruti", system-ui, sans-serif;
   --font-num: "Inter", "Segoe UI", system-ui, sans-serif;
-  /* Team build spec, section 2: deep government blue, saffron/amber accent, off-white surface. */
-  --color-brand: #1e3a8a;
-  --color-brand-dark: #172554;
-  --color-accent: #f59e0b;
-  --color-accent-dark: #b45309;
-  --color-surface: #f8fafc;
+  /* The team's reference design (Stitch "Nagarpalika Civic Redressal Portal", 2026-11-15):
+     deep civic navy, saffron for the main actions, emerald for "resolved".
+     Saffron buttons use the darker #a83900: white text on the bright #e65100 is below
+     WCAG AA for normal-size text, so the bright tone is kept for borders and icons. */
+  --color-brand: #0f3460;
+  --color-brand-dark: #001f41;
+  --color-saffron: #a83900;
+  --color-saffron-dark: #802a00;
+  --color-saffron-bright: #e65100;
+  --color-accent: #e65100;
+  --color-accent-dark: #a83900;
+  --color-emerald: #059669;
+  --color-surface: #f8f9ff;
 }
 
 /*
@@ -32,7 +39,7 @@ html {
 }
 
 body {
-  background: #f8fafc;
+  background: #f8f9ff;
   color: #1a1f26;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -40,7 +47,7 @@ body {
 
 /* Keyboard users must always see where they are (GIGW). */
 :focus-visible {
-  outline: 3px solid #f59e0b;
+  outline: 3px solid #e65100;
   outline-offset: 2px;
 }
 

@@ -25,7 +25,7 @@ import { CategoryBadge, CategoryIcon } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import { flushOutbox, newClientRef, outbox, sendOne, type OutboxItem } from "@/lib/outbox";
 import { disablePush, enablePush, pushState, syncPush, type PushState } from "@/lib/push";
-import { Bell, Camera, Check, MapPin, MessageCircleQuestion, Mic, RotateCcw, Send, Smartphone, ThumbsDown, ThumbsUp, UserRoundSearch, Volume2, WifiOff } from "lucide-react";
+import { ArrowRight, Bell, Building2, Camera, Check, CheckCircle2, Info, MapPin, MessageCircleQuestion, Mic, Pencil, RotateCcw, Send, ShieldCheck, Smartphone, ThumbsDown, ThumbsUp, Timer, UserRoundSearch, Volume2, WifiOff } from "lucide-react";
 
 export default function CitizenPage() {
   const [me, setMe] = useState<CitizenMe | null>(null);
@@ -169,49 +169,112 @@ function SignIn({ onSignedIn }: { onSignedIn: (me: CitizenMe) => void }) {
     } finally { setBusy(false); }
   }
 
-  const input = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-2xl tracking-wider text-slate-900";
-  const primary = "w-full rounded-xl bg-brand px-4 py-4 text-lg font-bold text-white disabled:opacity-50";
+  // The team's reference design (Stitch "citizen OTP login" screen), fitted to the phone frame:
+  // a card with a navy-to-saffron top line, a two-step indicator, six OTP boxes.
+  const primary = "inline-flex min-h-13 w-full items-center justify-center gap-2 rounded bg-saffron px-4 text-lg font-bold text-white transition-colors duration-150 hover:bg-saffron-dark disabled:opacity-50";
+  const step = (n: number, title: string, sub: string, state: "done" | "active" | "todo") => (
+    <div className={`flex min-w-0 flex-1 items-center gap-2 rounded px-2.5 py-2 ${state === "active" ? "bg-brand-dark text-white" : "bg-white text-slate-800"}`}>
+      <span className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${state === "done" ? "bg-emerald text-white" : state === "active" ? "bg-saffron-bright text-white" : "bg-slate-200 text-slate-700"}`}>
+        {state === "done" ? <Check className="size-4" aria-hidden /> : n}
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-sm font-bold">{title}</span>
+        <span className={`block truncate text-xs ${state === "active" ? "text-white/75" : "text-slate-500"}`}>{sub}</span>
+      </span>
+    </div>
+  );
 
   return (
-    <div className="flex flex-1 flex-col gap-5 p-5">
-      <div className="pt-6 text-center">
-        <span className="mx-auto grid size-20 place-items-center rounded-full bg-brand/10 text-brand" aria-hidden><Mic className="size-10" /></span>
-        <p className="mt-3 text-lg font-semibold text-slate-800">{t("c_tagline")}</p>
-      </div>
-
-      {!sent ? (
-        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (validMobile) void requestOtp(); }}>
-          <label className="text-base font-medium text-slate-800" htmlFor="mobile">{t("c_mobile")}</label>
-          <div className="flex items-center gap-2">
-            <span className="rounded-xl bg-white px-3 py-3 text-2xl text-slate-500 ring-1 ring-slate-300">+91</span>
-            <input id="mobile" className={input} inputMode="numeric" autoComplete="tel-national" maxLength={14}
-              value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98XXXXXXXX" />
+    <div className="flex flex-1 flex-col gap-4 p-4">
+      <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+        <div className="h-1.5 bg-[linear-gradient(90deg,#001f41,#e65100)]" aria-hidden />
+        <div className="space-y-4 p-5">
+          <div>
+            <p className="text-xs font-bold text-saffron">{t("c_tagline")}</p>
+            <h1 className="mt-1 text-2xl font-bold text-brand">{t("ci_title")}</h1>
+            <p className="mt-1 text-sm text-slate-700">{t("ci_sub")}</p>
           </div>
-          <button className={primary} disabled={!validMobile || busy}>{busy ? "…" : t("c_sendOtp")}</button>
-        </form>
-      ) : (
-        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (otp.trim().length === 6) void verify(); }}>
-          <p className="text-base text-slate-700">+91 {digits}</p>
-          <label className="text-base font-medium text-slate-800" htmlFor="otp">{t("c_otp")}</label>
-          <input id="otp" className={`${input} text-center`} inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-            value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} autoFocus />
-          {sent.demoOtp && (
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-center text-sm text-amber-900 ring-1 ring-amber-200">
-              {t("c_demoOtp")} <b className="tracking-widest">{sent.demoOtp}</b>
-            </p>
+
+          <div className="flex gap-1.5 rounded bg-slate-100 p-1" aria-label={t("ci_steps")}>
+            {step(1, t("ci_step1"), sent ? t("ci_step1Done") : t("ci_step1Sub"), sent ? "done" : "active")}
+            {step(2, t("ci_step2"), sent ? t("ci_step2Sub") : "", sent ? "active" : "todo")}
+          </div>
+
+          {!sent ? (
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (validMobile) void requestOtp(); }}>
+              <label className="block text-sm font-semibold text-slate-800" htmlFor="mobile">{t("c_mobile")} <span className="text-red-600">*</span></label>
+              <div className="flex items-center overflow-hidden rounded border border-slate-300 bg-white focus-within:border-saffron-bright">
+                <span className="flex min-h-13 items-center gap-1.5 border-r border-slate-200 bg-slate-50 px-3 text-lg font-semibold text-slate-700">
+                  <Smartphone className="size-5 text-slate-500" aria-hidden />+91
+                </span>
+                <input id="mobile" className="num min-h-13 w-full bg-transparent px-3 text-2xl tracking-wider text-slate-900 outline-none" inputMode="numeric"
+                  autoComplete="tel-national" maxLength={14} value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98XXXXXXXX" />
+              </div>
+              <button className={primary} disabled={!validMobile || busy}>{busy ? "…" : <><Send className="size-5" aria-hidden />{t("c_sendOtp")}</>}</button>
+            </form>
+          ) : (
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (otp.trim().length === 6) void verify(); }}>
+              <div className="flex items-center gap-3 rounded border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <Smartphone className="size-5 text-brand" aria-hidden />
+                <span className="min-w-0 flex-1"><span className="block text-xs text-slate-600">{t("c_mobile")}</span><span className="num block whitespace-nowrap text-lg font-bold">+91 {digits.slice(0, 5)} {digits.slice(5)}</span></span>
+                <button type="button" className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-saffron" onClick={() => { setSent(null); setOtp(""); }}>
+                  <Pencil className="size-4" aria-hidden />{t("c_changeNumber")}
+                </button>
+              </div>
+              <p className="flex gap-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />{t("ci_sent")}
+              </p>
+              <label className="flex justify-between text-sm font-semibold text-slate-800" htmlFor="otp">
+                <span>{t("c_otp")} <span className="text-red-600">*</span></span><span className="font-normal text-slate-500">{t("ci_valid")}</span>
+              </label>
+              {/* One real input (so the phone can fill the SMS code), shown as six boxes. */}
+              <div className="relative">
+                <div className="grid grid-cols-6 gap-2" aria-hidden>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <span key={i} className={`num grid h-14 place-items-center rounded border text-2xl font-bold ${
+                      otp[i] ? "border-brand bg-white text-slate-900" : i === otp.length ? "border-saffron-bright bg-white" : "border-slate-200 bg-slate-50 text-slate-400"}`}>
+                      {otp[i] ?? (i === otp.length ? "" : "•")}
+                    </span>
+                  ))}
+                </div>
+                <input id="otp" className="absolute inset-0 h-full w-full cursor-text opacity-0" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                  value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} autoFocus />
+              </div>
+              {sent.demoOtp && (
+                <p className="rounded bg-amber-50 px-3 py-2 text-center text-sm text-amber-900 ring-1 ring-amber-200">
+                  {t("c_demoOtp")} <b className="num tracking-widest">{sent.demoOtp}</b>
+                </p>
+              )}
+              <div className="flex items-center justify-between text-sm">
+                <span className="inline-flex items-center gap-1.5 text-slate-700">
+                  <Timer className="size-4 text-saffron" aria-hidden />
+                  {wait > 0 ? <>{t("c_resendIn")} <span className="num rounded bg-slate-100 px-1.5 font-semibold">00:{String(wait).padStart(2, "0")}</span></> : t("ci_noCode")}
+                </span>
+                <button type="button" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand disabled:text-slate-400" disabled={wait > 0 || busy} onClick={() => void requestOtp()}>
+                  <RotateCcw className="size-4" aria-hidden />{t("c_resend")}
+                </button>
+              </div>
+              <button className={primary} disabled={otp.trim().length !== 6 || busy}>
+                {busy ? "…" : <><ShieldCheck className="size-5" aria-hidden />{t("ci_verify")}<ArrowRight className="size-5" aria-hidden /></>}
+              </button>
+            </form>
           )}
-          <button className={primary} disabled={otp.trim().length !== 6 || busy}>{busy ? "…" : t("c_verify")}</button>
-          <div className="flex justify-between text-sm">
-            <button type="button" className="min-h-11 text-brand" onClick={() => { setSent(null); setOtp(""); }}>{t("c_changeNumber")}</button>
-            <button type="button" className="min-h-11 text-brand disabled:text-slate-400" disabled={wait > 0 || busy} onClick={() => void requestOtp()}>
-              {wait > 0 ? `${t("c_resendIn")} ${wait} ${t("c_seconds")}` : t("c_resend")}
-            </button>
-          </div>
-        </form>
-      )}
 
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-900 ring-1 ring-red-200">{error}</p>}
-      <p className="mt-auto text-center text-sm text-slate-600">{t("c_privacy")}</p>
+          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{error}</p>}
+
+          <p className="flex gap-2 rounded bg-blue-50/70 px-3 py-2.5 text-sm text-slate-800">
+            <Info className="mt-0.5 size-4 shrink-0 text-saffron" aria-hidden />
+            <span><b className="block text-slate-900">{t("ci_newTitle")}</b>{t("ci_newText")}</span>
+          </p>
+        </div>
+      </section>
+
+      <Link href="/login" className="flex items-center gap-3 rounded border border-blue-100 bg-blue-50/70 p-3">
+        <span className="grid size-10 place-items-center rounded bg-brand-dark text-white"><Building2 className="size-5" aria-hidden /></span>
+        <span className="min-w-0 flex-1"><span className="block font-bold text-slate-900">{t("ci_officer")}</span><span className="block text-xs text-slate-600">{t("ci_officerSub")}</span></span>
+        <ArrowRight className="size-5 text-brand" aria-hidden />
+      </Link>
+      <p className="mt-auto flex gap-2 text-center text-sm text-slate-600"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />{t("c_privacy")}</p>
     </div>
   );
 }

@@ -10,7 +10,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f6f8",
-  "theme_color": "#0b5394",
+  "theme_color": "#0f3460",
   "categories": ["government", "utilities"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

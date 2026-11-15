@@ -15,6 +15,8 @@ Project documentation. Most of these files arrive with the step that needs them.
 | [demo-script.md](demo-script.md) | The click-by-click 5-minute jury demo, with what to say at each step; `infra/demo_rehearsal.py` runs and checks it unattended | **Step 9 - exists** |
 | [deploy.md](deploy.md) | Azure for Students VM, without Docker: install, systemd, nginx + Let's Encrypt, backups, CI, the monthly credit burn and how to stop the VM | **Step 10 - exists** |
 | [free-hosting.md](free-hosting.md) | Free options without Azure: laptop + Cloudflare quick tunnel (default), Tailscale Funnel for a fixed address, Oracle Cloud Always Free VM | **Step 10 - exists** |
+| [design-reference.md](design-reference.md) | The team's reference design (Stitch): colours, type, components. The home page, officer login and citizen sign-in follow it | **exists** |
+| [spec-gaps.md](spec-gaps.md) | Team build spec vs what is built, and what we keep on purpose | **exists** |
 
 A recorded backup video of the demo also belongs in this folder, in case the live run fails
 in front of the jury.
