@@ -76,8 +76,10 @@ public class AttachmentService : IAttachmentService
         {
             TicketId = ticket.Id,
             Kind = kind,
-            // Only the name, never a client-supplied path.
-            FileName = Path.GetFileName(string.IsNullOrWhiteSpace(fileName) ? "file" + ext : fileName),
+            // Only the name, never a client-supplied path. Both separators are stripped on every
+            // OS: Path.GetFileName on Linux (the server) does not treat '\' as one, so a phone
+            // sending "..\..\evil.jpg" would otherwise keep the path in the name.
+            FileName = BareName(string.IsNullOrWhiteSpace(fileName) ? "file" + ext : fileName),
             ContentType = type,
             SizeBytes = buffer.Length,
             UploadedByOfficerId = officerId,
@@ -146,5 +148,12 @@ public class AttachmentService : IAttachmentService
             }
             await target.WriteAsync(chunk.AsMemory(0, read), ct);
         }
+    }
+
+    /// <summary>The last part of a name after any '/' or '\', the same on Windows and Linux.</summary>
+    public static string BareName(string name)
+    {
+        var bare = name[(name.LastIndexOfAny(new[] { '/', '\\' }) + 1)..].Trim();
+        return bare.Length == 0 ? "file" : bare;
     }
 }
