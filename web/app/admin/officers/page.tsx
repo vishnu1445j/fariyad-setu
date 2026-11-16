@@ -11,24 +11,23 @@ import { AppShell } from "@/components/AppShell";
 import { api, ApiError, post } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { OfficerAdminRow, OfficerFormOptions } from "@/lib/types";
+import { KeyRound, UserPlus, Users } from "lucide-react";
+import { PageHeader, Panel, ui } from "@/components/ui/Panel";
 
-const input = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base";
-const labelText = "text-sm font-medium text-slate-700";
+const input = `mt-1 ${ui.input}`;
+const labelText = "text-sm font-semibold text-slate-800";
 
 export default function OfficersPage() {
   return <AppShell roles={["Ddo", "Admin"]}>{() => <Officers />}</AppShell>;
 }
 
 function Officers() {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const [temp, setTemp] = useState<{ who: string; password: string } | null>(null);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t("ao_title")}</h1>
-        <p className="text-slate-600">{t("ao_intro")}</p>
-      </div>
+      <PageHeader eyebrow={pick("જિલ્લા વિકાસ અધિકારીની કચેરી", "District Development Office")} title={t("ao_title")} sub={t("ao_intro")} />
       {temp && <TemporaryPassword who={temp.who} password={temp.password} onDone={() => setTemp(null)} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <CreateForm onCreated={(who, password) => setTemp({ who, password })} />
@@ -42,11 +41,11 @@ function TemporaryPassword({ who, password, onDone }: { who: string; password: s
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   return (
-    <section role="status" className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-300">
-      <h2 className="font-semibold text-amber-950">{t("ao_tempTitle")} - {who}</h2>
+    <section role="status" className="rounded border border-amber-300 border-l-4 border-l-saffron-bright bg-amber-50 p-4">
+      <h2 className="flex items-center gap-2 font-bold text-amber-950"><KeyRound className="size-5" aria-hidden />{t("ao_tempTitle")} - {who}</h2>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <code className="rounded-md bg-white px-3 py-2 font-mono text-xl tracking-wider ring-1 ring-amber-300">{password}</code>
-        <button className="min-h-11 rounded-md bg-white px-3 text-sm font-medium ring-1 ring-amber-300"
+        <code className="num rounded border border-amber-300 bg-white px-3 py-2 text-xl tracking-wider">{password}</code>
+        <button className={`${ui.btnOutline} text-sm`}
           onClick={() => { void navigator.clipboard?.writeText(password).then(() => setCopied(true)); }}>
           {copied ? t("ao_copied") : t("ao_copy")}
         </button>
@@ -109,8 +108,7 @@ function CreateForm({ onCreated }: { onCreated: (who: string, password: string) 
   }
 
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <h2 className="mb-3 text-lg font-bold">{t("ao_new")}</h2>
+    <Panel icon={UserPlus} title={t("ao_new")} topLine>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (complete) void create(); }}>
         <label className="block"><span className={labelText}>{t("ao_nameGu")} *</span>
           <input className={input} value={nameGu} onChange={(e) => setNameGu(e.target.value)} required maxLength={120} />
@@ -138,7 +136,7 @@ function CreateForm({ onCreated }: { onCreated: (who: string, password: string) 
             </select>
           </label>
         )}
-        {effectiveLevel === "District" && district && <p className="rounded-md bg-slate-50 px-3 py-2 text-sm">{place(district)}</p>}
+        {effectiveLevel === "District" && district && <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm">{place(district)}</p>}
         {(effectiveLevel === "Taluka" || effectiveLevel === "GramPanchayat") && (
           <label className="block"><span className={labelText}>{t("ao_taluka")} *</span>
             <select className={input} value={taluka} onChange={(e) => { setTaluka(e.target.value); setGp(""); }}>
@@ -163,13 +161,13 @@ function CreateForm({ onCreated }: { onCreated: (who: string, password: string) 
             </select>
           </label>
         )}
-        {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className={ui.alertError}>{error}</p>}
         <button disabled={!complete || busy}
-          className="min-h-12 w-full rounded-md bg-brand px-4 text-base font-semibold text-white hover:bg-brand-dark disabled:opacity-50">
+          className={`${ui.btnPrimary} min-h-12 w-full`}>
           {busy ? t("ao_creating") : t("ao_create")}
         </button>
       </form>
-    </section>
+    </Panel>
   );
 }
 
@@ -192,13 +190,13 @@ function OfficerList({ onTemporary }: { onTemporary: (who: string, password: str
     onError: (e) => setError(e instanceof ApiError ? e.message : String(e)),
   });
 
-  const btn = "min-h-10 rounded-md px-2.5 text-sm font-medium ring-1 disabled:opacity-50";
+  const btn = "min-h-10 rounded border bg-white px-2.5 text-sm font-semibold hover:border-brand hover:text-brand disabled:opacity-50";
   const now = Date.now();
 
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <h2 className="mb-3 text-lg font-bold">{t("ao_list")} {list.data && <span className="text-slate-500">({list.data.length})</span>}</h2>
-      {error && <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+    <Panel icon={Users} title={t("ao_list")}
+      action={list.data ? <span className="num rounded-full bg-brand/5 px-3 py-1 text-sm font-bold text-brand">{list.data.length}</span> : undefined}>
+      {error && <p role="alert" className={`${ui.alertError} mb-3`}>{error}</p>}
       {list.isLoading && <p className="text-slate-600">{t("loading")}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[40rem] text-left text-sm">
@@ -220,7 +218,7 @@ function OfficerList({ onTemporary }: { onTemporary: (who: string, password: str
                   </td>
                   <td className="py-2 pr-3">
                     <div className="flex flex-wrap gap-1">
-                      <span className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ${r.isActive ? "bg-green-50 text-green-900 ring-green-200" : "bg-slate-100 text-slate-600 ring-slate-300"}`}>
+                      <span className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ${r.isActive ? "bg-green-50 text-green-900 ring-green-200" : "bg-slate-100 text-slate-600 border-slate-300"}`}>
                         {r.isActive ? `✓ ${t("ao_active")}` : `– ${t("ao_disabled")}`}
                       </span>
                       {locked && <span className="rounded bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-900 ring-1 ring-red-200">{t("ao_locked")}</span>}
@@ -230,12 +228,12 @@ function OfficerList({ onTemporary }: { onTemporary: (who: string, password: str
                   <td className="py-2">
                     <div className="flex flex-wrap gap-1.5">
                       {r.role !== "Admin" && (r.isActive
-                        ? <button className={`${btn} ring-slate-300`} disabled={act.isPending}
+                        ? <button className={`${btn} border-slate-300`} disabled={act.isPending}
                             onClick={() => { if (confirm(t("ao_confirmDisable"))) act.mutate({ row: r, what: "disable" }); }}>{t("ao_disable")}</button>
-                        : <button className={`${btn} ring-slate-300`} disabled={act.isPending} onClick={() => act.mutate({ row: r, what: "enable" })}>{t("ao_enable")}</button>)}
-                      <button className={`${btn} ring-slate-300`} disabled={act.isPending}
+                        : <button className={`${btn} border-slate-300`} disabled={act.isPending} onClick={() => act.mutate({ row: r, what: "enable" })}>{t("ao_enable")}</button>)}
+                      <button className={`${btn} border-slate-300`} disabled={act.isPending}
                         onClick={() => { if (confirm(t("ao_confirmReset"))) act.mutate({ row: r, what: "reset" }); }}>{t("ao_reset")}</button>
-                      {locked && <button className={`${btn} ring-red-300`} disabled={act.isPending} onClick={() => act.mutate({ row: r, what: "unlock" })}>{t("ao_unlock")}</button>}
+                      {locked && <button className={`${btn} border-red-300`} disabled={act.isPending} onClick={() => act.mutate({ row: r, what: "unlock" })}>{t("ao_unlock")}</button>}
                     </div>
                   </td>
                 </tr>
@@ -244,6 +242,6 @@ function OfficerList({ onTemporary }: { onTemporary: (who: string, password: str
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   );
 }

@@ -336,7 +336,7 @@ const dict = {
   c_timeline: { gu: "બધી કાર્યવાહી", en: "Full history" },
   c_publicStatus: { gu: "જાહેર સ્થિતિ પાનું", en: "Public status page" },
   c_duplicateOf: { gu: "આ જ વિષયની ફરિયાદ સાથે જોડાઈ", en: "Linked to the same complaint" },
-  c_back: { gu: "← પાછા", en: "← Back" },
+  c_back: { gu: "પાછા", en: "Back" },
   c_install: { gu: "એપ ફોનમાં ઉમેરો", en: "Add the app to your phone" },
   c_pushAsk: { gu: "ફરિયાદની દરેક પ્રગતિની સૂચના ફોન પર મેળવો - એપ બંધ હોય ત્યારે પણ.", en: "Get a notification for every step of your complaint - even when the app is closed." },
   c_pushOn: { gu: "સૂચનાઓ ચાલુ કરો", en: "Turn on notifications" },
@@ -429,7 +429,7 @@ const dict = {
   pr_P3: { gu: "સામાન્ય", en: "Normal" },
 
   // detail
-  back: { gu: "← કતાર પર પાછા", en: "← Back to queue" },
+  back: { gu: "કતાર પર પાછા", en: "Back to queue" },
   complaint: { gu: "ફરિયાદ", en: "Complaint" },
   asTyped: { gu: "જેમ લખાયું/બોલાયું", en: "As written / spoken" },
   inGujarati: { gu: "ગુજરાતીમાં", en: "In Gujarati" },

@@ -16,7 +16,7 @@ import { citizenApi, citizenPost, citizenSession, type CitizenTicketDetail, type
 import { formatDate, formatDateTime } from "@/lib/format";
 import { CategoryBadge } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
-import { Link2, MessageCircleQuestion, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Link2, MessageCircleQuestion, ThumbsDown, ThumbsUp } from "lucide-react";
 
 export default function CitizenTicketPage({ params }: { params: Promise<{ no: string }> }) {
   const { no } = use(params);
@@ -93,8 +93,8 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="sticky top-[60px] z-10 bg-white px-4 py-3 shadow-sm">
-        <Link href="/citizen" className="text-sm text-brand">{t("c_back")}</Link>
+      <div className="sticky top-[60px] z-10 border-b-4 border-saffron-bright bg-white px-4 py-3 shadow-sm">
+        <Link href="/citizen" className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand"><ArrowLeft className="size-4" aria-hidden />{t("c_back")}</Link>
         {d && (
           <div className="mt-1 flex items-start gap-3">
             <CategoryBadge code={d.ticket.categoryCode} />
@@ -129,7 +129,7 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
         )}
 
         {d && (
-          <details className="rounded-xl bg-white/80 p-3 text-sm">
+          <details className="rounded bg-white/80 p-3 text-sm">
             <summary className="cursor-pointer font-medium text-slate-800">{t("c_timeline")}</summary>
             <ol className="mt-2 space-y-1">
               {d.timeline.map((e, i) => (
@@ -143,7 +143,7 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
           </details>
         )}
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900 ring-1 ring-red-200">{error}</p>}
+        {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{error}</p>}
         <div ref={end} />
       </div>
 
@@ -153,8 +153,8 @@ export default function CitizenTicketPage({ params }: { params: Promise<{ no: st
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void send(reply); }}>
             <MicButton size="small" disabled={busy} onRecorded={(b) => void transcribeInto(b)} />
             <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t("c_writeReply")}
-              className="min-h-12 flex-1 rounded-full border border-slate-300 bg-white px-4 text-base" />
-            <button className="min-h-12 rounded-full bg-brand px-4 font-semibold text-white disabled:opacity-50" disabled={busy || !reply.trim()}>
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 text-base" />
+            <button className="min-h-12 shrink-0 rounded-full bg-brand px-4 font-semibold text-white disabled:opacity-50" disabled={busy || !reply.trim()}>
               {t("c_send")}
             </button>
           </form>

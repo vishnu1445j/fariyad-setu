@@ -38,7 +38,7 @@ export function InstallButton() {
   return (
     <button
       onClick={async () => { await prompt.prompt(); await prompt.userChoice; setPrompt(null); }}
-      className="w-full rounded-xl bg-amber-100 px-4 py-3 text-base font-semibold text-amber-950 ring-1 ring-amber-300"
+      className="w-full rounded border border-amber-300 bg-amber-50 px-4 py-3 text-base font-semibold text-amber-950"
     >
       <Download className="mr-2 inline size-5" aria-hidden />{t("c_install")}
     </button>

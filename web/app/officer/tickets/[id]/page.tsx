@@ -17,7 +17,12 @@ import { CategoryBadge } from "@/components/CategoryIcon";
 import { tk, useI18n, type MessageKey } from "@/lib/i18n";
 import { useTicketPings } from "@/lib/live";
 import type { Branch, TicketDetail } from "@/lib/types";
-import { BadgeCheck, Camera, MapPin, Mic, TriangleAlert } from "lucide-react";
+import {
+  ArrowLeft, BadgeCheck, Bot, Camera, CheckCircle2, CircleHelp, History, ListChecks, MapPin, MessageSquareText, Mic, Paperclip,
+  Route, TriangleAlert,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Panel, ui } from "@/components/ui/Panel";
 
 export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -43,14 +48,17 @@ function Ticket({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/officer" className="mb-4 inline-block text-brand hover:underline">{t("back")}</Link>
+      <Link href="/officer" className="mb-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("back")}</Link>
 
-      <header className="mb-4 rounded-xl bg-white p-5 ring-1 ring-slate-200">
+      <header className={`${ui.card} mb-5 overflow-hidden`}>
+        <div className="h-1.5 bg-[linear-gradient(90deg,#001f41,#e65100)]" aria-hidden />
+        <div className="p-5">
         <div className="flex flex-wrap items-center gap-3">
           <CategoryBadge code={d.labels.categoryCode} size="lg" />
           <div>
-            <h1 className="font-mono text-2xl font-bold text-brand-dark">{d.ticketNo}</h1>
-            <p className="text-lg">{pick(d.categoryNameGu, d.labels.categoryNameEn)} → {pick(d.subCategoryNameGu, d.labels.subCategoryNameEn) || "—"}</p>
+            <p className={ui.eyebrow}>{pick(d.villageNameGu, d.labels.villageNameEn) || "-"}</p>
+            <h1 className="num text-3xl font-bold text-brand">{d.ticketNo}</h1>
+            <p className="text-lg font-semibold text-slate-800">{pick(d.categoryNameGu, d.labels.categoryNameEn)} → {pick(d.subCategoryNameGu, d.labels.subCategoryNameEn) || "—"}</p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <PriorityBadge priority={d.priority} />
@@ -62,20 +70,21 @@ function Ticket({ id }: { id: string }) {
         {d.dueAt && (
           <div className="mt-4">
             <div className="mb-1 flex justify-between text-sm text-slate-700">
-              <span>{t("colDue")}: <strong>{formatDate(d.dueAt, lang)}</strong> ({d.slaDays} {t("workingDays")})</span>
-              <span>{d.percentUsed}% {t("slaUsed")}</span>
+              <span>{t("colDue")}: <strong className="num">{formatDate(d.dueAt, lang)}</strong> ({d.slaDays} {t("workingDays")})</span>
+              <span className="num">{d.percentUsed}% {t("slaUsed")}</span>
             </div>
             <SlaBar percent={d.percentUsed} state={d.dueState} />
           </div>
         )}
         {d.duplicateOfTicketNo && (
-          <p className="mt-3 rounded-md bg-violet-50 p-2 text-sm text-violet-900">{t("duplicateOf")} <strong>{d.duplicateOfTicketNo}</strong></p>
+          <p className="mt-3 rounded border border-violet-200 bg-violet-50 p-2 text-sm text-violet-900">{t("duplicateOf")} <strong className="num">{d.duplicateOfTicketNo}</strong></p>
         )}
+        </div>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-4">
-          <Card title={t("complaint")}>
+      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-5">
+          <Card icon={MessageSquareText} title={t("complaint")}>
             <p className="text-lg leading-relaxed">{d.textOriginal}</p>
             <p className="mt-2 text-sm text-slate-600">
               {tk(t, `ch_${d.channel}`, d.channel)} · {pick(d.villageNameGu, d.labels.villageNameEn)} · {d.citizenMobileMasked} · {formatDateTime(d.createdAt, lang)}
@@ -93,7 +102,7 @@ function Ticket({ id }: { id: string }) {
             </p>
             {audio.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1 flex items-center gap-1.5 text-sm font-medium"><Mic className="size-4" aria-hidden />{t("voiceNote")}</p>
+                <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><Mic className="size-4 text-brand" aria-hidden />{t("voiceNote")}</p>
                 {audio.map((a) => <AttachmentView key={a.id} attachment={a} />)}
               </div>
             )}
@@ -101,22 +110,22 @@ function Ticket({ id }: { id: string }) {
 
           {d.aiPrediction && <AiCard d={d} />}
 
-          <Card title={t("attachments")}>
+          <Card icon={Paperclip} title={t("attachments")}>
             {images.length === 0
               ? <p className="text-sm text-slate-500">{t("noAttachments")}</p>
               : <div className="flex flex-wrap gap-3">{images.map((a) => (
                   <figure key={a.id}>
                     <AttachmentView attachment={a} />
-                    <figcaption className="mt-1 text-xs text-slate-600">{a.kind === "ProofPhoto" ? <><BadgeCheck className="mr-1 inline size-4 text-green-700" aria-hidden />{t("proofPhoto")}</> : a.kind}</figcaption>
+                    <figcaption className="mt-1 text-xs text-slate-600">{a.kind === "ProofPhoto" ? <><BadgeCheck className="mr-1 inline size-4 text-emerald" aria-hidden />{t("proofPhoto")}</> : a.kind}</figcaption>
                   </figure>
                 ))}</div>}
           </Card>
 
-          <Card title={t("timeline")}>
+          <Card icon={History} title={t("timeline")}>
             <ol className="relative space-y-3 border-l-2 border-slate-200 pl-5">
               {d.timeline.map((e, i) => (
                 <li key={i} className="relative">
-                  <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white" aria-hidden />
+                  <span className={`absolute -left-[27px] top-1.5 size-3 rounded-full ring-4 ring-white ${i === 0 ? "bg-saffron-bright" : "bg-brand"}`} aria-hidden />
                   <p className="text-sm">
                     <span className="font-semibold">{e.toStatus ? tk(t, `st_${e.toStatus}`, e.toStatus) : tk(t, `ev_${e.type}`, e.type)}</span>
                     {e.note && <span className="text-slate-700"> — {e.note}</span>}
@@ -130,14 +139,14 @@ function Ticket({ id }: { id: string }) {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-5">
           <Actions d={d} />
-          <Card title={t("routing")}>
+          <Card icon={Route} title={t("routing")}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-              <dt className="text-slate-500">{t("branch")}</dt><dd>{pick(d.branchNameGu, d.labels.branchNameEn) || "—"}</dd>
-              <dt className="text-slate-500">{t("officer")}</dt><dd>{pick(d.assignedOfficerNameGu, d.labels.assignedOfficerNameEn) || "—"}</dd>
-              <dt className="text-slate-500">{t("level")}</dt><dd>{d.routingLevel ?? "—"}</dd>
-              <dt className="text-slate-500">{t("sla")}</dt><dd>{d.slaDays ? `${d.slaDays} ${t("workingDays")}` : "—"}</dd>
+              <dt className="font-semibold text-slate-600">{t("branch")}</dt><dd>{pick(d.branchNameGu, d.labels.branchNameEn) || "—"}</dd>
+              <dt className="font-semibold text-slate-600">{t("officer")}</dt><dd>{pick(d.assignedOfficerNameGu, d.labels.assignedOfficerNameEn) || "—"}</dd>
+              <dt className="font-semibold text-slate-600">{t("level")}</dt><dd>{d.routingLevel ?? "—"}</dd>
+              <dt className="font-semibold text-slate-600">{t("sla")}</dt><dd>{d.slaDays ? `${d.slaDays} ${t("workingDays")}` : "—"}</dd>
             </dl>
           </Card>
         </div>
@@ -154,16 +163,17 @@ function AiCard({ d }: { d: TicketDetail }) {
   const pct = Math.round(p.confidence * 100);
   const isRules = p.engine === "rules" || p.engine.startsWith("manual+rules");
   return (
-    <Card title={t("aiPrediction")}>
+    <Card icon={Bot} title={t("aiPrediction")}>
       <div className="mb-2 flex items-center justify-between text-sm">
-        <span>{t("confidence")}: <strong>{pct}%</strong> {pct >= 75 ? "✓" : "?"}</span>
+        <span className="inline-flex items-center gap-1">{t("confidence")}: <strong className="num">{pct}%</strong>
+          {pct >= 75 ? <CheckCircle2 className="size-4 text-emerald" aria-label="ok" /> : <CircleHelp className="size-4 text-amber-600" aria-label="unsure" />}</span>
         <span className="text-slate-600">{t("engine")}: {isRules ? t("engineFallback") : p.engine}</span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
-        <div className={`h-full ${pct >= 75 ? "bg-green-600" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+        <div className={`h-full ${pct >= 75 ? "bg-emerald" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
       </div>
       {p.safetyOverrideCode && (
-        <p className="mt-3 rounded-md bg-red-50 p-2 text-sm font-medium text-red-900"><TriangleAlert className="mr-1 inline size-4" aria-hidden />{t("safetyOverride")}: {p.safetyOverrideCode}</p>
+        <p className="mt-3 rounded border border-red-200 bg-red-50 p-2 text-sm font-medium text-red-900"><TriangleAlert className="mr-1 inline size-4" aria-hidden />{t("safetyOverride")}: {p.safetyOverrideCode}</p>
       )}
       {p.suggestions.length > 0 && (
         <div className="mt-3">
@@ -250,7 +260,7 @@ function Actions({ d }: { d: TicketDetail }) {
   }
 
   return (
-    <Card title={t("actions")}>
+    <Card icon={ListChecks} title={t("actions")}>
       {actions.length === 0 && <p className="text-sm text-slate-500">{t("noActions")}</p>}
 
       {!active && (
@@ -259,10 +269,7 @@ function Actions({ d }: { d: TicketDetail }) {
             <button
               key={a} disabled={busy}
               onClick={() => (needsForm.includes(a) ? setActive(a) : void run(a))}
-              className={`rounded-md px-4 py-3 text-left font-medium disabled:opacity-50 ${
-                a === "resolve" ? "bg-green-700 text-white hover:bg-green-800"
-                : a === "start" ? "bg-brand text-white hover:bg-brand-dark"
-                : "bg-slate-100 hover:bg-slate-200"}`}
+              className={`${a === "resolve" ? ui.btnSuccess : a === "start" ? ui.btnNavy : ui.btnOutline} w-full !justify-start text-left`}
             >
               {t(`act_${a}` as MessageKey)}
             </button>
@@ -278,12 +285,12 @@ function Actions({ d }: { d: TicketDetail }) {
             <>
               <label className="block text-sm">
                 <span className="mb-1 block font-medium">{t("toBranch")}</span>
-                <select required value={branch} onChange={(e) => setBranch(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2">
+                <select required value={branch} onChange={(e) => setBranch(e.target.value)} className={ui.input}>
                   <option value="" />
                   {branches.data?.map((b) => <option key={b.code} value={b.code}>{b.nameGu}</option>)}
                 </select>
               </label>
-              {d.rerouteCount >= 1 && <p className="rounded bg-amber-50 p-2 text-xs text-amber-900">{t("rerouteWarning")}</p>}
+              {d.rerouteCount >= 1 && <p className={ui.alertWarn}>{t("rerouteWarning")}</p>}
             </>
           )}
 
@@ -293,7 +300,7 @@ function Actions({ d }: { d: TicketDetail }) {
             </span>
             <textarea
               required={active !== "citizen_replied"} value={text} onChange={(e) => setText(e.target.value)} rows={3}
-              className="w-full rounded-md border border-slate-300 px-3 py-2"
+              className={ui.textarea}
             />
           </label>
 
@@ -304,34 +311,29 @@ function Actions({ d }: { d: TicketDetail }) {
               <input
                 type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
                 onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2"
+                className="block w-full text-sm file:mr-3 file:min-h-11 file:rounded file:border file:border-slate-300 file:bg-white file:px-3 file:font-semibold file:text-brand"
               />
               {!photo && <span className="mt-1 block text-xs text-amber-800">{t("proofPhotoMissing")}</span>}
             </label>
           )}
 
-          {error && <p role="alert" className="rounded-md bg-red-50 p-2 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className={ui.alertError}>{error}</p>}
           <div className="flex gap-2">
-            <button disabled={busy} className="flex-1 rounded-md bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-50">
+            <button disabled={busy} className={`${ui.btnPrimary} flex-1`}>
               {busy ? t("saving") : t("confirm")}
             </button>
-            <button type="button" onClick={reset} className="rounded-md bg-slate-100 px-4 py-3 font-medium hover:bg-slate-200">
+            <button type="button" onClick={reset} className={ui.btnOutline}>
               {t("cancel")}
             </button>
           </div>
         </form>
       )}
 
-      {!active && error && <p role="alert" className="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">{error}</p>}
+      {!active && error && <p role="alert" className={`${ui.alertError} mt-2`}>{error}</p>}
     </Card>
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl bg-white p-5 ring-1 ring-slate-200">
-      <h2 className="mb-3 text-lg font-semibold text-slate-800">{title}</h2>
-      {children}
-    </section>
-  );
+function Card({ title, icon, children }: { title: string; icon?: LucideIcon; children: React.ReactNode }) {
+  return <Panel title={title} icon={icon}>{children}</Panel>;
 }

@@ -25,7 +25,7 @@ import { CategoryBadge, CategoryIcon } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import { flushOutbox, newClientRef, outbox, sendOne, type OutboxItem } from "@/lib/outbox";
 import { disablePush, enablePush, pushState, syncPush, type PushState } from "@/lib/push";
-import { ArrowRight, Bell, Building2, Camera, Check, CheckCircle2, Info, MapPin, MessageCircleQuestion, Mic, Pencil, RotateCcw, Send, ShieldCheck, Smartphone, ThumbsDown, ThumbsUp, Timer, UserRoundSearch, Volume2, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Building2, Camera, Check, CheckCircle2, Info, MapPin, MessageCircleQuestion, Mic, Pencil, RotateCcw, Send, ShieldCheck, Smartphone, ThumbsDown, ThumbsUp, Timer, UserRoundSearch, Volume2, WifiOff } from "lucide-react";
 
 export default function CitizenPage() {
   const [me, setMe] = useState<CitizenMe | null>(null);
@@ -85,7 +85,7 @@ function Profile({ me, onSaved }: { me: CitizenMe; onSaved: (me: CitizenMe) => v
     } finally { setBusy(false); }
   }
 
-  const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg text-slate-900";
+  const field = "mt-1 w-full rounded border border-slate-300 bg-white px-4 py-3 text-lg text-slate-900";
   return (
     <form className="flex flex-1 flex-col gap-4 p-5" onSubmit={(e) => { e.preventDefault(); if (name.trim().length >= 2 && village) void save(); }}>
       <div className="pt-2">
@@ -114,14 +114,14 @@ function Profile({ me, onSaved }: { me: CitizenMe; onSaved: (me: CitizenMe) => v
         <div className="mt-1 grid grid-cols-2 gap-2">
           {(["gu", "en"] as const).map((l) => (
             <button type="button" key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
-              className={`min-h-12 rounded-xl text-lg font-semibold ring-1 ${lang === l ? "bg-brand text-white ring-brand" : "bg-white text-slate-800 ring-slate-300"}`}>
+              className={`min-h-12 rounded text-lg font-semibold ring-1 ${lang === l ? "bg-brand text-white ring-brand" : "bg-white text-slate-800 ring-slate-300"}`}>
               {l === "gu" ? "ગુજરાતી" : "English"}
             </button>
           ))}
         </div>
       </fieldset>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-900 ring-1 ring-red-200">{error}</p>}
-      <button className="mt-2 w-full rounded-xl bg-brand px-4 py-4 text-lg font-bold text-white disabled:opacity-50"
+      {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-red-900">{error}</p>}
+      <button className="mt-2 inline-flex min-h-13 w-full items-center justify-center rounded bg-saffron px-4 text-lg font-bold text-white hover:bg-saffron-dark disabled:opacity-50"
         disabled={busy || name.trim().length < 2 || !village}>{busy ? "…" : t("cs_save")}</button>
       <p className="text-center text-sm text-slate-600">{t("cs_noId")}</p>
     </form>
@@ -313,7 +313,7 @@ function CitizenApp({ me, onSignOut }: { me: CitizenMe; onSignOut: () => void })
   }, [online, queryClient, refreshQueue, t]);
 
   const tabClass = (active: boolean) =>
-    `flex-1 min-h-12 text-base font-semibold ${active ? "border-b-4 border-brand text-brand" : "text-slate-600"}`;
+    `flex-1 min-h-12 text-base font-semibold ${active ? "border-b-4 border-saffron-bright text-brand" : "border-b-4 border-transparent text-slate-600"}`;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -418,7 +418,7 @@ function VillagePicker({ onPick }: { onPick: (v: SavedVillage) => void }) {
           </div>
         ) : (
           <div className="mt-2 flex flex-wrap gap-2">
-            <button className="min-h-11 text-sm text-brand" onClick={() => setTaluka(null)}>{t("c_back")}</button>
+            <button className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand" onClick={() => setTaluka(null)}><ArrowLeft className="size-4" aria-hidden />{t("c_back")}</button>
             {(villages.data ?? []).filter((v) => (v.talukaCode ?? v.talukaNameGu) === taluka).map((v) => (
               <button key={v.code} className={chip}
                 onClick={() => onPick({ code: v.code, nameGu: v.nameGu, nameEn: v.nameEn, talukaNameGu: v.talukaNameGu, talukaNameEn: v.talukaNameEn })}>
@@ -678,7 +678,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
                 {locating ? "…" : <><MapPin className="size-5" aria-hidden />{t("c_location")}</>}
               </button>
             </div>
-            <button className="mt-3 min-h-14 w-full rounded-xl bg-brand px-4 py-3 text-lg font-bold text-white" onClick={() => void submit()}>
+            <button className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded bg-saffron px-4 text-lg font-bold text-white hover:bg-saffron-dark" onClick={() => void submit()}>
               {t("c_submit")} <Send className="ml-1 inline size-5" aria-hidden />
             </button>
             <input ref={photoInput} type="file" accept="image/*" capture="environment" className="hidden"
@@ -707,7 +707,7 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
           </>
         )}
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900 ring-1 ring-red-200">{error}</p>}
+        {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{error}</p>}
         <div ref={end} />
       </div>
 
@@ -716,8 +716,8 @@ function NewComplaint({ village, onChangeVillage, onQueued }: {
           <div className="flex justify-center"><MicButton onRecorded={(b) => void onRecorded(b)} /></div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); onTyped(); }}>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t("c_typeHere")}
-              className="min-h-12 flex-1 rounded-full border border-slate-300 bg-white px-4 text-base" />
-            <button className="min-h-12 rounded-full bg-brand px-5 font-semibold text-white disabled:opacity-50" disabled={!typed.trim()}>
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 text-base" />
+            <button className="min-h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-white disabled:opacity-50" disabled={!typed.trim()}>
               {t("c_send")}
             </button>
           </form>
@@ -748,7 +748,7 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
         <section className="space-y-2">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900"><WifiOff className="size-4" aria-hidden />{t("c_queuedTitle")}</h2>
           {queued.map((q) => (
-            <div key={q.clientRef} className="rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
+            <div key={q.clientRef} className="rounded border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50 p-3">
               <p className="text-base">{q.text || <Mic className="size-5" aria-label={t("voiceNote")} />}</p>
               <p className="text-xs text-slate-600">{formatDate(q.createdAt, lang)}</p>
               {q.error && <p className="text-xs text-red-800">{t("c_queuedFailed")}: {q.error}</p>}
@@ -763,7 +763,7 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
 
       {list.data?.map((c) => (
         <Link key={c.ticketNo} href={`/citizen/t/${c.ticketNo}`}
-          className="block rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:bg-slate-50">
+          className="block rounded border border-slate-200 border-l-4 border-l-brand bg-white p-4 shadow-sm active:bg-slate-50">
           <div className="flex items-start gap-3">
             <CategoryBadge code={c.categoryCode} />
             <div className="min-w-0 flex-1">
@@ -773,8 +773,8 @@ function MyComplaints({ queued, me, onSignOut }: { queued: OutboxItem[]; me: Cit
                 <span className={`rounded-full px-2.5 py-0.5 font-medium ${dueTone[c.dueState] ?? dueTone.none}`}>{tk(t, `st_${c.status}`, c.statusGu)}</span>
                 {c.dueAt && !["Resolved", "Closed"].includes(c.status) && <span className="text-slate-600">{t("c_due")}: {formatDate(c.dueAt, lang)}</span>}
               </div>
-              {c.awaitingReply && <p className="mt-2 rounded-lg bg-sky-50 px-2 py-1 text-sm font-medium text-sky-900"><MessageCircleQuestion className="mr-1 inline size-4" aria-hidden />{t("c_officerAsks")}</p>}
-              {c.canGiveFeedback && <p className="mt-2 rounded-lg bg-green-50 px-2 py-1 text-sm font-medium text-green-900"><ThumbsUp className="mr-1 inline size-4" aria-hidden /><ThumbsDown className="mr-1 inline size-4" aria-hidden />{t("c_feedbackAsk")}</p>}
+              {c.awaitingReply && <p className="mt-2 rounded border border-sky-200 bg-sky-50 px-2 py-1 text-sm font-medium text-sky-900"><MessageCircleQuestion className="mr-1 inline size-4" aria-hidden />{t("c_officerAsks")}</p>}
+              {c.canGiveFeedback && <p className="mt-2 rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-sm font-medium text-emerald-900"><ThumbsUp className="mr-1 inline size-4" aria-hidden /><ThumbsDown className="mr-1 inline size-4" aria-hidden />{t("c_feedbackAsk")}</p>}
             </div>
           </div>
         </Link>

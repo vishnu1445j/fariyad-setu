@@ -5,10 +5,11 @@
 // misbehaves, before signing in to anything. It shows engine names and states only, never a
 // key or a personal detail (see /health in api/FariyadSetu.Api/Program.cs).
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
+import { Activity, Clock, ServerCog, TriangleAlert } from "lucide-react";
+import { PortalFooter, PortalHeader, UtilityBar } from "@/components/portal/PortalChrome";
 
 interface Part { state?: string; status?: string; engine?: string; engines?: string[]; model?: string; note?: string | null }
 
@@ -29,7 +30,7 @@ interface Health {
 type State = "live" | "fallback" | "down" | "off";
 
 const tone: Record<State, string> = {
-  live: "bg-green-100 text-green-900 ring-green-600/30",
+  live: "bg-emerald-50 text-emerald-800 ring-emerald-600/30",
   fallback: "bg-amber-100 text-amber-950 ring-amber-600/40",
   down: "bg-red-100 text-red-900 ring-red-600/40",
   off: "bg-slate-100 text-slate-700 ring-slate-400/40",
@@ -51,7 +52,7 @@ async function load(): Promise<Health> {
 }
 
 export default function SystemPage() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const q = useQuery({ queryKey: ["health"], queryFn: load, refetchInterval: 15_000, retry: false });
   const h = q.data;
   const aiDown = h && (h.ai.status === "down" || !h.ai.classifier);
@@ -75,45 +76,57 @@ export default function SystemPage() {
 
   const label: Record<State, MessageKey> = { live: "h_live", fallback: "h_fallback", down: "h_down", off: "h_off" };
 
+  const live = rows.filter((r) => r.state === "live").length;
+
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/" className="text-xl font-bold text-brand">{t("appName")}</Link>
-        <h1 className="text-2xl font-bold text-slate-900">{t("h_title")}</h1>
-        <button onClick={() => setLang(lang === "gu" ? "en" : "gu")}
-          className="ml-auto rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium">{t("language")}</button>
-      </div>
-      <p className="text-slate-700">{t("h_intro")}</p>
+    <div className="min-h-screen bg-surface">
+      <UtilityBar />
+      <PortalHeader />
+      <main className="mx-auto max-w-4xl space-y-5 px-4 py-8">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-saffron">{t("appName")}</p>
+            <h1 className="mt-0.5 flex items-center gap-2 text-3xl font-bold text-brand"><ServerCog className="size-7" aria-hidden />{t("h_title")}</h1>
+            <p className="mt-1 text-slate-700">{t("h_intro")}</p>
+          </div>
+          {h && (
+            <span className="num ml-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
+              <Activity className="size-4" aria-hidden /> {live} / {rows.length} {t("h_live")}
+            </span>
+          )}
+        </div>
 
-      {q.isError && !h && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 font-medium text-red-900 ring-1 ring-red-200">✕ {t("h_unreachable")}</p>
-      )}
-      {q.isLoading && <p className="text-slate-600">{t("loading")}</p>}
+        {q.isError && !h && (
+          <p className="flex items-center gap-2 rounded border border-red-200 bg-red-50 px-4 py-3 font-medium text-red-900"><TriangleAlert className="size-5" aria-hidden /> {t("h_unreachable")}</p>
+        )}
+        {q.isLoading && <p className="text-slate-600">{t("loading")}</p>}
 
-      {h?.demoMode && (
-        <p className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-950 ring-1 ring-amber-200">⚠ {t("h_demo")}</p>
-      )}
+        {h?.demoMode && (
+          <p className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-950"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("h_demo")}</p>
+        )}
 
-      {h && (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-          {rows.map((r) => (
-            <li key={r.key} className="flex flex-wrap items-start gap-3 px-4 py-3">
-              <span className={`mt-0.5 w-24 shrink-0 rounded-full px-2.5 py-0.5 text-center text-sm font-semibold ring-1 ${tone[r.state]}`}>
-                {icon[r.state]} {t(label[r.state])}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold text-slate-900">{t(r.key)}</div>
-                <div className="text-sm text-slate-600">
-                  {[r.part?.engine, r.part?.model, r.detail].filter(Boolean).join(" · ")}
+        {h && (
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded border border-slate-200 bg-white shadow-[0_1px_3px_0_rgba(15,52,96,0.05)]">
+            {rows.map((r) => (
+              <li key={r.key} className="flex flex-wrap items-start gap-3 px-5 py-3.5">
+                <span className={`mt-0.5 w-28 shrink-0 rounded-full px-2.5 py-0.5 text-center text-sm font-semibold ring-1 ${tone[r.state]}`}>
+                  {icon[r.state]} {t(label[r.state])}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-slate-900">{t(r.key)}</div>
+                  <div className="text-sm text-slate-600">
+                    {[r.part?.engine, r.part?.model, r.detail].filter(Boolean).join(" · ")}
+                  </div>
+                  {r.part?.note && <div className="text-sm text-slate-500">{r.part.note}</div>}
                 </div>
-                {r.part?.note && <div className="text-sm text-slate-500">{r.part.note}</div>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {h && <p className="text-xs text-slate-500">{t("h_checked")}: {formatDateTime(h.time, lang)}</p>}
-    </main>
+        {h && <p className="inline-flex items-center gap-1.5 text-xs text-slate-500"><Clock className="size-3.5" aria-hidden />{t("h_checked")}: <span className="num">{formatDateTime(h.time, lang)}</span></p>}
+      </main>
+      <PortalFooter />
+    </div>
   );
 }

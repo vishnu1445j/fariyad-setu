@@ -13,6 +13,7 @@ import { AppShell } from "@/components/AppShell";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { tk, useI18n } from "@/lib/i18n";
+import { PageHeader } from "@/components/ui/Panel";
 
 interface AuditRow { at: string; kind: "account" | "ticket"; action: string; actor: string | null; target: string | null; ticketNo: string | null; detail: string | null }
 
@@ -23,7 +24,7 @@ export default function AuditPage() {
 }
 
 function Audit() {
-  const { t, lang } = useI18n();
+  const { t, lang, pick } = useI18n();
   const [filter, setFilter] = useState<"all" | "account" | "ticket">("all");
   const q = useQuery({ queryKey: ["audit"], queryFn: () => api<AuditRow[]>("/api/admin/audit?limit=300"), refetchInterval: 30_000 });
   const rows = useMemo(() => (q.data ?? []).filter((r) => filter === "all" || r.kind === filter), [q.data, filter]);
@@ -33,22 +34,19 @@ function Audit() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t("au_title")}</h1>
-        <p className="text-slate-600">{t("au_intro")}</p>
-      </div>
+      <PageHeader eyebrow={pick("જિલ્લા વિકાસ અધિકારીની કચેરી", "District Development Office")} title={t("au_title")} sub={t("au_intro")} />
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("au_title")}>
         {(["all", "account", "ticket"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
-            className={`min-h-11 rounded-full px-4 text-sm font-semibold ring-1 ${filter === f ? "bg-brand text-white ring-brand" : "bg-white text-slate-800 ring-slate-300"}`}>
+            className={`min-h-11 rounded px-4 text-sm font-semibold ring-1 ${filter === f ? "bg-brand text-white ring-brand" : "bg-white text-slate-800 ring-slate-300 hover:ring-brand"}`}>
             {t(f === "all" ? "au_all" : f === "account" ? "au_accounts" : "au_tickets")}
           </button>
         ))}
       </div>
       {q.isLoading && <p className="text-slate-600">{t("loading")}</p>}
-      <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-[0_1px_3px_0_rgba(15,52,96,0.05)]">
         <table className="w-full min-w-[44rem] text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="border-b border-slate-200 bg-brand-dark text-white">
             <tr>
               <th className="px-3 py-2">{t("au_when")}</th>
               <th className="px-3 py-2">{t("au_what")}</th>
