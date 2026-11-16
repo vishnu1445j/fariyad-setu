@@ -14,7 +14,11 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { tk, useI18n } from "@/lib/i18n";
 import type { AgeingBucket, AiHealth, Dashboard, DashboardOptions, Kpis, Officer, PendencyRow } from "@/lib/types";
 import { ageingColor, engineColor, ink, rampForLegend, seqStep, status } from "@/components/dashboard/viz";
-import { TriangleAlert } from "lucide-react";
+import {
+  Activity, BadgeCheck, Bot, Clock, Download, Filter, Flame, Inbox, MapPinned, RefreshCw, RotateCcw, Smile, Table2, Timer,
+  TriangleAlert, Users, X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 // Leaflet needs `window`; never render it on the server.
 const VillageMap = dynamic(() => import("@/components/dashboard/VillageMap"), {
@@ -110,10 +114,10 @@ function DashboardBody({ officer }: { officer: Officer }) {
     <button
       onClick={() => download(`/api/dashboard/export.xlsx?list=${list}&${qs}`, `fariyad-setu-${list}.xlsx`, list)}
       disabled={busy !== null}
-      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:border-brand hover:text-brand disabled:opacity-60"
       title={`${t("dashExcel")} (.xlsx)`}
     >
-      ⬇ {busy === list ? t("dashDownloading") : t("dashExcel")}
+      <Download className="size-4" aria-hidden /> {busy === list ? t("dashDownloading") : t("dashExcel")}
     </button>
   );
 
@@ -124,9 +128,10 @@ function DashboardBody({ officer }: { officer: Officer }) {
       {/* ------------------------------------------------ title + actions */}
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{t("dashTitle")}</h1>
-          <p className="text-sm text-slate-600">
-            {t("dashDataAsOf")}: {d?.dataAsOf ? formatDateTime(d.dataAsOf, lang) : "–"}
+          <p className="text-xs font-bold uppercase tracking-wide text-saffron">{officer.jurisdictionNameGu}</p>
+          <h1 className="mt-0.5 text-3xl font-bold text-brand">{t("dashTitle")}</h1>
+          <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-slate-600">
+            <Clock className="size-4" aria-hidden /> {t("dashDataAsOf")}: <span className="num">{d?.dataAsOf ? formatDateTime(d.dataAsOf, lang) : "–"}</span>
           </p>
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -134,22 +139,22 @@ function DashboardBody({ officer }: { officer: Officer }) {
             <button
               onClick={refreshNow}
               disabled={refreshing}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-2 rounded border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-brand hover:text-brand disabled:opacity-60"
             >
-              ⟳ {refreshing ? t("dashRefreshing") : t("dashRefresh")}
+              <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden /> {refreshing ? t("dashRefreshing") : t("dashRefresh")}
             </button>
           )}
           <button
             onClick={() => download(`/api/dashboard/report.pdf?${qs}`, "fariyad-setu-report.pdf", "pdf")}
             disabled={busy !== null}
-            className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded bg-saffron px-4 text-sm font-bold text-white hover:bg-saffron-dark disabled:opacity-60"
           >
-            ⬇ {busy === "pdf" ? t("dashDownloading") : t("dashPdf")}
+            <Download className="size-4" aria-hidden /> {busy === "pdf" ? t("dashDownloading") : t("dashPdf")}
           </button>
         </div>
       </div>
 
-      <p className="rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-900 ring-1 ring-amber-200">{t("dashSampleNote")}</p>
+      <p className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{t("dashSampleNote")}</p>
       {downloadError && <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-900 ring-1 ring-red-200">{downloadError}</p>}
 
       {/* ------------------------------------------------ one filter row for everything */}
@@ -167,24 +172,24 @@ function DashboardBody({ officer }: { officer: Officer }) {
           <KpiStrip k={d.kpis} />
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Card title={t("secAgeing")} action={exportBtn("ageing")}>
+            <Card icon={Timer} title={t("secAgeing")} action={exportBtn("ageing")}>
               <AgeingChart buckets={d.ageing} />
             </Card>
-            <Card title={t("secAi")}>
+            <Card icon={Bot} title={t("secAi")}>
               <AiHealthPanel ai={d.ai} />
             </Card>
           </div>
 
-          <Card title={t("secMatrix")} hint={t("secMatrixHint")} action={exportBtn("matrix")}>
+          <Card icon={Table2} title={t("secMatrix")} hint={t("secMatrixHint")} action={exportBtn("matrix")}>
             <MatrixTable d={d} />
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-5">
-            <Card className="lg:col-span-3" title={t("secMap")} hint={t("secMapHint")} action={exportBtn("villages")}>
+            <Card icon={MapPinned} className="lg:col-span-3" title={t("secMap")} hint={t("secMapHint")} action={exportBtn("villages")}>
               <VillageMap points={d.heatmap} />
               <MapLegend />
             </Card>
-            <Card className="lg:col-span-2" title={t("secHotspots")} hint={t("secHotspotsHint")} action={exportBtn("hotspots")}>
+            <Card icon={Flame} className="lg:col-span-2" title={t("secHotspots")} hint={t("secHotspotsHint")} action={exportBtn("hotspots")}>
               {d.hotspots.length === 0 ? (
                 <p className="text-slate-600">{t("dashNone")}</p>
               ) : (
@@ -230,14 +235,16 @@ function DashboardBody({ officer }: { officer: Officer }) {
 
 // ------------------------------------------------------------------ pieces
 
-function Card({ title, hint, action, children, className = "" }: {
-  title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode; className?: string;
+function Card({ title, hint, action, children, className = "", icon: Icon }: {
+  title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; icon?: LucideIcon;
 }) {
+  // The reference design's card: white, thin border, faint navy shadow, 4 px corners.
   return (
-    <section className={`rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 ${className}`}>
-      <div className="mb-3 flex flex-wrap items-start gap-2">
+    <section className={`rounded border border-slate-200 bg-white p-5 shadow-[0_1px_3px_0_rgba(15,52,96,0.05)] ${className}`}>
+      <div className="mb-4 flex flex-wrap items-start gap-3">
+        {Icon && <span className="grid size-10 shrink-0 place-items-center rounded bg-brand/5 text-brand"><Icon className="size-5" aria-hidden /></span>}
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
           {hint && <p className="text-sm text-slate-600">{hint}</p>}
         </div>
         {action}
@@ -262,12 +269,13 @@ function FilterRow({ filters, setFilters, options, scoped }: {
     { value: "custom", label: t("dashCustom") },
   ];
 
-  const select = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
+  const select = "min-h-11 rounded border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-saffron-bright";
   const hasFilter = filters.taluka || filters.branch || filters.category;
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-      <label className="flex flex-col gap-1 text-sm text-slate-700">
+    <div className="flex flex-wrap items-end gap-3 rounded border border-slate-200 bg-white p-4 shadow-[0_1px_3px_0_rgba(15,52,96,0.05)]">
+      <span className="flex w-full items-center gap-1.5 text-sm font-bold text-slate-800 sm:w-auto sm:self-center"><Filter className="size-4 text-brand" aria-hidden /> {pick("ગાળો", "Filter")}</span>
+      <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
         {t("dashPeriod")}
         <select
           className={select}
@@ -283,12 +291,12 @@ function FilterRow({ filters, setFilters, options, scoped }: {
 
       {filters.preset === "custom" && (
         <>
-          <label className="flex flex-col gap-1 text-sm text-slate-700">
+          <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
             {t("dashFrom")}
             <input type="date" className={select} value={filters.from} max={filters.to}
               onChange={(e) => e.target.value && setFilters((f) => ({ ...f, from: e.target.value }))} />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-slate-700">
+          <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
             {t("dashTo")}
             <input type="date" className={select} value={filters.to} min={filters.from} max={todayIst()}
               onChange={(e) => e.target.value && setFilters((f) => ({ ...f, to: e.target.value }))} />
@@ -296,7 +304,7 @@ function FilterRow({ filters, setFilters, options, scoped }: {
         </>
       )}
 
-      <label className="flex flex-col gap-1 text-sm text-slate-700">
+      <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
         {t("dashTaluka")}
         <select className={select} value={filters.taluka} disabled={scoped}
           onChange={(e) => setFilters((f) => ({ ...f, taluka: e.target.value }))}>
@@ -305,7 +313,7 @@ function FilterRow({ filters, setFilters, options, scoped }: {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-slate-700">
+      <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
         {t("dashBranch")}
         <select className={`${select} max-w-[16rem]`} value={filters.branch}
           onChange={(e) => setFilters((f) => ({ ...f, branch: e.target.value }))}>
@@ -314,7 +322,7 @@ function FilterRow({ filters, setFilters, options, scoped }: {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-slate-700">
+      <label className="flex min-w-[7.5rem] flex-1 flex-col gap-1 text-sm font-semibold text-slate-700 sm:flex-none">
         {t("dashCategory")}
         <select className={select} value={filters.category}
           onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}>
@@ -328,9 +336,9 @@ function FilterRow({ filters, setFilters, options, scoped }: {
       {hasFilter && (
         <button
           onClick={() => setFilters((f) => ({ ...f, taluka: "", branch: "", category: "" }))}
-          className="rounded-md px-3 py-2 text-sm font-medium text-brand hover:bg-slate-100"
+          className="inline-flex min-h-11 items-center gap-1 rounded px-3 text-sm font-semibold text-saffron hover:bg-orange-50"
         >
-          ✕ {t("dashClear")}
+          <X className="size-4" aria-hidden /> {t("dashClear")}
         </button>
       )}
       {scoped && <p className="w-full text-sm text-slate-600 sm:w-auto">{t("dashScoped")}</p>}
@@ -339,39 +347,55 @@ function FilterRow({ filters, setFilters, options, scoped }: {
 }
 
 function KpiStrip({ k }: { k: Kpis }) {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const within = k.withinSlaPct;
   // The headline's state, in words as well as colour (GIGW): 90%+ good, 75%+ watch, else poor.
-  const tone = within == null ? "border-slate-300" : within >= 90 ? "border-green-600" : within >= 75 ? "border-amber-500" : "border-red-600";
+  const band = within == null ? null : within >= 90 ? "good" : within >= 75 ? "watch" : "poor";
+  const ring = band === "good" ? "#34d399" : band === "watch" ? "#fbbf24" : "#f87171";
+  const word = band === "good" ? pick("સારું", "Good") : band === "watch" ? pick("ધ્યાન રાખો", "Watch") : band === "poor" ? pick("ચિંતાજનક", "Poor") : "";
 
-  const tiles: { label: string; value: string; sub?: string; alert?: boolean }[] = [
-    { label: t("kpiReceived"), value: String(k.received), sub: k.duplicates ? `${t("kpiDuplicates")} ${k.duplicates}` : undefined },
-    { label: t("kpiPending"), value: String(k.pending), sub: k.pendingP1 ? `${t("kpiP1")} ${k.pendingP1}` : undefined },
-    { label: t("kpiDisposed"), value: String(k.disposed) },
-    { label: t("kpiOverdue"), value: String(k.overdueNow), alert: k.overdueNow > 0 },
-    { label: t("kpiAvgDays"), value: k.avgDaysToDispose == null ? "–" : k.avgDaysToDispose.toFixed(1) },
-    { label: t("kpiReopened"), value: pct(k.reopenedPct) },
-    { label: t("kpiSatisfied"), value: pct(k.satisfactionPct), sub: k.feedbackCount ? `${k.feedbackCount} ${t("kpiFeedback")}` : undefined },
+  const tiles: { label: string; value: string; sub?: string; alert?: boolean; icon: LucideIcon }[] = [
+    { label: t("kpiReceived"), value: String(k.received), sub: k.duplicates ? `${t("kpiDuplicates")} ${k.duplicates}` : undefined, icon: Inbox },
+    { label: t("kpiPending"), value: String(k.pending), sub: k.pendingP1 ? `${t("kpiP1")} ${k.pendingP1}` : undefined, icon: Activity },
+    { label: t("kpiDisposed"), value: String(k.disposed), icon: BadgeCheck },
+    { label: t("kpiOverdue"), value: String(k.overdueNow), alert: k.overdueNow > 0, icon: TriangleAlert },
+    { label: t("kpiAvgDays"), value: k.avgDaysToDispose == null ? "–" : k.avgDaysToDispose.toFixed(1), icon: Timer },
+    { label: t("kpiReopened"), value: pct(k.reopenedPct), icon: RotateCcw },
+    { label: t("kpiSatisfied"), value: pct(k.satisfactionPct), sub: k.feedbackCount ? `${k.feedbackCount} ${t("kpiFeedback")}` : undefined, icon: Smile },
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(15rem,1.3fr)_repeat(7,minmax(0,1fr))]">
-      <div className={`rounded-xl border-l-8 bg-white p-4 shadow-sm ring-1 ring-slate-200 ${tone}`}>
-        <div className="text-sm font-semibold text-slate-700">{t("kpiWithinSla")}</div>
-        <div className="text-5xl font-bold leading-tight text-slate-900">{pct(within)}</div>
-        <div className="text-xs text-slate-600">{t("kpiWithinSlaHint")}</div>
-        <div className="mt-1 text-sm text-slate-700">{t("kpiDisposedOnTime")}: <b>{pct(k.disposedOnTimePct)}</b></div>
-      </div>
-      {tiles.map((tile) => (
-        <div key={tile.label} className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-          <div className="text-sm text-slate-600">{tile.label}</div>
-          <div className={`text-2xl font-bold ${tile.alert ? "text-red-800" : "text-slate-900"}`}>
-            {tile.alert && <span aria-hidden>⚠ </span>}{tile.value}
+    <section className="rounded bg-brand-dark p-5 text-white" aria-label={t("kpiWithinSla")}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(17rem,1.1fr)_2.9fr]">
+        <div className="flex items-center gap-4 rounded bg-white/5 p-4 ring-1 ring-white/10">
+          <div className="relative grid size-24 shrink-0 place-items-center">
+            <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="3.2" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke={ring} strokeWidth="3.2" strokeLinecap="round" strokeDasharray={`${(97.4 * (within ?? 0)) / 100} 97.4`} />
+            </svg>
+            <span className="num text-xl font-bold">{within == null ? "–" : `${Math.round(within)}%`}</span>
           </div>
-          {tile.sub && <div className="text-xs text-slate-500">{tile.sub}</div>}
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-white/80">{t("kpiWithinSla")}</p>
+            <p className="num text-4xl font-bold leading-tight">{pct(within)}</p>
+            {word && <span className="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold ring-1" style={{ color: ring, borderColor: ring }}>{word}</span>}
+            <p className="mt-1 text-xs text-white/70">{t("kpiDisposedOnTime")}: <b className="num text-white">{pct(k.disposedOnTimePct)}</b></p>
+          </div>
         </div>
-      ))}
-    </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {tiles.map((tile) => (
+            <div key={tile.label} className={`rounded p-3 ring-1 ${tile.alert ? "bg-red-500/15 ring-red-300/40" : "bg-white/5 ring-white/10"}`}>
+              <div className="flex items-start justify-between gap-1 text-xs font-semibold text-white/75">
+                <span>{tile.label}</span><tile.icon className={`size-4 shrink-0 ${tile.alert ? "text-red-300" : "text-white/60"}`} aria-hidden />
+              </div>
+              <div className={`num mt-1 text-2xl font-bold ${tile.alert ? "text-red-200" : "text-white"}`}>{tile.value}</div>
+              {tile.sub && <div className="text-xs text-white/60">{tile.sub}</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-xs text-white/60">{t("kpiWithinSlaHint")}</p>
+    </section>
   );
 }
 
@@ -526,7 +550,7 @@ function PendencyCard({ d, exportBtn }: { d: Dashboard; exportBtn: (list: string
     <button
       onClick={() => setBy(value)}
       aria-pressed={by === value}
-      className={`rounded-md px-3 py-1.5 text-sm font-medium ${by === value ? "bg-brand text-white" : "bg-slate-100 text-slate-800 hover:bg-slate-200"}`}
+      className={`min-h-10 rounded px-3 text-sm font-semibold ${by === value ? "bg-brand text-white" : "bg-slate-100 text-slate-800 hover:bg-slate-200"}`}
     >
       {label}
     </button>
@@ -534,6 +558,7 @@ function PendencyCard({ d, exportBtn }: { d: Dashboard; exportBtn: (list: string
 
   return (
     <Card
+      icon={Users}
       title={t("secPendency")}
       action={
         <div className="flex flex-wrap gap-2">
@@ -657,7 +682,7 @@ function AiHealthPanel({ ai }: { ai: AiHealth }) {
             {parts.map((p) => (
               <li key={p.key} className="flex items-center gap-2">
                 <span className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold ${p.state === "live" ? "bg-green-100 text-green-900" : "bg-amber-100 text-amber-950"}`}>
-                  {p.state === "live" ? `✓ ${t("aiLive")}` : `↺ ${t("aiFallback")}`}
+                  {p.state === "live" ? t("aiLive") : t("aiFallback")}
                 </span>
                 <span className="text-slate-800">{p.label}</span>
                 <span className="truncate text-xs text-slate-500">{p.detail}</span>

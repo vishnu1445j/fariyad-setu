@@ -23,7 +23,7 @@ export function formatDateTime(iso: string | null | undefined, lang: "gu" | "en"
  * border, and text stays dark on a light tint for contrast.
  */
 export const dueStyles: Record<string, { row: string; badge: string }> = {
-  green: { row: "border-l-green-600", badge: "bg-green-100 text-green-900 ring-green-600/30" },
+  green: { row: "border-l-emerald", badge: "bg-emerald-50 text-emerald-800 ring-emerald-600/30" },
   amber: { row: "border-l-amber-500", badge: "bg-amber-100 text-amber-950 ring-amber-600/40" },
   red: { row: "border-l-red-600", badge: "bg-red-100 text-red-900 ring-red-600/40" },
   paused: { row: "border-l-sky-600", badge: "bg-sky-100 text-sky-900 ring-sky-600/30" },
